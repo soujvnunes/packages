@@ -185,7 +185,8 @@ const RESTRICTED_SELECTORS: Record<SelectorKey, { selector: string; message: str
   },
   forwardRefMember: {
     selector: "MemberExpression[object.name='React'][property.name='forwardRef']",
-    message: 'Avoid React.forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+    message:
+      'Avoid React.forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
   },
   useContextImport: {
     selector: "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='useContext']",
@@ -200,8 +201,10 @@ const RESTRICTED_SELECTORS: Record<SelectorKey, { selector: string; message: str
     message: 'Avoid React.useContext; read a context with `use`.',
   },
   contextProvider: {
-    selector: "JSXOpeningElement > JSXMemberExpression[property.name='Provider'][object.name=/Context$/]",
-    message: 'Avoid `<XContext.Provider>`; since React 19 the context is its own provider, so render `<XContext>`.',
+    selector:
+      "JSXOpeningElement > JSXMemberExpression[property.name='Provider'][object.name=/Context$/]",
+    message:
+      'Avoid `<XContext.Provider>`; since React 19 the context is its own provider, so render `<XContext>`.',
   },
 }
 const ALL_SELECTOR_KEYS = Object.keys(RESTRICTED_SELECTORS) as SelectorKey[]
