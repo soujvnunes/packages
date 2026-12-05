@@ -221,8 +221,12 @@ const importOrderRule = (groups: (string | string[])[]): Linter.RulesRecord => (
 })
 const escapeForRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const arbitraryTailwindValuePattern = (allow: string[]): string => {
-  const exempt = allow.length ? `(?!(?:${allow.map(escapeForRegExp).join('|')})-)` : ''
-  return `(?:^|:)!?-?${exempt}[a-zA-Z][a-zA-Z0-9-]*-\\[[^\\]]+\\](?:/[a-zA-Z0-9.]+)?!?$`
+  const names = allow.map(escapeForRegExp).join('|')
+  const exemptUtility = allow.length ? `(?!(?:${names})-)` : ''
+  const exemptProperty = allow.length ? `(?!(?:${names}):)` : ''
+  const utilityValue = `-?${exemptUtility}[a-zA-Z][a-zA-Z0-9-]*-\\[[^\\]]+\\](?:/[a-zA-Z0-9.]+)?`
+  const bracketedProperty = `\\[${exemptProperty}-{0,2}[a-zA-Z][a-zA-Z0-9-]*:[^\\]]+\\]`
+  return `(?:^|:)!?(?:${utilityValue}|${bracketedProperty})!?$`
 }
 export interface ConfigOptions {
   ignores?: string[]
@@ -304,7 +308,7 @@ const buildConfig = ({
             {
               pattern: arbitraryTailwindValuePattern(allowArbitraryClasses),
               message:
-                'Avoid an arbitrary Tailwind value ($0); use a theme token, or list its prefix in allowArbitraryClasses when it has none (e.g. grid-cols-[...]).',
+                'Avoid an arbitrary Tailwind value or a property set in brackets ($0); use a theme token, or list its prefix (grid-cols) or its property (mask-type) in allowArbitraryClasses when it has none.',
             },
             ...designRestrictions,
           ],

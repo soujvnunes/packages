@@ -668,6 +668,41 @@ describe('arbitrary Tailwind values', () => {
     expect('md:!grid-cols-[200px_1fr]'.match(pattern)).toBeNull()
     expect('text-[11px]'.match(pattern)).not.toBeNull()
   })
+  it('bans a property set in brackets, with or without a variant in front', () => {
+    const pattern = restrictedPattern()
+    for (const className of [
+      '[mask-type:alpha]',
+      '[--x:1rem]',
+      'hover:[mask-type:alpha]',
+      'lg:hover:[--x:1rem]',
+      'data-[state=open]:[mask-type:alpha]',
+      '[&_p]:[--x:1rem]',
+      '![mask-type:alpha]',
+      '[mask-type:alpha]!',
+    ]) {
+      expect(className.match(pattern)).not.toBeNull()
+    }
+  })
+  it('passes a bracketed variant and a bracketed condition, which set no property', () => {
+    const pattern = restrictedPattern()
+    for (const className of [
+      '[&_p]:flex',
+      '[&:hover]:flex',
+      'supports-[display:grid]:grid',
+      'peer-[:checked]:block',
+    ]) {
+      expect(className.match(pattern)).toBeNull()
+    }
+  })
+  it('exempts a property named in allowArbitraryClasses, and only that one', () => {
+    const pattern = restrictedPattern({ allowArbitraryClasses: ['mask-type', '--sidebar'] })
+    expect('[mask-type:alpha]'.match(pattern)).toBeNull()
+    expect('md:[mask-type:alpha]'.match(pattern)).toBeNull()
+    expect('![mask-type:alpha]'.match(pattern)).toBeNull()
+    expect('[--sidebar:4rem]'.match(pattern)).toBeNull()
+    expect('[--x:1rem]'.match(pattern)).not.toBeNull()
+    expect('[mask-image:none]'.match(pattern)).not.toBeNull()
+  })
   it('does nothing when tailwindEntryPoint is unset', () => {
     expect(mainBlock(createNextConfig()).rules).not.toHaveProperty(
       'better-tailwindcss/no-restricted-classes',
@@ -870,6 +905,14 @@ describe('base config with an entry point and no Next.js', () => {
       [],
     )
     expect(refused('export const A = () => <div className="bg-[var(--x)]" />')).toEqual([
+      'better-tailwindcss/no-restricted-classes',
+    ])
+  })
+  it('refuses a property set in brackets, and lets allowArbitraryClasses exempt the property it names', () => {
+    const code = 'export const A = () => <div className="[mask-type:alpha]" />'
+    expect(refused(code)).toEqual(['better-tailwindcss/no-restricted-classes'])
+    expect(refused(code, { ...real, allowArbitraryClasses: ['mask-type'] })).toEqual([])
+    expect(refused(code, { ...real, allowArbitraryClasses: ['grid-cols'] })).toEqual([
       'better-tailwindcss/no-restricted-classes',
     ])
   })
