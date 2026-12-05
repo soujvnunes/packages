@@ -168,8 +168,11 @@ export const themeContrast = (stylesheet: string) => {
     light: groundsOf(inLight, role),
     on: ratioOf(declared(inDark, `--palette-${role}-on`), declared(inDark, `--palette-${role}`)),
   })
-  return Object.fromEntries(Object.values(ROLE_KEYS).map((role) => [role, roleOf(role)])) as Record<
-    Role,
-    ReturnType<typeof roleOf>
-  >
+  return {
+    [ROLE_KEYS.main]: roleOf(ROLE_KEYS.main),
+    [ROLE_KEYS.accent]: roleOf(ROLE_KEYS.accent),
+    [ROLE_KEYS.success]: roleOf(ROLE_KEYS.success),
+    [ROLE_KEYS.warning]: roleOf(ROLE_KEYS.warning),
+    [ROLE_KEYS.error]: roleOf(ROLE_KEYS.error),
+  } satisfies Record<Role, ReturnType<typeof roleOf>>
 }
