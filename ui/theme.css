@@ -389,3 +389,71 @@
 }
 
 @source './*.js';
+
+@layer base {
+  :root {
+    --button-main-color: var(--color-main);
+    --button-accent-color: var(--color-accent);
+    --button-success-color: var(--color-success);
+    --button-warning-color: var(--color-warning);
+    --button-error-color: var(--color-error);
+    --button-text-color: var(--color-neutral);
+    --button-main-text-color: var(--color-main-text);
+    --button-main-background-color: var(--color-main-10);
+    --button-main-background-color--hover: var(--color-main-20);
+    --button-main-border-color: var(--color-main-20);
+    --button-accent-text-color: var(--color-accent-text);
+    --button-accent-background-color: var(--color-accent-10);
+    --button-accent-background-color--hover: var(--color-accent-20);
+    --button-accent-border-color: var(--color-accent-20);
+    --button-success-text-color: var(--color-success-text);
+    --button-success-background-color: var(--color-success-10);
+    --button-success-background-color--hover: var(--color-success-20);
+    --button-success-border-color: var(--color-success-20);
+    --button-warning-text-color: var(--color-warning-text);
+    --button-warning-background-color: var(--color-warning-10);
+    --button-warning-background-color--hover: var(--color-warning-20);
+    --button-warning-border-color: var(--color-warning-20);
+    --button-error-text-color: var(--color-error-text);
+    --button-error-background-color: var(--color-error-10);
+    --button-error-background-color--hover: var(--color-error-20);
+    --button-error-border-color: var(--color-error-20);
+    --input-text-color: var(--color-neutral);
+    --input-border-color: var(--color-neutral-60);
+    --input-border-color--hover: var(--color-neutral-80);
+    --badge-main-color: var(--color-main);
+    --badge-accent-color: var(--color-accent);
+    --badge-success-color: var(--color-success);
+    --badge-warning-color: var(--color-warning);
+    --badge-error-color: var(--color-error);
+    --badge-text-color: var(--color-neutral);
+    --badge-main-text-color: var(--color-main-text);
+    --badge-main-background-color: var(--color-main-10);
+    --badge-main-border-color: var(--color-main-20);
+    --badge-accent-text-color: var(--color-accent-text);
+    --badge-accent-background-color: var(--color-accent-10);
+    --badge-accent-border-color: var(--color-accent-20);
+    --badge-success-text-color: var(--color-success-text);
+    --badge-success-background-color: var(--color-success-10);
+    --badge-success-border-color: var(--color-success-20);
+    --badge-warning-text-color: var(--color-warning-text);
+    --badge-warning-background-color: var(--color-warning-10);
+    --badge-warning-border-color: var(--color-warning-20);
+    --badge-error-text-color: var(--color-error-text);
+    --badge-error-background-color: var(--color-error-10);
+    --badge-error-border-color: var(--color-error-20);
+    --bar-text-color: var(--color-neutral);
+    --bar-background-color: var(--color-neutral-10);
+    --bar-border-color: var(--color-neutral-20);
+    --field-text-color: var(--color-neutral);
+    --field-background-color: var(--color-surface);
+    --field-border-color: var(--color-neutral-20);
+    --button-group-text-color: var(--color-neutral);
+    --button-group-background-color: var(--color-neutral-10);
+    --button-group-border-color: var(--color-neutral-20);
+    --card-text-color: var(--color-neutral);
+    --card-background-color: var(--color-surface);
+    --card-border-color: var(--color-neutral-20);
+    --icon-color: var(--color-neutral);
+  }
+}

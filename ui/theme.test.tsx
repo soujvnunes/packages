@@ -64,6 +64,25 @@ const EXPECTED = [
   ]),
   '--text-label--letter-spacing',
 ]
+const CONTAINERS = ['bar', 'field', 'button-group', 'card']
+const PAINTED = ['text', 'background', 'border']
+const COMPONENT_COLOURS = [
+  ...ROLES.flatMap((role) => [`--button-${role}-color`, `--badge-${role}-color`]),
+  '--button-text-color',
+  '--badge-text-color',
+  '--input-text-color',
+  '--input-border-color',
+  '--input-border-color--hover',
+  '--icon-color',
+  ...CONTAINERS.flatMap((container) => PAINTED.map((property) => `--${container}-${property}-color`)),
+]
+const REST_STEPS = { 'text-color': 'text', 'background-color': '10', 'border-color': '20' }
+const TONE_STEPS = { ...REST_STEPS, 'background-color--hover': '20' }
+const MAPPED = new Map(
+  [...THEME.matchAll(/^\s*(--[\w-]+): var\((--color-[\w-]+)\);$/gm)].flatMap(([, name, alias]) =>
+    name && alias ? [[name, alias] as const] : [],
+  ),
+)
 describe('the default theme', () => {
   it.each(EXPECTED)('declares %s, since the variable names are the contract a product sets', (name) => {
     expect(DECLARED.has(name)).toBe(true)
@@ -128,6 +147,26 @@ describe('the default theme', () => {
       expect(failing).toEqual([])
     },
   )
+  it.each(COMPONENT_COLOURS)(
+    'maps %s from a colour alias, since the default theme is the mapping the skeletons read',
+    (name) => {
+      expect(MAPPED.has(name)).toBe(true)
+    },
+  )
+  it.each(ROLES)(
+    'maps the %s tone of a button to its text alias, its 10 fill hovering to 20, and a 20 border',
+    (role) => {
+      for (const [property, step] of Object.entries(TONE_STEPS)) {
+        expect(MAPPED.get(`--button-${role}-${property}`)).toBe(`--color-${role}-${step}`)
+      }
+    },
+  )
+  it.each(ROLES)('maps the %s tone of a badge as the button maps it at rest, with no hover', (role) => {
+    for (const [property, step] of Object.entries(REST_STEPS)) {
+      expect(MAPPED.get(`--badge-${role}-${property}`)).toBe(`--color-${role}-${step}`)
+    }
+    expect(DECLARED.has(`--badge-${role}-background-color--hover`)).toBe(false)
+  })
   it('names the built modules beside it as a source, so a product compiles the classes they use', () => {
     expect(THEME).toMatch(/^@source '\.\/\*\.js';$/m)
   })
