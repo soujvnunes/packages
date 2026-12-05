@@ -100,6 +100,8 @@ A Button with `interactive={false}` takes no pointer events and leaves the tab o
 
 `stateful` paints the hover fill while the element is `aria-pressed`, `aria-selected` or `data-state="active"`. The Button never sets those attributes: the caller does, or the library the Button wraps. With `asChild` the attributes of the child stay on it, so a `data-state` from a tab trigger or a toggle reaches the same element the class lands on, and the child's own `data-slot` replaces the Button's.
 
+`type` is `button` on the native `button`, so a Button inside a form does not submit it until it sets `type="submit"`. With `asChild` the Button adds no default `type`: the `type` prop, when given, goes to the child, and a `type` the child sets itself wins.
+
 ```tsx
 import { Button, Icon } from '@soujvnunes/ui'
 
