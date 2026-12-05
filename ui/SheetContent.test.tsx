@@ -85,7 +85,7 @@ describe('SheetContent', () => {
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })
     expect(dialog.lastElementChild).toBe(close)
-    for (const name of ['sticky', 'top-12', 'order-first', 'self-end']) {
+    for (const name of ['sticky', 'top-0', 'order-first', 'self-end']) {
       expect(close.classList.contains(name)).toBe(true)
     }
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Purchases' }))

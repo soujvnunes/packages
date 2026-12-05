@@ -9,7 +9,7 @@ import { DialogTitle } from './DialogTitle'
 afterEach(() => {
   cleanup()
 })
-const CLOSE_CLASSES = ['sticky', 'top-12', 'order-first', 'self-end']
+const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end']
 const PLACEMENT = /^(static|relative|absolute|fixed|sticky|top-.+|order-.+|self-.+)$/
 const closeButton = <Button kind="icon" aria-label="Close" />
 const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>> = {}) => {
