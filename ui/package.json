@@ -19,12 +19,17 @@
     "directory": "ui"
   },
   "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./.storybook/stylesheets.ts"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
