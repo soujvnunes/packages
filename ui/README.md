@@ -285,7 +285,7 @@ import { Button, DialogContent, DialogTitle, Icon, type IconNode } from '@soujvn
 const X: IconNode = [['path', { d: 'M18 6 6 18M6 6l12 12', key: 'x' }]]
 
 export const Lot = () => (
-  <DialogContent close={<Button kind="icon" aria-label="Close" startItem={<Icon iconNode={X} />} />}>
+  <DialogContent close={<Button kind="icon" aria-label="Close" startItem={<Icon iconNode={X} size="control" />} />}>
     <DialogTitle>Lot 12, Fusca 1973</DialogTitle>
   </DialogContent>
 )
