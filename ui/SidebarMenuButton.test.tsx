@@ -10,7 +10,6 @@ const attributesOf = (element: Element) =>
   Object.fromEntries([...element.attributes].map(({ name, value }) => [name, value]))
 const COLLAPSED_CLASSES = [
   'group-data-[state=collapsed]/sidebar:justify-center',
-  'group-data-[state=collapsed]/sidebar:*:me-0',
   'group-data-[state=collapsed]/sidebar:*:last:hidden',
 ]
 describe('SidebarMenuButton', () => {
@@ -51,6 +50,20 @@ describe('SidebarMenuButton', () => {
         ...COLLAPSED_CLASSES,
       ]),
     )
+  })
+  it('sets its label beside its start item, never centred between the start item and the end slot', () => {
+    render(<SidebarMenuButton startItem={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
+    const classes = [...screen.getByRole('button').classList]
+    expect(classes).toEqual(expect.arrayContaining(['justify-start', '*:me-0']))
+    expect(classes).not.toContain('justify-center')
+  })
+  it('hides the invisible start twin of an end item, so a label with only an end item starts at the edge', () => {
+    render(<SidebarMenuButton endItem={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
+    const button = screen.getByRole('button')
+    expect([...button.classList]).toContain('*:data-[slot=button-start-item]:aria-hidden:hidden')
+    const first = button.firstElementChild
+    expect(first?.getAttribute('data-slot')).toBe('button-start-item')
+    expect(first?.getAttribute('aria-hidden')).toBe('true')
   })
   it('passes the size, the tone and the items on to the Button', () => {
     render(

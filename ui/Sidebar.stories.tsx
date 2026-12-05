@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, screen } from 'storybook/test'
+import { expect, fn, screen, within } from 'storybook/test'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
@@ -56,6 +56,11 @@ const startItemOf = (button: HTMLElement) => {
   if (!item) throw new Error('The menu button has no start item.')
   return item
 }
+const labelOf = (button: HTMLElement) => {
+  const label = button.querySelector('[data-slot="sidebar-menu-label"]')
+  if (!label) throw new Error('The menu button has no label.')
+  return label
+}
 type SidebarMeta = Meta<typeof Sidebar>
 const meta = {
   title: 'Components/Sidebar',
@@ -97,21 +102,33 @@ const railStory = (state: SidebarState): Story => ({
     </div>
   ),
   play: async () => {
-    const rail = await screen.findByRole('complementary', { name: RAIL_NAME, hidden: true })
+    const rail = await screen.findByRole('complementary', { hidden: true })
     if (window.innerWidth < DESKTOP) {
       await expect(getComputedStyle(rail).display).toBe('none')
       return
     }
+    await expect(rail).toHaveAccessibleName(RAIL_NAME)
     await expect(rail.getBoundingClientRect().width).toBe(RAIL_WIDTHS[state])
-    const groupLabel = screen.getByText('Auctions')
-    const menuLabel = screen.getByText(CURRENT_PAGE)
+    const groupLabel = within(rail).getByText('Auctions')
+    const menuLabel = within(rail).getByText(CURRENT_PAGE)
     await expect(isShown(groupLabel)).toBe(LABEL_DISPLAYED[state])
     await expect(isShown(menuLabel)).toBe(LABEL_DISPLAYED[state])
     const current = rail.querySelector('[aria-current]')
     await expect(current?.getAttribute('aria-current')).toBe('page')
     await expect(current?.textContent).toBe(CURRENT_PAGE)
-    if (state === 'expanded') return
+    if (state === 'expanded') {
+      for (const button of menuButtonsOf(rail)) {
+        const item = startItemOf(button).getBoundingClientRect()
+        const label = labelOf(button).getBoundingClientRect()
+        await expect(label.left - item.right).toBe(parseFloat(getComputedStyle(button).columnGap))
+      }
+      return
+    }
     const railLeft = rail.getBoundingClientRect().left
+    const trigger = within(rail)
+      .getByRole('button', { name: 'Collapse the menu' })
+      .getBoundingClientRect()
+    await expect(trigger.left + trigger.width / 2 - railLeft).toBe(rail.clientWidth / 2)
     for (const button of menuButtonsOf(rail)) {
       const item = startItemOf(button).getBoundingClientRect()
       await expect(item.left + item.width / 2 - railLeft).toBe(rail.clientWidth / 2)
