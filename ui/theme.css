@@ -460,6 +460,10 @@
     --sheet-text-color: var(--color-neutral);
     --sheet-background-color: var(--color-surface);
     --sheet-border-color: var(--color-neutral-20);
+    --sidebar-text-color: var(--color-neutral);
+    --sidebar-background-color: var(--color-surface);
+    --sidebar-border-color: var(--color-neutral-20);
+    --sidebar-menu-button-background-color--current: var(--color-neutral-10);
     --icon-color: var(--color-neutral);
   }
 }
