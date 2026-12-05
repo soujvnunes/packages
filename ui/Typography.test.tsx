@@ -67,6 +67,16 @@ describe('Typography', () => {
     expect(heading.getAttribute('data-slot')).toBe('typography')
     expect(document.querySelector('p')).toBeNull()
   })
+  it('lets a class on the asChild child replace the variant size, as a className prop does', () => {
+    render(
+      <Typography asChild variant="display">
+        <h1 className="text-heading">Classic cars</h1>
+      </Typography>,
+    )
+    const classes = classesOf(screen.getByRole('heading', { level: 1, name: 'Classic cars' }))
+    expect(classes).toContain('text-heading')
+    expect(classes).not.toContain('text-display')
+  })
   it('lets a class the caller passes replace the variant size and keep the rest', () => {
     const { container } = render(
       <Typography variant="body" className="text-heading text-neutral-60">
