@@ -1,9 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "0 9 * * 1"
 
 permissions:
   contents: read
@@ -14,18 +16,20 @@ concurrency:
 
 jobs:
   changes:
-    if: github.event_name == 'pull_request'
+    name: Changed paths
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      format: ${{ steps.filter.outputs.format }}
     steps:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
         id: filter
-        timeout-minutes: 5
+        timeout-minutes: 2
         with:
           predicate-quantifier: some-with-excludes
           filters: |
@@ -36,26 +40,98 @@ jobs:
               - '!.gitignore'
               - '!.prettierignore'
               - '!.github/workflows/release.yml'
+            format:
+              - '**'
 
   verify:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
+    if: ${{ !cancelled() && !github.event.pull_request.draft && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm lint
+
+      - name: Product checks
+        run: |
+          pnpm build
+          pnpm typecheck
+          pnpm test
+          pnpm lint
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DEFAULT_BRANCH: main
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$archive" | sha256sum -c -
+          sudo tar -xzf "$archive" -C /usr/local/bin gitleaks
+
+      - name: Scan for committed secrets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ -e .gitleaksignore ]; then
+            echo "a .gitleaksignore file is a fingerprint allowlist the scan would read from this checkout; remove it and allowlist the value in .gitleaks.toml on the default branch" >&2
+            exit 1
+          fi
+          if ! git rev-parse --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH^{commit}" >/dev/null; then
+            echo "origin/$DEFAULT_BRANCH does not resolve in this checkout, so the scan has no config to trust; the checkout needs fetch-depth: 0" >&2
+            exit 1
+          fi
+          config="$RUNNER_TEMP/gitleaks-config.toml"
+          if git cat-file -e "origin/$DEFAULT_BRANCH:.gitleaks.toml" 2>/dev/null; then
+            git show "origin/$DEFAULT_BRANCH:.gitleaks.toml" >"$config"
+          else
+            printf '%s\n' '[extend]' 'useDefault = true' >"$config"
+          fi
+          if ! sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$config" | awk '
+              BEGIN { top = 1 }
+              /^\[/ { top = 0; in_extend = ($0 == "[extend]"); if (!in_extend && /extend/) bad = 1; next }
+              top && /^["'\'']?extend/ { bad = 1 }
+              in_extend && NF && $0 != "useDefault = true" && $0 !~ /^disabledRules = \[[^]]*\]$/ { bad = 1 }
+              END { exit bad }
+            '; then
+            echo "the default branch's .gitleaks.toml writes [extend] in a shape this scan does not read, and an extended path is read from this checkout; write it as the line [extend] followed by useDefault = true and at most a one-line disabledRules = [...], and keep every entry in .gitleaks.toml" >&2
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = pull_request ]; then
+            if ! count=$(git rev-list --count "$BASE_SHA..$HEAD_SHA") || [ "$count" -eq 0 ]; then
+              echo "the pull request range $BASE_SHA..$HEAD_SHA holds no commit this checkout can read, and an empty range must never read as a clean scan" >&2
+              exit 1
+            fi
+            gitleaks git --redact --verbose --exit-code 1 --config "$config" --log-opts="$BASE_SHA..$HEAD_SHA"
+          else
+            gitleaks git --redact --verbose --exit-code 1 --config "$config"
+          fi
 
   format:
+    needs: changes
+    if: ${{ !cancelled() && !github.event.pull_request.draft && (needs.changes.result != 'success' || needs.changes.outputs.format == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -63,7 +139,7 @@ jobs:
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm --filter @soujvnunes/prettier-config build
