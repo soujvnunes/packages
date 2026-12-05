@@ -1,6 +1,6 @@
 # @soujvnunes/ui
 
-Unstyled React component skeletons: markup, props, accessibility and one stylesheet per component, with no colour of their own. A product themes them by mapping each component's CSS custom properties to its own tokens.
+Unstyled React component skeletons: markup, props, accessibility and Tailwind classes that read CSS custom properties, with no colour of their own. A product themes them by mapping those properties to its own tokens, or takes the default theme the package ships.
 
 ## Install
 
@@ -8,22 +8,22 @@ Unstyled React component skeletons: markup, props, accessibility and one stylesh
 pnpm add @soujvnunes/ui react
 ```
 
-```tsx
-import { Icon } from '@soujvnunes/ui'
-```
+`react` is a peer dependency, at 19.3 or later. Every skeleton comes from the entry:
 
-Each component also has a path of its own, `@soujvnunes/ui/Icon`. Both paths resolve to the same module, so pick one per codebase.
+```tsx
+import { Button, Card, CardDescription, CardTitle, Icon, Typography } from '@soujvnunes/ui'
+```
 
 ## Theme
 
-The package ships its default theme as `theme.css`. A product imports it right after Tailwind, in its CSS entry:
+The package ships one stylesheet, `theme.css`. A product imports it right after Tailwind, in its CSS entry, and no other stylesheet is needed:
 
 ```css
 @import 'tailwindcss';
 @import '@soujvnunes/ui/theme.css';
 ```
 
-It then sets one base colour per role and the Button's base height, and CSS derives the rest:
+The product then sets one base colour per role and the Button's base height, and CSS derives the rest:
 
 ```css
 :root {
@@ -36,9 +36,21 @@ It then sets one base colour per role and the Button's base height, and CSS deri
 }
 ```
 
-The variable names are the contract. Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the colour aliases (`--color-<role>`, `--color-<role>-text`, `--color-surface`, `--color-background`, `--color-neutral`, `--color-backdrop`) read those tones. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
+Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the colour aliases (`--color-<role>`, `--color-<role>-text`, `--color-surface`, `--color-background`, `--color-neutral`, `--color-backdrop`) read those tones. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint. A `md` Button is `--button-base` high, and its `sm` and `lg` sizes are 0.6 and 1.6 times that, rounded down to a multiple of 4.
 
-A role's text has to read at 4.5 to 1 on the page and on a surface in both schemes, and the text on a fill of its base (`--palette-<role>-on`) on that base. CSS cannot pick a tone, so the pick is a declaration: a role whose text fails moves the tone further out with its own fraction (`--palette-<role>-mix-dark: 45.45%`), and its `-on` is the first that passes among its darker, lighter, darkest and lightest tones, black and white. `themeContrast` measures every ratio from the text of a stylesheet, so a product runs it in a test on the package theme followed by its own entry:
+The rest, border and hover colours of a component, and the sizes of a Button, read one component variable each, named `--<component>-[<tone or size>-]<property>[--<state>]`, such as `--button-main-background-color--hover`. The theme maps each of them in a plain `:root` block, and a product overrides one the same way, never in `@theme`:
+
+```css
+:root {
+  --button-main-background-color--hover: var(--color-main-40);
+}
+```
+
+A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border and the pressed fill of a Button with no tone read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
+
+### Contrast
+
+A role's text has to read at 4.5 to 1 on the page and on a surface in both schemes, and the text on a fill of its base (`--palette-<role>-on`) on that base. CSS cannot pick a tone, so the pick is a declaration: a role whose text fails moves the tone further out with its own fraction (`--palette-<role>-mix-dark: 45.45%`). `themeContrast` measures every ratio from the text of a stylesheet, so a product runs it in a test on the package theme followed by its own entry:
 
 ```ts
 import { readFile } from 'node:fs/promises'
@@ -51,43 +63,162 @@ const ratios = themeContrast(theme + entry)
 
 `ratios.main.light.surface` is the main text on a surface in the light scheme, and `ratios.main.on` is the main `-on` colour on its base. It reads hex colours, `black`, `white` and an achromatic `oklch()`, and throws with the declaration's name on any other colour form.
 
-## Stylesheet
+## Components
 
-Import the stylesheet once, in the CSS entry that holds the theme, after the theme:
+Every root carries `data-slot="<name>"`, and `className` merges after the component's own classes, so a utility class passed there wins. `ref` is a plain prop. `cn` is the merger the skeletons share, and the entry exports it.
 
-```css
-@import 'tailwindcss';
-@import '@soujvnunes/ui/theme.css';
-@import '@soujvnunes/ui/styles.css';
+### Icon
+
+An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is a multiple of 4 from 4 to 96, `24` by default, or `control`, which follows the icon box of the Button around it. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
+
+```tsx
+import { Icon, type IconNode } from '@soujvnunes/ui'
+
+const CHECK: IconNode = [['path', { d: 'M20 6 9 17l-5-5', key: 'check' }]]
+
+export const Done = () => <Icon iconNode={CHECK} size={16} aria-label="Done" />
 ```
 
-Every declaration sits in `@layer components`, so a utility class passed as `className` wins over it by layer order. Without the import, a component still renders its markup and attributes, unstyled.
+### Button
 
-## Variable grammar
+A `button`. Its props are the native ones and:
 
-A component's root carries `data-slot="<name>"` and one `data-<axis>` attribute per variant, and the stylesheet selects on those attributes. Every value it sets reads one variable:
+| Prop | Values | Default |
+| --- | --- | --- |
+| `size` | `sm`, `md`, `lg` (`BUTTON_SIZES`) | `md` |
+| `kind` | `text`, `icon`, `card`, `fullWidth` (`BUTTON_KINDS`) | `text` |
+| `tone` | `main`, `accent`, `success`, `warning`, `error` (`BUTTON_TONES`) | none, which paints no fill |
+| `startItem`, `endItem` | any node, drawn before and after the label | none |
+| `asChild` | render the child with the Button's class and attributes | `false` |
+| `stateful` | paint the pressed look | `false` |
+| `interactive` | a pointer, a focus ring and the hover look | `true` |
 
-```text
---<component>-[<variant value>-]<property>[--<state>]
+`text` is as wide as its label, `icon` is a square of the Button's height, `card` stacks its children from the start, and `fullWidth` fills its container. An item can be an `Icon` or any element, and on `text` and `fullWidth` an empty item side holds an invisible copy of the other item, so the label stays centred. A `fullWidth` Button pushes its items to the edges.
+
+A Button with `interactive={false}` takes no pointer events and leaves the tab order (`tabindex="-1"`, also on a link or a button it wraps with `asChild`), and it drops the hover, focus and pressed looks. A Badge is that static form on a `span` with no `tabindex`, so it is not focusable at all.
+
+`stateful` paints the pressed fill on an interactive Button while the element is `aria-pressed`, `aria-selected` or `data-state="active"`: the hover fill of its tone, or `--color-neutral-10` on a Button with no tone. On a Button with `interactive={false}` it paints nothing. The Button never sets those attributes: the caller does, or the library the Button wraps. With `asChild` the attributes of the child stay on it, so a `data-state` from a tab trigger or a toggle reaches the same element the class lands on, and the child's own `data-slot` replaces the Button's.
+
+`type` is `button` on the native `button`, so a Button inside a form does not submit it until it sets `type="submit"`. With `asChild` the Button adds no default `type`: the `type` prop, when given, goes to the child, and a `type` the child sets itself wins.
+
+The hover look of a Button and the hover border of an Input apply on hover-capable pointers alone, since Tailwind wraps its `hover:` variant in `@media (hover: hover)`, so a touch screen never shows them. The pressed look of `stateful` follows the attributes above and is not tied to hover.
+
+```tsx
+import { Badge, Button } from '@soujvnunes/ui'
+
+export const PlaceBid = () => (
+  <Button tone="main" size="lg" endItem={<Badge tone="main">14</Badge>}>
+    Place a bid
+  </Button>
+)
 ```
 
-| Variable | Reads as |
-| --- | --- |
-| `--icon-md-size` | the `md` size of an icon, its width and height |
-| `--button-large-height` | the `large` size of a button, its height |
-| `--button-main-border-color--hover` | the `main` variant of a button, its border colour while hovered |
+### Input
 
-- **Structural values default to the ladder.** Size, padding, gap and radius read `calc(var(--spacing) * <number>)` and `var(--radius-<number>)`, so a theme that declares a one-pixel `--spacing` and the radius steps maps nothing to get them.
-- **Paint values have no default.** A colour no theme maps is transparent.
-- **The mapping goes in a plain `:root` block, never in `@theme`:**
+A `label` around an `input`, built from the Button, so it takes the same `size` (`md` and `lg`, `INPUT_SIZES`), `kind` (`text` and `fullWidth`, `INPUT_KINDS`), `tone`, `startItem` and `endItem`. Every other prop goes to the `input`, except `stateful`, which the Input passes to the Button around its `label` and which paints nothing there, because a pressed attribute lands on the `input`. `className` is an object, `{ root, input }`. The root answers focus, hover and a disabled input, a disabling `fieldset` included. The `fullWidth` kind fills its container's width, and the `text` kind is as wide as its input, which takes the width of the browser's default text field.
 
-```css
-:root {
-  --icon-md-size: calc(var(--spacing) * 24);
-}
+```tsx
+import { Input } from '@soujvnunes/ui'
+
+export const Plate = () => <Input aria-label="Plate" kind="fullWidth" placeholder="ABC1D23" />
 ```
 
-Every component takes `asChild` and then renders its child with the same attributes, so a product extends one by wrapping its own element, such as its own `svg` inside an `Icon`.
+### Badge
+
+A `span` in the `sm` Button, with `tone`, `startItem`, `endItem` and the native `span` props. It paints from the `--badge-*` variables.
+
+```tsx
+import { Badge } from '@soujvnunes/ui'
+
+export const Status = () => <Badge tone="success">Open</Badge>
+```
+
+### Bar
+
+A `div` at least 64 high, a row that wraps, for a header or a toolbar. `asChild` puts its class on the child instead, such as a `header`.
+
+```tsx
+import { Bar, Button } from '@soujvnunes/ui'
+
+export const Header = () => (
+  <Bar asChild>
+    <header>
+      <h1>Lots</h1>
+      <Button tone="main">Sell a car</Button>
+    </header>
+  </Bar>
+)
+```
+
+### Field
+
+A labelled row around a control. `label` is required, `hint` is the help text, and `error` replaces the hint and sets `data-invalid` on the root and `aria-invalid` in the control props. `startItem` and `endItem` sit on either side of the control. `children` is a function that receives the props that tie the control to the label and the message, `id`, `aria-describedby` and `aria-invalid`, to spread on it. The message sits in a polite live region.
+
+```tsx
+import { Field, Input } from '@soujvnunes/ui'
+
+export const MaxBid = ({ error }: { error?: string }) => (
+  <Field label="Max bid" hint="At least R$ 51.000" error={error}>
+    {(control) => <Input {...control} name="bid" kind="fullWidth" inputMode="numeric" />}
+  </Field>
+)
+```
+
+### ButtonGroup
+
+A `div` with `role="group"` that joins the Buttons inside it into one capsule. `orientation` is `horizontal` or `vertical` (`BUTTON_GROUP_ORIENTATIONS`), `horizontal` by default. With `asChild` the child takes the class and no role.
+
+```tsx
+import { Button, ButtonGroup } from '@soujvnunes/ui'
+
+export const Range = () => (
+  <ButtonGroup>
+    <Button>Day</Button>
+    <Button>Week</Button>
+  </ButtonGroup>
+)
+```
+
+### Card
+
+An `article` named by its `CardTitle` and described by its `CardDescription`, which it wires with `aria-labelledby` and `aria-describedby`. A Card without one of them logs an error in development. `CardTitle` renders an `h2` and `CardDescription` a `p`. Each takes a function as `children` to render another element, and the function receives the props to spread on it.
+
+```tsx
+import { Button, Card, CardDescription, CardTitle } from '@soujvnunes/ui'
+
+export const Lot = () => (
+  <Card>
+    <CardTitle className="text-title">Lot 12, Fusca 1973</CardTitle>
+    <CardDescription className="text-body">Open until 20h, with 14 bids so far.</CardDescription>
+    <Button tone="main">Place a bid</Button>
+  </Card>
+)
+
+export const UpcomingLot = () => (
+  <Card>
+    {(props) => (
+      <section {...props}>
+        <CardTitle>{(title) => <h3 {...title}>Lot 13, Opala 1979</h3>}</CardTitle>
+        <CardDescription>Opens tomorrow at 9h.</CardDescription>
+      </section>
+    )}
+  </Card>
+)
+```
+
+### Typography
+
+A `p` set in one of the eight type variants, `footnote`, `label`, `legend`, `body`, `title`, `heading`, `headline` and `display` (`TYPOGRAPHY_VARIANTS`), `body` by default. It paints no colour, and `label` sets its text in capitals. With `asChild` the child takes the class.
+
+```tsx
+import { Typography } from '@soujvnunes/ui'
+
+export const Title = () => (
+  <Typography variant="heading" asChild>
+    <h1>Classic cars closing this week</h1>
+  </Typography>
+)
+```
 
 ## Storybook
 
@@ -97,6 +228,6 @@ pnpm storybook          # from ui/
 pnpm build-storybook    # the static build, in ui/storybook-static
 ```
 
-It serves on port 6006, or on the port `PORT` names, and opens no browser tab: open `http://localhost:<port>` by hand, with that port. It answers component docs to agents at `http://localhost:<port>/mcp`. It renders the package theme, `theme.css`, through `.storybook/theme.css`, which imports Tailwind and the theme and declares nothing of its own. The theme and the docs pages follow the system colour scheme while a page is open, dark by default.
+It serves on port 6006, or on the port `PORT` names, and opens no browser tab: open `http://localhost:<port>` by hand, with that port. It answers component docs to agents at `http://localhost:<port>/mcp`. It renders the package theme through `.storybook/theme.css`. The theme and the docs pages follow the system colour scheme while a page is open, dark by default.
 
 The Storybook of `main` is published at [main--6af4b1d8205ec2517800544d.chromatic.com](https://main--6af4b1d8205ec2517800544d.chromatic.com), and it serves the component docs to agents at `/mcp` there too. The Chromatic workflow publishes a build on every push, with `chromatic.config.json` as its CLI config.
