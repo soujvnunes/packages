@@ -17,6 +17,18 @@ describe('CardTitle', () => {
     expect(title.getAttribute('data-slot')).toBe('card-title')
     expect(screen.getByRole('article').getAttribute('aria-labelledby')).toBe(title.id)
   })
+  it('takes its heading level from the caller, so a card under a section heading keeps the outline in order', () => {
+    render(
+      <Card>
+        <CardTitle level={3}>Lot 12</CardTitle>
+        <CardDescription>Open until 20h</CardDescription>
+      </Card>,
+    )
+    const title = screen.getByRole('heading', { level: 3, name: 'Lot 12' })
+    expect(screen.getByRole('article', { name: 'Lot 12' }).getAttribute('aria-labelledby')).toBe(
+      title.id,
+    )
+  })
   it('keeps the id a product gives it outside a Card, where there is nothing to name', () => {
     render(<CardTitle id="lot-title">Lot 12</CardTitle>)
     expect(screen.getByRole('heading', { name: 'Lot 12' }).id).toBe('lot-title')
