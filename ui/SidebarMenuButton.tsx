@@ -3,7 +3,7 @@ import { Button } from './Button.js'
 import { cn } from './cn.js'
 type SidebarMenuButtonProps = Omit<React.ComponentProps<typeof Button>, 'kind'> & { isActive?: boolean }
 const sidebarMenuButtonVariants = cva(
-  'justify-start *:me-0 aria-[current=page]:bg-(--sidebar-menu-button-background-color--current) group-data-[state=collapsed]/sidebar:justify-center group-data-[state=collapsed]/sidebar:*:last:hidden',
+  'justify-start *:me-0 *:data-[slot=button-start-item]:aria-hidden:hidden aria-[current=page]:bg-(--sidebar-menu-button-background-color--current) group-data-[state=collapsed]/sidebar:justify-center group-data-[state=collapsed]/sidebar:*:last:hidden',
 )
 export const SidebarMenuButton = ({
   isActive = false,
