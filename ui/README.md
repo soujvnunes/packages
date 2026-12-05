@@ -220,6 +220,139 @@ export const Title = () => (
 )
 ```
 
+### Dialog and Sheet
+
+Built on `@radix-ui/react-dialog`, a dependency of the package. The parts are `Dialog`, `DialogContent`, `SheetContent`, `DialogTitle`, `DialogDescription` and `DialogClose`. `Dialog` is the one root of both overlays. It is always open and takes no `open`, `defaultOpen` or `modal` prop, only `onOpenChange` and `children`, so a product opens an overlay by rendering it and closes it by leaving the route. `DialogContent` is a centred dialog and `SheetContent` is a side panel, and both draw their own backdrop.
+
+```tsx
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@soujvnunes/ui'
+
+export const Confirm = ({ onOpenChange }: { onOpenChange: (open: boolean) => void }) => (
+  <Dialog onOpenChange={onOpenChange}>
+    <DialogContent>
+      <DialogTitle>Place this bid?</DialogTitle>
+      <DialogDescription>R$ 51.000 on lot 12, Fusca 1973.</DialogDescription>
+    </DialogContent>
+  </Dialog>
+)
+```
+
+Escape, a press on the backdrop and the close control all call `onOpenChange` with `false`. A root with no `onOpenChange` ignores Escape and the backdrop, so every overlay is rendered through a root that has one. An app turns that call into a navigation, in a client component of its own. For the Next.js App Router, `close-leaf.tsx` closes with `router.push(closeHref)` when a `closeHref` is given, and with `router.back()` otherwise. A ref makes the close happen once, since the root stays open until the route unmounts, and the effect on `usePathname()` clears it when the path changes:
+
+```tsx
+'use client'
+
+import { useEffect, useRef } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { Dialog } from '@soujvnunes/ui/Dialog'
+
+export const CloseLeaf = ({
+  closeHref,
+  ...props
+}: Omit<React.ComponentProps<typeof Dialog>, 'onOpenChange'> & { closeHref?: string }) => {
+  const router = useRouter()
+  const pathname = usePathname()
+  const closed = useRef(false)
+
+  useEffect(() => {
+    closed.current = false
+    return () => {
+      closed.current = false
+    }
+  }, [pathname])
+
+  return (
+    <Dialog
+      onOpenChange={(open) => {
+        if (open || closed.current) return
+        closed.current = true
+        if (closeHref) router.push(closeHref)
+        else router.back()
+      }}
+      {...props}
+    />
+  )
+}
+```
+
+It imports `Dialog` by its own path, so the client file pulls in one module. A page then renders `<CloseLeaf closeHref="/lots"><DialogContent>...</DialogContent></CloseLeaf>` from a server component.
+
+`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It is rendered inside the Radix close part, so the element carries its own label and icon and the package holds neither:
+
+```tsx
+import { Button, DialogContent, DialogTitle, Icon, type IconNode } from '@soujvnunes/ui'
+
+const X: IconNode = [['path', { d: 'M18 6 6 18M6 6l12 12', key: 'x' }]]
+
+export const Lot = () => (
+  <DialogContent close={<Button kind="icon" aria-label="Close" startItem={<Icon iconNode={X} />} />}>
+    <DialogTitle>Lot 12, Fusca 1973</DialogTitle>
+  </DialogContent>
+)
+```
+
+`DialogClose` is the close part itself, for a button of your own inside the content. Every part takes a `data-slot`, and the one the caller passes wins.
+
+A `DialogContent` is `w-full max-w-488`, so a wide dialog takes `className="max-w-792"`. A tall one scrolls inside its padding. `SheetContent` is a full-height panel up to 304 wide, on the `left` side by default, or on the `right` with `side="right"` (`SHEET_SIDES`):
+
+```tsx
+import { DialogDescription, DialogTitle, SheetContent } from '@soujvnunes/ui'
+
+export const Filters = () => (
+  <SheetContent side="right">
+    <DialogTitle>Filters</DialogTitle>
+    <DialogDescription>Narrow the lots by year and price.</DialogDescription>
+  </SheetContent>
+)
+```
+
+A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when the design shows none. A `DialogDescription` is rendered only where the design has one, and a dialog without one passes nothing.
+
+### Sidebar
+
+A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed. The product stores the state, in a cookie for instance, and renders the attribute.
+
+`SidebarMenuButton` is a Button with the `fullWidth` kind, and `isActive` sets `aria-current="page"`, painted from `--sidebar-menu-button-background-color--current`. `SidebarTrigger` is a Button with the `icon` kind, so it takes the Button props. Every part takes `asChild`, and a `data-slot` the caller passes wins.
+
+A `SidebarGroupLabel` and a `SidebarMenuLabel` hide when the rail is collapsed, and a collapsed menu button shows its start item alone, centred.
+
+```tsx
+import {
+  Icon,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuLabel,
+  type IconNode,
+  type SidebarState,
+} from '@soujvnunes/ui'
+
+const DOT: IconNode = [['circle', { cx: '12', cy: '12', r: '4', key: 'dot' }]]
+
+export const Rail = ({ state }: { state: SidebarState }) => (
+  <Sidebar aria-label="Main" data-state={state}>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>Auctions</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton isActive startItem={<Icon iconNode={DOT} size="control" />}>
+              <SidebarMenuLabel>Open lots</SidebarMenuLabel>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
+    </SidebarContent>
+  </Sidebar>
+)
+```
+
+The phone form is the same inner parts inside `SheetContent`, opened as an overlay the way a Dialog is, since the rail itself is hidden below `lg`.
+
 ## Storybook
 
 ```bash
