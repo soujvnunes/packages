@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { themeContrast } from './themeContrast'
-const THEME = readFileSync(new URL('theme.css', import.meta.url), 'utf8')
+const THEME = readFileSync(join(import.meta.dirname, 'theme.css'), 'utf8')
 const ROLES = ['main', 'accent', 'success', 'warning', 'error'] as const
 const CONTRAST = themeContrast(THEME)
 const TEXT_FLOOR = 4.5
