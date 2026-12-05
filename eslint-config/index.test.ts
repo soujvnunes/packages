@@ -528,6 +528,57 @@ describe('new restricted-syntax selectors', () => {
       ]),
     )
   })
+  describe.each([
+    ['base', createBaseConfig],
+    ['next', createNextConfig],
+  ])('React 19 shapes on the %s preset', (_name, create) => {
+    const reports = (code: string) =>
+      new Linter().verify(
+        code,
+        [
+          {
+            files: ['**/*.jsx'],
+            rules: { 'no-restricted-syntax': mainBlock(create()).rules?.['no-restricted-syntax'] },
+            languageOptions: {
+              ecmaVersion: 'latest',
+              sourceType: 'module',
+              parserOptions: { ecmaFeatures: { jsx: true } },
+            },
+          },
+        ],
+        'Button.jsx',
+      )
+    it.each([
+      ['a forwardRef import', "import { forwardRef } from 'react'"],
+      ['a bare forwardRef call', 'export const A = forwardRef(() => null)'],
+      ['React.forwardRef', 'export const A = React.forwardRef(() => null)'],
+      ['a useContext import', "import { useContext } from 'react'"],
+      ['a bare useContext call', 'export const A = () => useContext(Theme)'],
+      ['React.useContext', 'export const A = () => React.useContext(Theme)'],
+      [
+        'a context provider',
+        'export const A = () => <ThemeContext.Provider value={1}>x</ThemeContext.Provider>',
+      ],
+    ])('refuses %s, once', (_label, code) => {
+      expect(reports(code)).toHaveLength(1)
+    })
+    it.each([
+      ['ref as a prop', 'export const A = ({ ref }) => <div ref={ref} />'],
+      ['a context read with use', "import { use } from 'react'\nexport const A = () => use(Theme)"],
+      [
+        'a context as its own provider',
+        'export const A = () => <ThemeContext value={1}>x</ThemeContext>',
+      ],
+      [
+        'a provider that is no context',
+        'export const A = () => <NavRail.Provider>x</NavRail.Provider>',
+      ],
+      ['a library provider', 'export const A = () => <Tooltip.Provider>x</Tooltip.Provider>'],
+      ['a call named after neither', 'export const A = () => forward(Ref)'],
+    ])('passes %s', (_label, code) => {
+      expect(reports(code)).toEqual([])
+    })
+  })
   it('exempts the createLucideIcon, icons and dynamicIconImports names', () => {
     const selector = mainRestrictedSyntaxSelectors(createBaseConfig()).find((entry) =>
       entry.includes("source.value='lucide-react'"),

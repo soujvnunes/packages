@@ -119,6 +119,13 @@ type SelectorKey =
   | 'nextFontGoogle'
   | 'cloneElementImport'
   | 'cloneElementMember'
+  | 'forwardRefImport'
+  | 'forwardRefCall'
+  | 'forwardRefMember'
+  | 'useContextImport'
+  | 'useContextCall'
+  | 'useContextMember'
+  | 'contextProvider'
 const RESTRICTED_SELECTORS: Record<SelectorKey, { selector: string; message: string }> = {
   exportDefaultFunction: {
     selector: 'ExportDefaultDeclaration > FunctionDeclaration',
@@ -167,6 +174,34 @@ const RESTRICTED_SELECTORS: Record<SelectorKey, { selector: string; message: str
   cloneElementMember: {
     selector: "MemberExpression[object.name='React'][property.name='cloneElement']",
     message: 'Avoid React.cloneElement; pass data through props instead of mutating a child element.',
+  },
+  forwardRefImport: {
+    selector: "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='forwardRef']",
+    message: 'Avoid forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+  },
+  forwardRefCall: {
+    selector: "CallExpression[callee.name='forwardRef']",
+    message: 'Avoid forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+  },
+  forwardRefMember: {
+    selector: "MemberExpression[object.name='React'][property.name='forwardRef']",
+    message: 'Avoid React.forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+  },
+  useContextImport: {
+    selector: "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='useContext']",
+    message: 'Avoid useContext; read a context with `use`.',
+  },
+  useContextCall: {
+    selector: "CallExpression[callee.name='useContext']",
+    message: 'Avoid useContext; read a context with `use`.',
+  },
+  useContextMember: {
+    selector: "MemberExpression[object.name='React'][property.name='useContext']",
+    message: 'Avoid React.useContext; read a context with `use`.',
+  },
+  contextProvider: {
+    selector: "JSXOpeningElement > JSXMemberExpression[property.name='Provider'][object.name=/Context$/]",
+    message: 'Avoid `<XContext.Provider>`; since React 19 the context is its own provider, so render `<XContext>`.',
   },
 }
 const ALL_SELECTOR_KEYS = Object.keys(RESTRICTED_SELECTORS) as SelectorKey[]
