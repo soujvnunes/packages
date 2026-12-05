@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, screen } from 'storybook/test'
+import { expect, fn, screen, within } from 'storybook/test'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
@@ -104,8 +104,8 @@ const railStory = (state: SidebarState): Story => ({
     }
     await expect(rail).toHaveAccessibleName(RAIL_NAME)
     await expect(rail.getBoundingClientRect().width).toBe(RAIL_WIDTHS[state])
-    const groupLabel = screen.getByText('Auctions')
-    const menuLabel = screen.getByText(CURRENT_PAGE)
+    const groupLabel = within(rail).getByText('Auctions')
+    const menuLabel = within(rail).getByText(CURRENT_PAGE)
     await expect(isShown(groupLabel)).toBe(LABEL_DISPLAYED[state])
     await expect(isShown(menuLabel)).toBe(LABEL_DISPLAYED[state])
     const current = rail.querySelector('[aria-current]')
