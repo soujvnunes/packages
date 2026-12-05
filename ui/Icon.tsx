@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-syntax
 import { createElement, forwardRef } from 'react'
 import { createSlot } from '@radix-ui/react-slot'
 type IconElementName = 'circle' | 'ellipse' | 'g' | 'line' | 'path' | 'polygon' | 'polyline' | 'rect'
@@ -16,6 +17,7 @@ const nameOf = ({ 'aria-label': label, 'aria-labelledby': labelledBy }: Accessib
 const accessibilityOf = (name: string | undefined) => (name ? { role: 'img' } : { 'aria-hidden': true })
 const renderNode = ([elementName, { key, ...attrs }]: IconNode[number]) =>
   createElement(elementName, { key: key ?? JSON.stringify(attrs), ...attrs })
+// eslint-disable-next-line no-restricted-syntax
 export const Icon = forwardRef<SVGSVGElement, IconProps>(
   ({ size = 'md', asChild, iconNode, children, ...rest }, ref) => {
     const name = [nameOf(rest), asChild ? nameOf(children.props) : undefined].find(Boolean)

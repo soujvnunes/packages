@@ -6,6 +6,8 @@ import { lintWithRule } from './lintWithRule'
 import { soujvnunesPlugin } from './plugin'
 import { createBaseConfig, createNextConfig, type ConfigOptions } from './index'
 const TAILWIND_ENTRY = './app/tailwind.config.css'
+const TAILWIND_CWD = import.meta.dirname
+const TAILWIND_FIXTURE_ENTRY = 'tailwind.fixture.css'
 const mainBlock = (config: LinterTypes.Config[]) => {
   const block = config.find((entry) => entry.files?.[0] === '**/*.{js,jsx,ts,tsx}')
   if (!block) throw new Error('The main config block is missing from the flat config.')
@@ -203,10 +205,6 @@ describe('tailwindEntryPoint', () => {
   it('leaves the stylistic rules to prettier-plugin-tailwindcss, which already owns class order', () => {
     const rules = mainBlock(createNextConfig({ tailwindEntryPoint: TAILWIND_ENTRY })).rules ?? {}
     expect(rules).not.toHaveProperty('better-tailwindcss/enforce-consistent-class-order')
-  })
-  it('does nothing on the base preset, which has no Tailwind layer to wire it into', () => {
-    const options: ConfigOptions = { tailwindEntryPoint: TAILWIND_ENTRY }
-    expect(mainBlock(createBaseConfig(options)).plugins).not.toHaveProperty('better-tailwindcss')
   })
 })
 describe('one-line-comments', () => {
@@ -530,6 +528,57 @@ describe('new restricted-syntax selectors', () => {
       ]),
     )
   })
+  describe.each([
+    ['base', createBaseConfig],
+    ['next', createNextConfig],
+  ])('React 19 shapes on the %s preset', (_name, create) => {
+    const reports = (code: string) =>
+      new Linter().verify(
+        code,
+        [
+          {
+            files: ['**/*.jsx'],
+            rules: { 'no-restricted-syntax': mainBlock(create()).rules?.['no-restricted-syntax'] },
+            languageOptions: {
+              ecmaVersion: 'latest',
+              sourceType: 'module',
+              parserOptions: { ecmaFeatures: { jsx: true } },
+            },
+          },
+        ],
+        'Button.jsx',
+      )
+    it.each([
+      ['a forwardRef import', "import { forwardRef } from 'react'"],
+      ['a bare forwardRef call', 'export const A = forwardRef(() => null)'],
+      ['React.forwardRef', 'export const A = React.forwardRef(() => null)'],
+      ['a useContext import', "import { useContext } from 'react'"],
+      ['a bare useContext call', 'export const A = () => useContext(Theme)'],
+      ['React.useContext', 'export const A = () => React.useContext(Theme)'],
+      [
+        'a context provider',
+        'export const A = () => <ThemeContext.Provider value={1}>x</ThemeContext.Provider>',
+      ],
+    ])('refuses %s, once', (_label, code) => {
+      expect(reports(code)).toHaveLength(1)
+    })
+    it.each([
+      ['ref as a prop', 'export const A = ({ ref }) => <div ref={ref} />'],
+      ['a context read with use', "import { use } from 'react'\nexport const A = () => use(Theme)"],
+      [
+        'a context as its own provider',
+        'export const A = () => <ThemeContext value={1}>x</ThemeContext>',
+      ],
+      [
+        'a provider that is no context',
+        'export const A = () => <NavRail.Provider>x</NavRail.Provider>',
+      ],
+      ['a library provider', 'export const A = () => <Tooltip.Provider>x</Tooltip.Provider>'],
+      ['a call named after neither', 'export const A = () => forward(Ref)'],
+    ])('passes %s', (_label, code) => {
+      expect(reports(code)).toEqual([])
+    })
+  })
   it('exempts the createLucideIcon, icons and dynamicIconImports names', () => {
     const selector = mainRestrictedSyntaxSelectors(createBaseConfig()).find((entry) =>
       entry.includes("source.value='lucide-react'"),
@@ -596,6 +645,11 @@ describe('barrel and feature-root files', () => {
   })
 })
 describe('cn() ternary', () => {
+  it('is absent on the base preset without an entry point, which has no Tailwind layer to merge classes for', () => {
+    expect(mainRestrictedSyntaxSelectors(createBaseConfig())).not.toEqual(
+      expect.arrayContaining([expect.stringContaining("callee.name='cn'")]),
+    )
+  })
   it("bans a ternary passed straight to cn() on the Next preset's main block", () => {
     expect(mainRestrictedSyntaxSelectors(createNextConfig())).toEqual(
       expect.arrayContaining(["CallExpression[callee.name='cn'] > ConditionalExpression"]),
@@ -604,11 +658,6 @@ describe('cn() ternary', () => {
   it('reads the callee name from classMergeName', () => {
     expect(mainRestrictedSyntaxSelectors(createNextConfig({ classMergeName: 'clsx' }))).toEqual(
       expect.arrayContaining(["CallExpression[callee.name='clsx'] > ConditionalExpression"]),
-    )
-  })
-  it('is absent on the base preset, which has no Tailwind layer to merge classes for', () => {
-    expect(mainRestrictedSyntaxSelectors(createBaseConfig())).not.toEqual(
-      expect.arrayContaining([expect.stringContaining("callee.name='cn'")]),
     )
   })
   it('still reaches page.tsx and next.config.ts, the two overrides the file-convention composition could have dropped it from', () => {
@@ -624,6 +673,25 @@ describe('cn() ternary', () => {
     expect(selectorsOf(root)).toEqual(
       expect.arrayContaining(["CallExpression[callee.name='cn'] > ConditionalExpression"]),
     )
+  })
+})
+describe('next preset class rules', () => {
+  it('keeps the same class rules and merge-call ban as before the base preset took them', () => {
+    const block = mainBlock(createNextConfig({ tailwindEntryPoint: TAILWIND_ENTRY }))
+    expect(
+      Object.keys(block.rules ?? {})
+        .filter((name) => name.startsWith('better-tailwindcss/'))
+        .sort(),
+    ).toEqual([
+      'better-tailwindcss/no-concatenated-classes',
+      'better-tailwindcss/no-conflicting-classes',
+      'better-tailwindcss/no-restricted-classes',
+      'better-tailwindcss/no-unknown-classes',
+    ])
+    expect(
+      mainRestrictedSyntaxSelectors(createNextConfig({ tailwindEntryPoint: TAILWIND_ENTRY })),
+    ).toEqual(expect.arrayContaining(["CallExpression[callee.name='cn'] > ConditionalExpression"]))
+    expect(block.settings?.['better-tailwindcss']).toEqual({ entryPoint: TAILWIND_ENTRY })
   })
 })
 describe('arbitrary Tailwind values', () => {
@@ -650,6 +718,41 @@ describe('arbitrary Tailwind values', () => {
     expect('!grid-cols-[200px_1fr]'.match(pattern)).toBeNull()
     expect('md:!grid-cols-[200px_1fr]'.match(pattern)).toBeNull()
     expect('text-[11px]'.match(pattern)).not.toBeNull()
+  })
+  it('bans a property set in brackets, with or without a variant in front', () => {
+    const pattern = restrictedPattern()
+    for (const className of [
+      '[mask-type:alpha]',
+      '[--x:1rem]',
+      'hover:[mask-type:alpha]',
+      'lg:hover:[--x:1rem]',
+      'data-[state=open]:[mask-type:alpha]',
+      '[&_p]:[--x:1rem]',
+      '![mask-type:alpha]',
+      '[mask-type:alpha]!',
+    ]) {
+      expect(className.match(pattern)).not.toBeNull()
+    }
+  })
+  it('passes a bracketed variant and a bracketed condition, which set no property', () => {
+    const pattern = restrictedPattern()
+    for (const className of [
+      '[&_p]:flex',
+      '[&:hover]:flex',
+      'supports-[display:grid]:grid',
+      'peer-[:checked]:block',
+    ]) {
+      expect(className.match(pattern)).toBeNull()
+    }
+  })
+  it('exempts a property named in allowArbitraryClasses, and only that one', () => {
+    const pattern = restrictedPattern({ allowArbitraryClasses: ['mask-type', '--sidebar'] })
+    expect('[mask-type:alpha]'.match(pattern)).toBeNull()
+    expect('md:[mask-type:alpha]'.match(pattern)).toBeNull()
+    expect('![mask-type:alpha]'.match(pattern)).toBeNull()
+    expect('[--sidebar:4rem]'.match(pattern)).toBeNull()
+    expect('[--x:1rem]'.match(pattern)).not.toBeNull()
+    expect('[mask-image:none]'.match(pattern)).not.toBeNull()
   })
   it('does nothing when tailwindEntryPoint is unset', () => {
     expect(mainBlock(createNextConfig()).rules).not.toHaveProperty(
@@ -727,11 +830,184 @@ describe('design class rules', () => {
       'better-tailwindcss/no-restricted-classes',
     )
   })
-  it('does nothing on the base preset, which has no Tailwind layer', () => {
-    const options: ConfigOptions = { tailwindEntryPoint: TAILWIND_ENTRY, design: true }
-    expect(mainBlock(createBaseConfig(options)).rules).not.toHaveProperty(
-      'better-tailwindcss/no-restricted-classes',
+})
+describe('base config with an entry point and no Next.js', () => {
+  const options: ConfigOptions = { tailwindEntryPoint: TAILWIND_ENTRY }
+  const selectorsOf = (entry?: LinterTypes.Config) =>
+    ((entry?.rules?.['no-restricted-syntax'] as [string, ...{ selector: string }[]]) ?? []).map(
+      (item) => (typeof item === 'object' ? item.selector : item),
     )
+  const lint = (config: ConfigOptions, code: string) => {
+    const block = mainBlock(createBaseConfig(config))
+    const rules = Object.fromEntries(
+      Object.entries(block.rules ?? {}).filter(
+        ([name]) => name.startsWith('better-tailwindcss/') || name === 'no-restricted-syntax',
+      ),
+    )
+    return new Linter({ cwd: process.cwd() }).verify(
+      code,
+      [
+        {
+          files: ['**/*.jsx'],
+          plugins: block.plugins,
+          settings: block.settings,
+          rules,
+          languageOptions: {
+            ecmaVersion: 'latest',
+            sourceType: 'module',
+            parserOptions: { ecmaFeatures: { jsx: true } },
+          },
+        },
+      ],
+      'Button.jsx',
+    )
+  }
+  const real: ConfigOptions = { tailwindEntryPoint: TAILWIND_FIXTURE_ENTRY, tailwindCwd: TAILWIND_CWD }
+  const refused = (code: string, config: ConfigOptions = real) =>
+    lint(config, code).map((message) => message.ruleId)
+  it('wires the three correctness rules, the arbitrary-value entry and the entry point', () => {
+    const block = mainBlock(createBaseConfig(options))
+    expect(block.plugins).toHaveProperty('better-tailwindcss')
+    expect(block.rules).toMatchObject({
+      'better-tailwindcss/no-unknown-classes': 'error',
+      'better-tailwindcss/no-conflicting-classes': 'error',
+      'better-tailwindcss/no-concatenated-classes': 'error',
+    })
+    expect(block.rules).toHaveProperty('better-tailwindcss/no-restricted-classes')
+    expect(block.settings?.['better-tailwindcss']).toEqual({ entryPoint: TAILWIND_ENTRY })
+  })
+  it('wires none of it when tailwindEntryPoint is unset', () => {
+    const config = createBaseConfig({ design: true, allowArbitraryClasses: ['grid-cols'] })
+    const block = mainBlock(config)
+    expect(block.plugins).not.toHaveProperty('better-tailwindcss')
+    expect(
+      Object.keys(block.rules ?? {}).filter((name) => name.startsWith('better-tailwindcss/')),
+    ).toEqual([])
+    expect(block.settings).toEqual({})
+    expect(selectorsOf(block)).not.toEqual(
+      expect.arrayContaining([expect.stringContaining("callee.name='cn'")]),
+    )
+  })
+  it('keeps the React, Next and a11y layers out, since only the class rules need a stylesheet', () => {
+    const plugins = mainBlock(createBaseConfig(options)).plugins ?? {}
+    expect(Object.keys(plugins).sort()).toEqual([
+      'better-tailwindcss',
+      'import-helpers',
+      'import-x',
+      'security',
+      'unused-imports',
+    ])
+  })
+  it('bans a ternary inside the class merge call, on the main block and on the root override', () => {
+    const config = createBaseConfig(options)
+    const root = config.find((entry) => entry.files?.[0] === '*.{mjs,js,ts,mts,cts}')
+    for (const entry of [mainBlock(config), root]) {
+      expect(selectorsOf(entry)).toEqual(
+        expect.arrayContaining(["CallExpression[callee.name='cn'] > ConditionalExpression"]),
+      )
+    }
+  })
+  it('reads the merge call name from classMergeName', () => {
+    const config = createBaseConfig({ ...options, classMergeName: 'clsx' })
+    expect(selectorsOf(mainBlock(config))).toEqual(
+      expect.arrayContaining(["CallExpression[callee.name='clsx'] > ConditionalExpression"]),
+    )
+  })
+  it('appends the design entries with design set, and leaves them out without it', () => {
+    const restrict = (config: ConfigOptions) =>
+      (
+        mainBlock(createBaseConfig(config)).rules?.['better-tailwindcss/no-restricted-classes'] as [
+          string,
+          { restrict: unknown[] },
+        ]
+      )[1].restrict
+    expect(restrict(options)).toHaveLength(1)
+    expect(restrict({ ...options, design: true })).toEqual([
+      ...restrict(options),
+      ...designClassRestrictions({ dark: false }),
+    ])
+  })
+  it('hands the entry point and the folder to resolve tailwindcss from to the class plugin', () => {
+    const settings = mainBlock(createBaseConfig({ ...options, tailwindCwd: '../web' })).settings
+    expect(settings?.['better-tailwindcss']).toEqual({ entryPoint: TAILWIND_ENTRY, cwd: '../web' })
+  })
+  it('leaves the cwd setting out without tailwindCwd', () => {
+    expect(mainBlock(createBaseConfig(options)).settings?.['better-tailwindcss']).not.toHaveProperty(
+      'cwd',
+    )
+  })
+  it('keeps no-unknown-classes a bare error without ignoreClasses, and passes the patterns when given', () => {
+    const rule = (config: ConfigOptions) =>
+      mainBlock(createBaseConfig(config)).rules?.['better-tailwindcss/no-unknown-classes']
+    expect(rule(options)).toBe('error')
+    expect(rule({ ...options, ignoreClasses: [] })).toBe('error')
+    expect(rule({ ...options, ignoreClasses: ['^sb-'] })).toEqual(['error', { ignore: ['^sb-'] }])
+  })
+  it('reports a refused class with tailwindCwd set to a folder that installs Tailwind', () => {
+    expect(refused('export const A = () => <div className="no-such-utility-class" />')).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+    expect(new Set(refused('export const A = () => <div className="p-4 p-8" />'))).toEqual(
+      new Set(['better-tailwindcss/no-conflicting-classes']),
+    )
+  })
+  it('passes the variable form and refuses the bracket form', () => {
+    expect(refused('export const A = () => <div className="bg-(--x) px-(--button-md-px)" />')).toEqual(
+      [],
+    )
+    expect(refused('export const A = () => <div className="bg-[var(--x)]" />')).toEqual([
+      'better-tailwindcss/no-restricted-classes',
+    ])
+  })
+  it('refuses a property set in brackets, and lets allowArbitraryClasses exempt the property it names', () => {
+    const code = 'export const A = () => <div className="[mask-type:alpha]" />'
+    expect(refused(code)).toEqual(['better-tailwindcss/no-restricted-classes'])
+    expect(refused(code, { ...real, allowArbitraryClasses: ['mask-type'] })).toEqual([])
+    expect(refused(code, { ...real, allowArbitraryClasses: ['grid-cols'] })).toEqual([
+      'better-tailwindcss/no-restricted-classes',
+    ])
+  })
+  it('reads the strings of a cva call, in the base and in the variants', () => {
+    const code =
+      "import { cva } from 'class-variance-authority'\nexport const button = cva('no-such-base-class', { variants: { size: { sm: 'no-such-variant-class' } } })"
+    expect(refused(code)).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+      'better-tailwindcss/no-unknown-classes',
+    ])
+  })
+  it('reads the strings of the merge call', () => {
+    expect(refused("export const A = () => cn('no-such-merge-class')")).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+  })
+  it('reads the strings of a merge call named by classMergeName, which the class plugin does not read by default', () => {
+    const config: ConfigOptions = { ...real, classMergeName: 'mergeClasses' }
+    expect(refused("export const A = () => mergeClasses('no-such-merge-class')", config)).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+    expect(refused("export const A = () => cva('no-such-cva-class')", config)).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+  })
+  it('keeps the class plugin on its default selectors when classMergeName is one it reads already', () => {
+    expect(mainBlock(createBaseConfig(options)).settings?.['better-tailwindcss']).not.toHaveProperty(
+      'selectors',
+    )
+  })
+  it('reports a ternary inside the merge call', () => {
+    expect(refused("export const A = (on) => cn(on ? 'flex' : 'block')")).toEqual([
+      'no-restricted-syntax',
+    ])
+  })
+  it('leaves a class named in ignoreClasses alone, and only that one', () => {
+    const config: ConfigOptions = { ...real, ignoreClasses: ['^sb-unstyled$'] }
+    expect(refused('export const A = () => <div className="sb-unstyled" />', config)).toEqual([])
+    expect(refused('export const A = () => <div className="sb-other" />', config)).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+  })
+  it('reports nothing when tailwindEntryPoint is unset', () => {
+    expect(refused('export const A = () => <div className="no-such-utility-class" />', {})).toEqual([])
   })
 })
 describe('module boundaries', () => {
