@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, within } from 'storybook/test'
+import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
@@ -20,6 +21,13 @@ const PANEL: IconNode = [
   ['rect', { x: '3', y: '4', width: '18', height: '16', rx: '2', key: 'frame' }],
   ['path', { d: 'M9 4v16', key: 'rail' }],
 ]
+const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
+const CLOSE_NAME = 'Close'
+const CLOSE = (
+  <Button kind="icon" aria-label={CLOSE_NAME}>
+    <Icon iconNode={CROSS} size="control" />
+  </Button>
+)
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const DESKTOP = 1024
 const GROUPS = [
@@ -157,7 +165,7 @@ export const InSheet: Story = {
   parameters: { chromatic: { modes: VIEWPORTS } },
   render: () => (
     <Dialog onOpenChange={fn()}>
-      <SheetContent>
+      <SheetContent close={CLOSE}>
         <DialogTitle className="sr-only">{RAIL_NAME}</DialogTitle>
         <SidebarContent>
           <SidebarMenus />
@@ -170,5 +178,6 @@ export const InSheet: Story = {
     await expect(panel.getBoundingClientRect().width).toBe(RAIL_WIDTHS.expanded)
     await expect(isShown(screen.getByText('Auctions'))).toBe(true)
     await expect(isShown(screen.getByText(CURRENT_PAGE))).toBe(true)
+    await expect(within(panel).getByRole('button', { name: CLOSE_NAME })).toBeVisible()
   },
 }
