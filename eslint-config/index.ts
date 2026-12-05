@@ -229,6 +229,8 @@ export interface ConfigOptions {
   importGroups?: (string | string[])[]
   tsconfigRootDir?: string
   tailwindEntryPoint?: string
+  tailwindCwd?: string
+  ignoreClasses?: string[]
   allowArbitraryClasses?: string[]
   design?: boolean | { dark?: boolean }
   classMergeName?: string
@@ -242,6 +244,8 @@ const buildConfig = ({
   importGroups = DEFAULT_IMPORT_GROUPS,
   tsconfigRootDir = process.cwd(),
   tailwindEntryPoint,
+  tailwindCwd,
+  ignoreClasses = [],
   allowArbitraryClasses = [],
   design = false,
   classMergeName = 'cn',
@@ -249,6 +253,7 @@ const buildConfig = ({
   strictExportGlobs = [],
   extend = [],
 }: ConfigOptions & { next?: boolean } = {}) => {
+  const classMergeBans = next || tailwindEntryPoint ? [cnTernarySelector(classMergeName)] : []
   const plugins: Record<string, unknown> = {
     'import-x': importXPlugin,
     'import-helpers': importHelpers,
@@ -260,7 +265,7 @@ const buildConfig = ({
     ...importRules,
     ...securityRules,
     ...generalRules,
-    ...restrictedSyntaxRule(ALL_SELECTOR_KEYS, next ? [cnTernarySelector(classMergeName)] : []),
+    ...restrictedSyntaxRule(ALL_SELECTOR_KEYS, classMergeBans),
     ...importOrderRule(importGroups),
   }
   const languageGlobals: Record<string, unknown> = { ...globals.node, ...globals.es2021 }
@@ -281,36 +286,40 @@ const buildConfig = ({
     settings.react = { version: 'detect' }
     settings['import-x/resolver-next'] = [createTypeScriptImportResolver({ alwaysTryTypes: true })]
     settings['jsx-a11y'] = { components: JSX_A11Y_COMPONENTS }
-    if (tailwindEntryPoint) {
-      const allowDark = typeof design === 'object' && design.dark === true
-      const designRestrictions = design ? designClassRestrictions({ dark: allowDark }) : []
-      plugins['better-tailwindcss'] = betterTailwind
-      Object.assign(rules, {
-        'better-tailwindcss/no-unknown-classes': 'error',
-        'better-tailwindcss/no-conflicting-classes': 'error',
-        'better-tailwindcss/no-concatenated-classes': 'error',
-        'better-tailwindcss/no-restricted-classes': [
-          'error',
-          {
-            restrict: [
-              {
-                pattern: arbitraryTailwindValuePattern(allowArbitraryClasses),
-                message:
-                  'Avoid an arbitrary Tailwind value ($0); use a theme token, or list its prefix in allowArbitraryClasses when it has none (e.g. grid-cols-[...]).',
-              },
-              ...designRestrictions,
-            ],
-          },
-        ],
-      })
-      settings['better-tailwindcss'] = { entryPoint: tailwindEntryPoint }
-    }
+  }
+  if (tailwindEntryPoint) {
+    const allowDark = typeof design === 'object' && design.dark === true
+    const designRestrictions = design ? designClassRestrictions({ dark: allowDark }) : []
+    plugins['better-tailwindcss'] = betterTailwind
+    Object.assign(rules, {
+      'better-tailwindcss/no-unknown-classes': ignoreClasses.length
+        ? ['error', { ignore: ignoreClasses }]
+        : 'error',
+      'better-tailwindcss/no-conflicting-classes': 'error',
+      'better-tailwindcss/no-concatenated-classes': 'error',
+      'better-tailwindcss/no-restricted-classes': [
+        'error',
+        {
+          restrict: [
+            {
+              pattern: arbitraryTailwindValuePattern(allowArbitraryClasses),
+              message:
+                'Avoid an arbitrary Tailwind value ($0); use a theme token, or list its prefix in allowArbitraryClasses when it has none (e.g. grid-cols-[...]).',
+            },
+            ...designRestrictions,
+          ],
+        },
+      ],
+    })
+    settings['better-tailwindcss'] = tailwindCwd
+      ? { entryPoint: tailwindEntryPoint, cwd: tailwindCwd }
+      : { entryPoint: tailwindEntryPoint }
   }
   const rootConfigOverride: Linter.Config = {
     files: ['*.{mjs,js,ts,mts,cts}'],
     rules: {
       'import-x/no-default-export': 'off',
-      ...restrictedSyntaxRule(NON_EXPORT_DEFAULT_KEYS, next ? [cnTernarySelector(classMergeName)] : []),
+      ...restrictedSyntaxRule(NON_EXPORT_DEFAULT_KEYS, classMergeBans),
     },
   }
   const nextFileConventionsOverride: Linter.Config = {
