@@ -108,6 +108,15 @@ describe('Input', () => {
     expect(classesOf(rootOf(input))).toEqual(expect.arrayContaining(DISABLED_ROOT_CLASSES))
     expect(rootOf(input).querySelector(':disabled')).toBe(input)
   })
+  it.each(BUTTON_TONES)(
+    'dims the text of a disabled %s Input to the 60 step of its role text, as a disabled Button of that tone does',
+    (tone) => {
+      render(<Input aria-label="Plate" tone={tone} disabled />)
+      const classes = classesOf(rootOf(screen.getByRole('textbox')))
+      expect(classes).toContain(`has-[:disabled]:text-(--color-${tone}-text-60)`)
+      expect(classes).not.toContain('has-[:disabled]:text-(--color-neutral-60)')
+    },
+  )
   it('reflects a disabling fieldset on its root, since the input inside it matches :disabled too', () => {
     render(
       <fieldset disabled>

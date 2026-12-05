@@ -16,8 +16,19 @@ type InputProps = Omit<React.ComponentProps<'input'>, 'size' | 'className' | 'ch
   children?: never
 }
 const rootVariants = cva(
-  'cursor-text tracking-normal normal-case border-(--input-border-color) hover:border-(--input-border-color--hover) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current has-[:disabled]:pointer-events-none has-[:disabled]:text-(--color-neutral-60) has-[:disabled]:border-(--color-neutral-40)',
-  { variants: { toned: { true: '', false: 'text-(--input-text-color)' } } },
+  'cursor-text tracking-normal normal-case border-(--input-border-color) hover:border-(--input-border-color--hover) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current has-[:disabled]:pointer-events-none has-[:disabled]:border-(--color-neutral-40)',
+  {
+    variants: {
+      tone: {
+        none: 'text-(--input-text-color) has-[:disabled]:text-(--color-neutral-60)',
+        main: 'has-[:disabled]:text-(--color-main-text-60)',
+        accent: 'has-[:disabled]:text-(--color-accent-text-60)',
+        success: 'has-[:disabled]:text-(--color-success-text-60)',
+        warning: 'has-[:disabled]:text-(--color-warning-text-60)',
+        error: 'has-[:disabled]:text-(--color-error-text-60)',
+      },
+    },
+  },
 )
 export const Input = ({
   size = 'md',
@@ -37,7 +48,7 @@ export const Input = ({
     startItem={startItem}
     endItem={endItem}
     stateful={stateful}
-    className={cn(rootVariants({ toned: tone !== undefined }), className?.root)}>
+    className={cn(rootVariants({ tone: tone ?? 'none' }), className?.root)}>
     <label data-slot="input">
       <input
         data-slot="input-control"
