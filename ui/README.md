@@ -38,7 +38,7 @@ The product then sets one base colour per role and the Button's base height, and
 
 Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the colour aliases (`--color-<role>`, `--color-<role>-text`, `--color-surface`, `--color-background`, `--color-neutral`, `--color-backdrop`) read those tones. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint. A `md` Button is `--button-base` high, and its `sm` and `lg` sizes are 0.6 and 1.6 times that, rounded down to a multiple of 4.
 
-Every value a component paints or sizes reads one variable, named `--<component>-[<tone or size>-]<property>[--<state>]`, such as `--button-main-background-color--hover`. The theme maps each of them in a plain `:root` block, and a product overrides one the same way, never in `@theme`:
+The rest, border and hover colours of a component, and the sizes of a Button, read one component variable each, named `--<component>-[<tone or size>-]<property>[--<state>]`, such as `--button-main-background-color--hover`. The theme maps each of them in a plain `:root` block, and a product overrides one the same way, never in `@theme`:
 
 ```css
 :root {
@@ -46,7 +46,7 @@ Every value a component paints or sizes reads one variable, named `--<component>
 }
 ```
 
-A colour no theme maps is transparent.
+A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background. The disabled text, the disabled Input border and the pressed fill of a Button with no tone read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
 
 ### Contrast
 
