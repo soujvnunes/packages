@@ -56,6 +56,11 @@ const startItemOf = (button: HTMLElement) => {
   if (!item) throw new Error('The menu button has no start item.')
   return item
 }
+const labelOf = (button: HTMLElement) => {
+  const label = button.querySelector('[data-slot="sidebar-menu-label"]')
+  if (!label) throw new Error('The menu button has no label.')
+  return label
+}
 type SidebarMeta = Meta<typeof Sidebar>
 const meta = {
   title: 'Components/Sidebar',
@@ -111,7 +116,14 @@ const railStory = (state: SidebarState): Story => ({
     const current = rail.querySelector('[aria-current]')
     await expect(current?.getAttribute('aria-current')).toBe('page')
     await expect(current?.textContent).toBe(CURRENT_PAGE)
-    if (state === 'expanded') return
+    if (state === 'expanded') {
+      for (const button of menuButtonsOf(rail)) {
+        const item = startItemOf(button).getBoundingClientRect()
+        const label = labelOf(button).getBoundingClientRect()
+        await expect(label.left - item.right).toBe(parseFloat(getComputedStyle(button).columnGap))
+      }
+      return
+    }
     const railLeft = rail.getBoundingClientRect().left
     for (const button of menuButtonsOf(rail)) {
       const item = startItemOf(button).getBoundingClientRect()
