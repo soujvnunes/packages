@@ -4,53 +4,56 @@ import { PALETTE } from './roles'
 
 <Meta title="Foundations/Alphas" />
 
-export const ROLES = ['background', 'surface', 'neutral', ...Object.keys(PALETTE.tones)]
+export const FILL_STEPS = [100, 80, 60, 40, 20, 10]
 
-export const STEPS = [100, 80, 60, 40, 20, 10]
+export const TEXT_STEPS = [100, 80, 60, 40]
 
 # Alphas
 
-Every role colour comes in six alpha steps, and each step has one job. The steps apply to backgrounds, borders and text alike.
+Every role comes in six alpha steps, and each step has one job. A role's fills and borders are alphas of its base, and its coloured text is its text alias, which carries the 80, 60 and 40 steps. Running text is `neutral` at an alpha step.
 
-- **Primary, 100:** text and backgrounds only, never a border.
+- **Primary, 100:** text and backgrounds only, never a border. On a light surface, a high-contrast colour such as black takes 80 here.
 - **Secondary, 80:** a hovered input border, and low-emphasis text on a role whose primary is 100.
 - **Tertiary, 60:** an idle input border, a toned button background, lower or disabled text.
 - **Quaternary, 40:** the border or background of a disabled control.
 - **Quinary, 20:** faint fills and shadows.
 - **Senary, 10:** faint fills and shadows.
 
-In code a step is a token, never an opacity modifier: the primary step is the bare role (`bg-main`, `text-neutral`) and every other step carries its number (`text-neutral-60`, `border-neutral-60` with `hover:border-neutral-80`). The primary step of `neutral` on a light surface already holds 80, so its secondary step looks the same there.
+In code a step is a token, never an opacity modifier: the primary step is the bare role (`bg-main`, `text-neutral`) and every other step carries its number (`text-neutral-60`, `border-neutral-60` with `hover:border-neutral-80`). An opacity modifier multiplies into the token, so on a light surface, where `neutral` already holds 80, `text-neutral/60` would render at 48.
 
 ## Every role at every step
 
 <div
   aria-label="Every role at every alpha step"
-  className="foundations-panel foundations-scroll sb-unstyled"
+  className="sb-unstyled flex flex-col gap-12 overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
   role="region"
   tabIndex={0}>
-  <table aria-describedby="alpha-steps-note" className="foundations-alphas">
+  <table aria-describedby="alpha-steps-note" className="border-separate border-spacing-8">
     <thead>
       <tr>
-        <th scope="col">Role</th>
-        {STEPS.map((step) => (
-          <th key={step} scope="col">
+        <th className="text-start text-legend" scope="col">
+          Role
+        </th>
+        {FILL_STEPS.map((step) => (
+          <th key={step} className="text-start text-legend" scope="col">
             {step}
           </th>
         ))}
       </tr>
     </thead>
     <tbody>
-      {ROLES.map((role) => (
+      {Object.entries(PALETTE.alphas).map(([role, steps]) => (
         <tr key={role}>
-          <th scope="row">{role}</th>
-          {STEPS.map((step) => (
+          <th className="text-start text-legend" scope="row">
+            {role}
+          </th>
+          {FILL_STEPS.map((step) => (
             <td key={step}>
               <span
                 aria-label={`${role} at ${step}`}
-                className="foundations-swatch"
-                data-role={role}
-                data-step={step}
+                className="foundations-swatch block size-40 rounded-8 border border-neutral-20"
                 role="img"
+                style={{ '--swatch': steps[step] }}
               />
             </td>
           ))}
@@ -58,15 +61,54 @@ In code a step is a token, never an opacity modifier: the primary step is the ba
       ))}
     </tbody>
   </table>
-  <p className="foundations-note" id="alpha-steps-note">
-    Each swatch is a role at one alpha step, drawn over a checkerboard so the alpha shows.
+  <p className="text-footnote text-neutral-60" id="alpha-steps-note">
+    {'Each swatch is a role at one alpha step, drawn over a checkerboard so the alpha shows.'}
   </p>
+</div>
+
+## Every text alias
+
+A role's coloured text is its text alias at 100, 80, 60 or 40: the light tone in the dark scheme and the dark tone in the light one, so no class carries a scheme. `text-error-text-60` is the lower emphasis of a refused field's message, never `text-error-60`, which is an alpha of the fill and carries no contrast guarantee.
+
+<div
+  aria-label="Every text alias at every step"
+  className="sb-unstyled overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
+  role="region"
+  tabIndex={0}>
+  <table className="border-separate border-spacing-8">
+    <thead>
+      <tr>
+        <th className="text-start text-legend" scope="col">
+          Alias
+        </th>
+        {TEXT_STEPS.map((step) => (
+          <th key={step} className="text-start text-legend" scope="col">
+            {step}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {Object.entries(PALETTE.text).map(([role, steps]) => (
+        <tr key={role}>
+          <th className="text-start text-legend" scope="row">
+            {role}-text
+          </th>
+          {TEXT_STEPS.map((step) => (
+            <td key={step} className="text-title" style={{ color: steps[step] }}>
+              Refused
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
 </div>
 
 ## What each step is for
 
-- **Text:** `text-neutral` for running text.
-- **Low-emphasis text:** `text-neutral-60` for low-emphasis, lower or disabled text.
+- **Text:** `text-neutral` for running text, and `text-neutral-60` for low-emphasis, lower or disabled text.
 - **Borders:** `border-neutral-60` idle, `hover:border-neutral-80` hovered, `disabled:border-neutral-40` disabled. A border never starts at the primary step.
-- **Disabled:** `disabled:border-neutral-40` and `disabled:text-neutral-60`.
+- **A toned button:** `bg-main-60 text-neutral` reads as a quieter sibling of the `bg-main` call to action.
 - **Faint fills:** `bg-main-10` behind a selected row, `shadow-neutral-20` under a raised card.
+- **A step off the list is a new design decision.** `text-neutral-70` is not a step: pick 80 or 60.
