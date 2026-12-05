@@ -20,75 +20,10 @@
   overflow-x: auto;
 }
 
-.foundations-matrix {
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: start;
-}
-
 .foundations-note {
   margin: 0;
   padding-block-start: calc(var(--spacing) * 12);
   text-align: start;
-}
-
-.foundations-matrix th,
-.foundations-matrix td {
-  padding: calc(var(--spacing) * 8);
-  font-weight: var(--text-caption--font-weight);
-  text-align: start;
-}
-
-.foundations-matrix thead th {
-  text-transform: capitalize;
-}
-
-.foundations-matrix tbody th {
-  min-inline-size: calc(var(--spacing) * 64);
-}
-
-.foundations-matrix [data-ambient] {
-  --color-background: var(--ambient-ground);
-  --color-surface: var(--ambient-surface);
-  --color-neutral: color-mix(in oklab, var(--ambient-ink) var(--ambient-strength), transparent);
-  --color-neutral-80: color-mix(in oklab, var(--ambient-ink) 80%, transparent);
-  --color-neutral-60: color-mix(in oklab, var(--ambient-ink) 60%, transparent);
-  --color-neutral-40: color-mix(in oklab, var(--ambient-ink) 40%, transparent);
-  background: var(--color-background);
-  color: var(--color-neutral);
-}
-
-.foundations-matrix [data-ambient='light'] {
-  --ambient-ground: var(--palette-grey-100);
-  --ambient-surface: var(--palette-white);
-  --ambient-ink: var(--palette-black);
-  --ambient-strength: 80%;
-}
-
-.foundations-matrix [data-ambient='dim'] {
-  --ambient-ground: var(--palette-grey-900);
-  --ambient-surface: color-mix(in oklab, var(--palette-grey-900), var(--palette-white) 10%);
-  --ambient-ink: var(--palette-white);
-  --ambient-strength: 100%;
-}
-
-.foundations-matrix [data-ambient='dark'] {
-  --ambient-ground: var(--palette-black);
-  --ambient-surface: var(--palette-grey-900);
-  --ambient-ink: var(--palette-white);
-  --ambient-strength: 100%;
-}
-
-.foundations-matrix [data-ambient='contrast'] {
-  --ambient-ground: var(--palette-white);
-  --ambient-surface: var(--palette-white);
-  --ambient-ink: var(--palette-black);
-  --ambient-strength: 100%;
-}
-
-.foundations-matrix [data-ambient]:first-child th:first-child,
-.foundations-matrix [data-ambient]:first-child td:first-child {
-  border-start-start-radius: var(--radius-8);
 }
 
 [data-role='background'] {
@@ -161,41 +96,6 @@
   --step-40: var(--color-error-40);
   --step-20: var(--color-error-20);
   --step-10: var(--color-error-10);
-}
-
-.foundations-chip {
-  background: var(--step-100);
-  --ink: var(--color-neutral);
-  --ink-disabled: var(--color-neutral-60);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--spacing) * 8);
-  min-inline-size: calc(var(--spacing) * 64);
-  block-size: calc(var(--spacing) * 64);
-  border: var(--spacing) solid var(--color-neutral-40);
-  border-radius: var(--radius-8);
-}
-
-.foundations-chip[data-tone='inverse'] {
-  --ink: var(--color-surface);
-  --ink-disabled: color-mix(in oklab, var(--color-surface) 60%, transparent);
-}
-
-.foundations-dot {
-  inline-size: calc(var(--spacing) * 12);
-  block-size: calc(var(--spacing) * 12);
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-.foundations-dot[data-state='disabled'] {
-  background: var(--ink-disabled);
-}
-
-.foundations-dot[data-state='focused'] {
-  outline: calc(var(--spacing) * 2) solid var(--ink);
-  outline-offset: calc(var(--spacing) * 2);
 }
 
 [data-alias] {
