@@ -1,17 +1,19 @@
 import { Close, Content, Overlay, Portal } from '@radix-ui/react-dialog'
 import { cva } from 'class-variance-authority'
 import { cn } from './cn.js'
+export const SHEET_SIDES = ['left', 'right'] as const
+export type SheetSide = (typeof SHEET_SIDES)[number]
 type SheetContentProps = React.ComponentProps<typeof Content> & {
-  side?: 'left' | 'right'
+  side?: SheetSide
   close?: React.ReactElement
   'data-slot'?: string
 }
 const sheetOverlayVariants = cva('fixed inset-0 flex bg-backdrop', {
-  variants: { side: { left: '', right: 'justify-end' } },
+  variants: { side: { left: '', right: 'justify-end' } satisfies Record<SheetSide, string> },
 })
 const sheetContentVariants = cva(
   'relative flex h-full w-full max-w-304 flex-col gap-12 overflow-y-auto border-(--sheet-border-color) bg-(--sheet-background-color) p-12 text-(--sheet-text-color)',
-  { variants: { side: { left: 'border-r', right: 'border-l' } } },
+  { variants: { side: { left: 'border-r', right: 'border-l' } satisfies Record<SheetSide, string> } },
 )
 export const SheetContent = ({
   side = 'left',
