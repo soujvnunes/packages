@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority'
 import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
 type SidebarMenuLabelProps = React.ComponentProps<'span'> & { asChild?: boolean; 'data-slot'?: string }
-const sidebarMenuLabelVariants = cva('group-data-[state=collapsed]/sidebar:hidden')
+const sidebarMenuLabelVariants = cva('group-data-[state=collapsed]/sidebar:sr-only')
 const SidebarMenuLabelSlot = createSlot<HTMLSpanElement, React.ComponentProps<'span'>>(
   'SidebarMenuLabel',
 )

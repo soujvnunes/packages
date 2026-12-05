@@ -28,7 +28,10 @@ const GROUPS = [
 ]
 const CURRENT_PAGE = 'Bids'
 const RAIL_WIDTHS = { expanded: 304, collapsed: 84 } satisfies Record<SidebarState, number>
-const LABEL_DISPLAYED = { expanded: true, collapsed: false } satisfies Record<SidebarState, boolean>
+const GROUP_LABEL_DISPLAYED = { expanded: true, collapsed: false } satisfies Record<
+  SidebarState,
+  boolean
+>
 const RAIL_NAME = 'Primary navigation'
 const SidebarMenus = () =>
   GROUPS.map(({ label, pages }) => (
@@ -60,6 +63,15 @@ const labelOf = (button: HTMLElement) => {
   const label = button.querySelector('[data-slot="sidebar-menu-label"]')
   if (!label) throw new Error('The menu button has no label.')
   return label
+}
+const textOf = (label: Element) => {
+  const text = label.textContent
+  if (!text) throw new Error('The menu label has no text.')
+  return text
+}
+const isVisuallyHidden = (element: Element) => {
+  const { position, clipPath } = getComputedStyle(element)
+  return position === 'absolute' && clipPath === 'inset(50%)'
 }
 type SidebarMeta = Meta<typeof Sidebar>
 const meta = {
@@ -111,8 +123,8 @@ const railStory = (state: SidebarState): Story => ({
     await expect(rail.getBoundingClientRect().width).toBe(RAIL_WIDTHS[state])
     const groupLabel = within(rail).getByText('Auctions')
     const menuLabel = within(rail).getByText(CURRENT_PAGE)
-    await expect(isShown(groupLabel)).toBe(LABEL_DISPLAYED[state])
-    await expect(isShown(menuLabel)).toBe(LABEL_DISPLAYED[state])
+    await expect(isShown(groupLabel)).toBe(GROUP_LABEL_DISPLAYED[state])
+    await expect(isShown(menuLabel)).toBe(true)
     const current = rail.querySelector('[aria-current]')
     await expect(current?.getAttribute('aria-current')).toBe('page')
     await expect(current?.textContent).toBe(CURRENT_PAGE)
@@ -133,6 +145,9 @@ const railStory = (state: SidebarState): Story => ({
       const item = startItemOf(button).getBoundingClientRect()
       await expect(item.left + item.width / 2 - railLeft).toBe(rail.clientWidth / 2)
       await expect(button.scrollWidth).toBe(button.clientWidth)
+      const label = labelOf(button)
+      await expect(isVisuallyHidden(label)).toBe(true)
+      await expect(button).toHaveAccessibleName(textOf(label))
     }
   },
 })
