@@ -1,6 +1,14 @@
 import { existsSync } from 'node:fs'
+import stylelint from 'stylelint'
 import { describe, expect, it } from 'vitest'
 import { createConfig } from './index'
+const LOOK_RULE = 'soujvnunes/no-stylesheet-look'
+const lintTheme = async (code: string, refuseLooks = true) => {
+  const { results } = await stylelint.lint({ code, config: createConfig({}, { refuseLooks }) })
+  return results.flatMap((result) => result.warnings)
+}
+const refusedLooks = async (code: string) =>
+  (await lintTheme(code)).filter((warning) => warning.rule === LOOK_RULE).map(({ text }) => text)
 const atRuleIgnores = (config: ReturnType<typeof createConfig>) => {
   const rule = config.rules?.['at-rule-no-unknown'] as [boolean, { ignoreAtRules: string[] }]
   return rule[1].ignoreAtRules
@@ -46,5 +54,130 @@ describe('createConfig', () => {
   it('returns a new rules object each call, so one consumer cannot mutate another', () => {
     createConfig({ rules: { 'import-notation': 'url' } })
     expect(createConfig().rules).toMatchObject({ 'import-notation': 'string' })
+  })
+})
+describe('createConfig with refuseLooks', () => {
+  it('lets a tone attribute set custom properties, since that is theme and not a look', async () => {
+    await expect(
+      lintTheme(`[data-tone='main'] {
+  --color-neutral: var(--palette-main-on);
+}
+`),
+    ).resolves.toEqual([])
+  })
+  it('refuses a look under an attribute selector and names the declaration', async () => {
+    await expect(
+      refusedLooks(`[data-tone='main'] {
+  color: red;
+}
+`),
+    ).resolves.toEqual([
+      `Unexpected "color: red" under an attribute or class selector or inside @utility. Write a look as a utility class on the element. (${LOOK_RULE})`,
+    ])
+  })
+  it('refuses a look under a class selector', async () => {
+    await expect(refusedLooks('.card {\n  color: red;\n}\n')).resolves.toHaveLength(1)
+  })
+  it('refuses a look on an element reached through an attribute selector', async () => {
+    await expect(refusedLooks(`[data-slot='x'] > p {\n  color: red;\n}\n`)).resolves.toHaveLength(1)
+  })
+  it('refuses a look in a rule nested under an attribute selector', async () => {
+    await expect(
+      refusedLooks(`[data-tone='main'] {
+  --color-neutral: red;
+
+  p {
+    color: red;
+  }
+}
+`),
+    ).resolves.toHaveLength(1)
+  })
+  it('lets an @utility declare custom properties, a nested & > * rule and an @supports block through the whole config', async () => {
+    await expect(
+      lintTheme(`@utility tone-main {
+  --color-neutral: var(--palette-main-on);
+
+  & > * {
+    --color-neutral: var(--palette-main-on);
+  }
+
+  @supports (color: color-mix(in oklab, red, blue)) {
+    --color-neutral-80: color-mix(in oklab, var(--palette-main-on) 80%, transparent);
+  }
+}
+`),
+    ).resolves.toEqual([])
+  })
+  it('refuses a look inside an @utility', async () => {
+    await expect(refusedLooks('@utility control {\n  height: 2rem;\n}\n')).resolves.toHaveLength(1)
+  })
+  it('refuses a look in an @supports block inside an @utility', async () => {
+    await expect(
+      refusedLooks(`@utility control {
+  @supports (height: 1lh) {
+    height: 1lh;
+  }
+}
+`),
+    ).resolves.toHaveLength(1)
+  })
+  it('refuses @apply anywhere, an element selector included', async () => {
+    await expect(refusedLooks('body {\n  @apply bg-main;\n}\n')).resolves.toEqual([
+      `Unexpected "@apply bg-main". Write a look as a utility class on the element. (${LOOK_RULE})`,
+    ])
+  })
+  it('lets :root, @theme and element selectors in the base layer pass', async () => {
+    await expect(
+      lintTheme(`@theme {
+  --color-main: #d4af37;
+}
+
+:root {
+  --button-base: 2.5rem;
+}
+
+@layer base {
+  body {
+    color: var(--color-neutral);
+  }
+}
+`),
+    ).resolves.toEqual([])
+  })
+  it('lets @custom-variant, @source, @property and a @media wrapper pass', async () => {
+    await expect(
+      lintTheme(`@source "./components";
+
+@custom-variant pointer-fine (@media (pointer: fine));
+
+@property --button-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-tone='main'] {
+    --color-neutral: var(--palette-main-on);
+  }
+}
+`),
+    ).resolves.toEqual([])
+  })
+  it('reports nothing with the option off', async () => {
+    await expect(
+      lintTheme(
+        `.card {
+  color: red;
+}
+
+[data-tone='main'] {
+  @apply bg-main;
+}
+`,
+        false,
+      ),
+    ).resolves.toEqual([])
   })
 })
