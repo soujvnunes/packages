@@ -46,7 +46,7 @@ The rest, border and hover colours of a component, and the sizes of a Button, re
 }
 ```
 
-A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border and the pressed fill of a Button with no tone read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
+A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border, the pressed fill of a Button with no tone and the message of a refused Field read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`, `--color-error-text`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
 
 ### Contrast
 
@@ -152,7 +152,7 @@ export const Header = () => (
 
 ### Field
 
-A labelled row around a control. `label` is required, `hint` is the help text, and `error` replaces the hint and sets `data-invalid` on the root and `aria-invalid` in the control props. `startItem` and `endItem` sit on either side of the control. `children` is a function that receives the props that tie the control to the label and the message, `id`, `aria-describedby` and `aria-invalid`, to spread on it. The message sits in a polite live region.
+A labelled row around a control. `label` is required, `hint` is the help text, and `error` replaces the hint, is drawn in the error text colour and sets `data-invalid` on the root and `aria-invalid` in the control props. `startItem` and `endItem` sit on either side of the control. `children` is a function that receives the props that tie the control to the label and the message, `id`, `aria-describedby` and `aria-invalid`, to spread on it. The message sits in a polite live region.
 
 ```tsx
 import { Field, Input } from '@soujvnunes/ui'
