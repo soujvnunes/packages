@@ -53,24 +53,38 @@ const Cases = ({ base }: { base: Base }) => (
     <Field
       label="Max bid"
       className="w-full max-w-488"
-      startItem={<Badge data-testid={`${base}-badge-in-field`}>R$</Badge>}
-      endItem={<Button data-testid={`${base}-button-in-field`}>Bid</Button>}>
+      startItem={
+        <Badge tone="main" data-testid={`${base}-badge-in-field`}>
+          R$
+        </Badge>
+      }
+      endItem={
+        <Button tone="main" data-testid={`${base}-button-in-field`}>
+          Bid
+        </Button>
+      }>
       {(control) => <Input {...control} kind="fullWidth" data-testid={`${base}-input-in-field`} />}
     </Field>
     <ButtonGroup aria-label="Sort the lots">
-      <Button data-testid={`${base}-button-in-group`}>Newest</Button>
-      <Button>Ending soon</Button>
+      <Button tone="main" data-testid={`${base}-button-in-group`}>
+        Newest
+      </Button>
+      <Button tone="main">Ending soon</Button>
     </ButtonGroup>
     <ButtonGroup aria-label="Search the lots">
       <Input aria-label="Plate" data-testid={`${base}-input-in-group`} />
-      <Button>Search</Button>
+      <Button tone="main">Search</Button>
     </ButtonGroup>
     <Card className="w-full max-w-304">
       <CardTitle>Lot 12</CardTitle>
       <CardDescription>Open until 20h</CardDescription>
-      <Badge data-testid={`${base}-badge-in-card`}>New</Badge>
+      <Badge tone="main" data-testid={`${base}-badge-in-card`}>
+        New
+      </Badge>
       <Input aria-label="Bid on lot 12" data-testid={`${base}-input-in-card`} />
-      <Button data-testid={`${base}-button-in-card`}>Place a bid</Button>
+      <Button tone="main" data-testid={`${base}-button-in-card`}>
+        Place a bid
+      </Button>
     </Card>
     <Field label="Bid on lot 13" className="w-full max-w-488">
       {(control) => (
@@ -78,13 +92,20 @@ const Cases = ({ base }: { base: Base }) => (
           <CardTitle>Lot 13</CardTitle>
           <CardDescription>Open until 21h</CardDescription>
           <Input {...control} data-testid={`${base}-input-in-card-in-field`} />
-          <Button data-testid={`${base}-button-in-card-in-field`}>Place a bid</Button>
+          <Button tone="main" data-testid={`${base}-button-in-card-in-field`}>
+            Place a bid
+          </Button>
         </Card>
       )}
     </Field>
     <Button
-      startItem={<Badge data-testid={`${base}-badge-in-button`}>New</Badge>}
-      endItem={<Badge>14</Badge>}>
+      tone="main"
+      startItem={
+        <Badge tone="main" data-testid={`${base}-badge-in-button`}>
+          New
+        </Badge>
+      }
+      endItem={<Badge tone="main">14</Badge>}>
       Lot 12
     </Button>
   </section>
