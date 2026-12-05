@@ -1,0 +1,87 @@
+import { createRef } from 'react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { TYPOGRAPHY_VARIANTS, Typography, type TypographyVariant } from './Typography'
+const VARIANTS = Object.keys(TYPOGRAPHY_VARIANTS) as TypographyVariant[]
+const classesOf = (element: Element | null) => element?.getAttribute('class')?.split(' ') ?? []
+const typographyOf = (container: HTMLElement) => {
+  const typography = container.querySelector('[data-slot="typography"]')
+  if (!(typography instanceof HTMLElement)) throw new Error('The typography root is missing.')
+  return typography
+}
+afterEach(cleanup)
+describe('Typography', () => {
+  it('declares the eight variants of the type scale', () => {
+    expect(VARIANTS).toEqual([
+      'footnote',
+      'label',
+      'legend',
+      'body',
+      'title',
+      'heading',
+      'headline',
+      'display',
+    ])
+  })
+  it('renders a paragraph with the typography slot and the body variant by default', () => {
+    const { container } = render(<Typography>Lot 12</Typography>)
+    const typography = typographyOf(container)
+    expect(typography.tagName).toBe('P')
+    expect(typography.textContent).toBe('Lot 12')
+    expect(classesOf(typography)).toEqual(['text-body'])
+  })
+  it.each(VARIANTS)('maps the %s variant to its own text class', (variant) => {
+    const { container } = render(<Typography variant={variant}>Lot 12</Typography>)
+    expect(classesOf(typographyOf(container))).toContain(`text-${variant}`)
+  })
+  it('sets the label in capitals, since a theme variable carries no case', () => {
+    const { container } = render(<Typography variant="label">Lot 12</Typography>)
+    expect(classesOf(typographyOf(container))).toEqual(['text-label', 'uppercase'])
+  })
+  it.each(VARIANTS.filter((variant) => variant !== 'label'))(
+    'keeps the %s variant in the case the text was written in',
+    (variant) => {
+      const { container } = render(<Typography variant={variant}>Lot 12</Typography>)
+      expect(classesOf(typographyOf(container))).not.toContain('uppercase')
+    },
+  )
+  it.each(VARIANTS)(
+    'carries no weight, colour or switch class beside the %s variant, since the theme owns them',
+    (variant) => {
+      const { container } = render(<Typography variant={variant}>Lot 12</Typography>)
+      expect(
+        classesOf(typographyOf(container)).filter(
+          (name) => name !== `text-${variant}` && name !== 'uppercase',
+        ),
+      ).toEqual([])
+    },
+  )
+  it('puts the class on the child through asChild, so an h1 keeps its element', () => {
+    render(
+      <Typography asChild variant="display">
+        <h1>Classic cars</h1>
+      </Typography>,
+    )
+    const heading = screen.getByRole('heading', { level: 1, name: 'Classic cars' })
+    expect(classesOf(heading)).toEqual(['text-display'])
+    expect(heading.getAttribute('data-slot')).toBe('typography')
+    expect(document.querySelector('p')).toBeNull()
+  })
+  it('lets a class the caller passes replace the variant size and keep the rest', () => {
+    const { container } = render(
+      <Typography variant="body" className="text-heading text-neutral-60">
+        Lot 12
+      </Typography>,
+    )
+    expect(classesOf(typographyOf(container))).toEqual(['text-heading', 'text-neutral-60'])
+  })
+  it('lets no variant key reach the DOM', () => {
+    const { container } = render(<Typography variant="title">Lot 12</Typography>)
+    expect(typographyOf(container).getAttributeNames().sort()).toEqual(['class', 'data-slot'])
+  })
+  it('hands its ref to the paragraph as a plain prop', () => {
+    const ref = createRef<HTMLParagraphElement>()
+    const { container } = render(<Typography ref={ref}>Lot 12</Typography>)
+    expect(ref.current).toBe(typographyOf(container))
+  })
+})
