@@ -97,11 +97,12 @@ const railStory = (state: SidebarState): Story => ({
     </div>
   ),
   play: async () => {
-    const rail = await screen.findByRole('complementary', { name: RAIL_NAME, hidden: true })
+    const rail = await screen.findByRole('complementary', { hidden: true })
     if (window.innerWidth < DESKTOP) {
       await expect(getComputedStyle(rail).display).toBe('none')
       return
     }
+    await expect(rail).toHaveAccessibleName(RAIL_NAME)
     await expect(rail.getBoundingClientRect().width).toBe(RAIL_WIDTHS[state])
     const groupLabel = screen.getByText('Auctions')
     const menuLabel = screen.getByText(CURRENT_PAGE)
