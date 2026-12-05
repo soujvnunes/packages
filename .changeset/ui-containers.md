@@ -1,0 +1,5 @@
+---
+'@soujvnunes/ui': minor
+---
+
+Add the `Bar`, the `Field`, the `ButtonGroup` and the `Card` with its `CardTitle` and `CardDescription`, written in Tailwind classes alone on the default theme. Each root carries its `data-slot`, paints from its own `--bar-*`, `--field-*`, `--button-group-*` or `--card-*` colour variables, and publishes its radius and its height to the controls it holds through the theme's utility, so a 40 `Button` or `Input` in a `Field` or a `ButtonGroup` takes 20, a `Badge` in a `Field` takes 16 and a control in a `Card` takes 12. The `Bar` is at least 64 high, draws no radius and wraps its items. The `Field` names its control by its label and describes it by its hint or its error through a function child, and its message sits in a live region. The `ButtonGroup` joins its children, in a row or a column, with one border at each seam. The `Card` points `aria-labelledby` and `aria-describedby` at its title and its description wherever they sit inside it, and its three parts are the package's only client components. `ref` is a plain prop.
