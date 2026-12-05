@@ -48,7 +48,7 @@ type CssRoot = Parameters<ReturnType<stylelint.RuleBase>>[0]
 type CssResult = Parameters<ReturnType<stylelint.RuleBase>>[1]
 type CssNode = Parameters<Parameters<CssRoot['each']>[0]>[0]
 const ATTRIBUTE_OR_CLASS = /\[|\.(?:[-_a-z]|\P{ASCII}|\\)/iu
-const checkLooks = (node: CssNode, held: boolean, result: CssResult): void => {
+const checkLooks = (node: CssNode, held: boolean, result: CssResult) => {
   const report = (message: string) => {
     stylelint.utils.report({ result, ruleName: LOOK_RULE_NAME, message, node })
   }
