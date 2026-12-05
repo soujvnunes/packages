@@ -3,7 +3,6 @@ import { DocsContainer } from '@storybook/addon-docs/blocks'
 import type { Preview } from '@storybook/react-vite'
 import { themes } from 'storybook/theming'
 import './theme.css'
-import './stylesheets'
 Object.assign(document.body.style, {
   backgroundColor: 'var(--color-background)',
   color: 'var(--color-neutral)',

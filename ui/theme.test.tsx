@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { themeContrast } from './themeContrast'
@@ -95,6 +95,15 @@ const BUTTON_OVERRIDES = {
 }
 const RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
+const NOT_SHIPPED = new Set(['node_modules', 'dist', 'storybook-static', '.storybook'])
+const stylesheetsUnder = (directory: string): string[] =>
+  readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      if (NOT_SHIPPED.has(entry.name)) return []
+      return stylesheetsUnder(join(directory, entry.name)).map((file) => join(entry.name, file))
+    }
+    return entry.name.endsWith('.css') ? [entry.name] : []
+  })
 const flat = (css: string) => css.replaceAll(/\(\s+/g, '(').replaceAll(/\s+/g, ' ')
 const REST_STEPS = { 'text-color': 'text', 'background-color': '10', 'border-color': '20' }
 const TONE_STEPS = { ...REST_STEPS, 'background-color--hover': '20' }
@@ -231,6 +240,9 @@ describe('the default theme', () => {
       expect(registration).toContain('inherits: false;')
     },
   )
+  it('is the one stylesheet the package holds, since every skeleton is Tailwind classes alone', () => {
+    expect(stylesheetsUnder(import.meta.dirname)).toEqual(['theme.css'])
+  })
   it('names the built modules beside it as a source, so a product compiles the classes they use', () => {
     expect(THEME).toMatch(/^@source '\.\/\*\.js';$/m)
   })
