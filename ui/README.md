@@ -102,6 +102,8 @@ A Button with `interactive={false}` takes no pointer events and leaves the tab o
 
 `type` is `button` on the native `button`, so a Button inside a form does not submit it until it sets `type="submit"`. With `asChild` the Button adds no default `type`: the `type` prop, when given, goes to the child, and a `type` the child sets itself wins.
 
+The hover look of a Button and the hover border of an Input apply on hover-capable pointers alone, since Tailwind wraps its `hover:` variant in `@media (hover: hover)`, so a touch screen never shows them. The pressed look of `stateful` follows the attributes above and is not tied to hover.
+
 ```tsx
 import { Button, Icon } from '@soujvnunes/ui'
 
