@@ -1,11 +1,8 @@
 @theme {
   --spacing: 0.0625rem;
-
   --breakpoint-*: initial;
   --breakpoint-lg: 64rem;
-
   --container-*: initial;
-
   --radius-*: initial;
   --radius-4: 0.25rem;
   --radius-8: 0.5rem;
@@ -19,23 +16,19 @@
   --radius-40: 2.5rem;
   --radius-44: 2.75rem;
   --radius-48: 3rem;
-
-  --palette-black: oklch(0.15 0 0);
-  --palette-white: oklch(1 0 0);
-
+  --palette-black: oklch(15% 0 0deg);
+  --palette-white: oklch(100% 0 0deg);
   --palette-main: #d4af37;
   --palette-accent: #14b8a6;
   --palette-success: #22c55e;
   --palette-warning: #f59e0b;
   --palette-error: #ef4444;
-
   --palette-mix-light: 36.36%;
   --palette-mix-lighter: 63.64%;
   --palette-mix-lightest: 90.91%;
   --palette-mix-dark: 36.36%;
   --palette-mix-darker: 63.64%;
   --palette-mix-darkest: 90.91%;
-
   --palette-main-mix-dark: 45.45%;
   --palette-main-light: color-mix(
     in srgb,
@@ -68,7 +61,6 @@
     black var(--palette-main-mix-darkest, var(--palette-mix-darkest))
   );
   --palette-main-on: var(--palette-main-darker);
-
   --palette-accent-mix-dark: 45.45%;
   --palette-accent-light: color-mix(
     in srgb,
@@ -101,7 +93,6 @@
     black var(--palette-accent-mix-darkest, var(--palette-mix-darkest))
   );
   --palette-accent-on: var(--palette-accent-darkest);
-
   --palette-success-mix-dark: 45.45%;
   --palette-success-light: color-mix(
     in srgb,
@@ -134,7 +125,6 @@
     black var(--palette-success-mix-darkest, var(--palette-mix-darkest))
   );
   --palette-success-on: var(--palette-success-darker);
-
   --palette-warning-mix-dark: 45.45%;
   --palette-warning-light: color-mix(
     in srgb,
@@ -167,7 +157,6 @@
     black var(--palette-warning-mix-darkest, var(--palette-mix-darkest))
   );
   --palette-warning-on: var(--palette-warning-darker);
-
   --palette-error-mix-light: 45.45%;
   --palette-error-light: color-mix(
     in srgb,
@@ -200,7 +189,6 @@
     black var(--palette-error-mix-darkest, var(--palette-mix-darkest))
   );
   --palette-error-on: var(--palette-error-darkest);
-
   --color-*: initial;
   --color-main: var(--palette-main);
   --color-main-80: color-mix(in oklab, var(--palette-main) 80%, transparent);
@@ -261,7 +249,6 @@
   --color-neutral-20: color-mix(in oklab, var(--palette-white) 20%, transparent);
   --color-neutral-10: color-mix(in oklab, var(--palette-white) 10%, transparent);
   --color-backdrop: color-mix(in oklab, var(--palette-black) 70%, transparent);
-
   --text-*: initial;
   --text-footnote: var(--type-12-size);
   --text-footnote--line-height: var(--type-12-line);
@@ -307,7 +294,6 @@
   --type-52-line: 4rem;
   --type-72-size: 4.5rem;
   --type-72-line: 5.5rem;
-
   --button-base: 2.5rem;
 }
 

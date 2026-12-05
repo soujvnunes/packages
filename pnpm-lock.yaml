@@ -20,6 +20,9 @@ importers:
       '@soujvnunes/prettier-config':
         specifier: workspace:*
         version: link:prettier-config
+      '@soujvnunes/stylelint-config':
+        specifier: workspace:*
+        version: link:stylelint-config
       '@testing-library/dom':
         specifier: ^10.4.1
         version: 10.4.1
@@ -41,6 +44,9 @@ importers:
       prettier:
         specifier: ^3.8.1
         version: 3.9.6
+      stylelint:
+        specifier: ^17.14.1
+        version: 17.14.1(typescript@6.0.3)
       tsup:
         specifier: ^8.3.5
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.23)(typescript@6.0.3)
