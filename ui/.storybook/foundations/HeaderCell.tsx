@@ -1,8 +1,10 @@
-const ALIGNS = { start: 'text-start text-legend', end: 'text-end text-legend' } as const
-type HeaderCellProps = Omit<React.ComponentProps<'th'>, 'align' | 'className' | 'scope'> & {
-  align?: keyof typeof ALIGNS
-  scope: 'col' | 'row'
-}
-export const HeaderCell = ({ align = 'start', ...props }: HeaderCellProps) => (
-  <th className={ALIGNS[align]} {...props} />
+import { cva, type VariantProps } from 'class-variance-authority'
+const headerCellVariants = cva('text-legend', {
+  variants: { align: { start: 'text-start', end: 'text-end' } },
+  defaultVariants: { align: 'start' },
+})
+type HeaderCellProps = Omit<React.ComponentProps<'th'>, 'align' | 'className' | 'scope'> &
+  VariantProps<typeof headerCellVariants> & { scope: 'col' | 'row' }
+export const HeaderCell = ({ align, ...props }: HeaderCellProps) => (
+  <th className={headerCellVariants({ align })} {...props} />
 )
