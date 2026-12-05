@@ -1,86 +1,126 @@
-import { Meta, Typeset } from '@storybook/addon-docs/blocks'
-import './foundations.css'
+import { Meta } from '@storybook/addon-docs/blocks'
+import { TypeSpecimen } from './TypeSpecimen'
+import { UNITS } from './units'
 
 <Meta title="Foundations/TypeScale" />
 
-export const SIDES = [
-  ['caption', '12 to 16', 'medium to regular'],
-  ['body', '16', 'regular to medium'],
-  ['subtitle', '24', 'medium'],
-  ['title', '24 to 40', 'semibold to medium'],
-  ['heading', '40 to 64', 'semibold to medium'],
-  ['headline', '64 to 104', 'bold to semibold'],
-  ['display', '104', 'bold'],
+export const VARIANTS = [
+  { className: 'text-footnote', groups: '12', style: 'medium', use: 'below paragraphs or inputs' },
+  {
+    className: 'text-label uppercase',
+    groups: '12',
+    style: 'semibold, wide, uppercase',
+    use: 'within buttons or tabs',
+  },
+  {
+    className: 'text-legend',
+    groups: '16',
+    style: 'semibold',
+    use: 'next to, within or labelling inputs, or links',
+  },
+  {
+    className: 'text-body',
+    groups: '16',
+    style: 'regular',
+    use: 'paragraphs, and the typed text of a field',
+  },
+  {
+    className: 'text-title',
+    groups: '16',
+    style: 'bold',
+    use: 'above a paragraph, or next to footnotes',
+  },
+  {
+    className: 'text-heading',
+    groups: '20, then 28 from lg',
+    style: 'bold',
+    use: 'above a group of paragraphs or a title',
+  },
+  {
+    className: 'text-headline',
+    groups: '32, then 44 from lg',
+    style: 'semibold',
+    use: 'above groups of paragraphs or a heading',
+  },
+  {
+    className: 'text-display',
+    groups: '52, then 72 from lg',
+    style: 'medium',
+    use: 'alone at the top of the page, above a heading or below a caption',
+  },
 ]
 
-export const ALIASES = SIDES.map(([alias]) => alias)
+export const SWITCHING = [
+  { name: 'heading', weight: 'var(--text-heading--font-weight)', phone: 20, desktop: 28 },
+  { name: 'headline', weight: 'var(--text-headline--font-weight)', phone: 32, desktop: 44 },
+  { name: 'display', weight: 'var(--text-display--font-weight)', phone: 52, desktop: 72 },
+]
+
+export const groupStyle = (group, fontWeight) => ({
+  fontSize: `var(--type-${group}-size)`,
+  lineHeight: `var(--type-${group}-line)`,
+  fontWeight,
+})
 
 # Type scale
 
-Seven aliases are the only font-size utilities. Each one sets a size and a weight below the `lg` switch and above it, and a class never names a size directly.
+The type units are 12, 16, 20, 28, 32, 44, 52 and 72, and a class never names one: `text-20` does not exist. Eight variants are the only font-size utilities, and each carries its size, line height and weight, below the `lg` switch and above it. Every label on this page is the size over the line height in pixels, read from the rendered text.
 
-<table>
-  <thead>
-    <tr>
-      <th scope="col">Alias</th>
-      <th scope="col">
-        Size below <code>lg</code> to above
-      </th>
-      <th scope="col">
-        Weight below <code>lg</code> to above
-      </th>
-    </tr>
-  </thead>
-  <tbody>
-    {SIDES.map(([alias, size, weight]) => (
-      <tr key={alias}>
-        <th scope="row">
-          <code>text-{alias}</code>
-        </th>
-        <td>{size}</td>
-        <td>{weight}</td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+## The eight groups
 
-The weights differ so that two texts that share a size on the phone still read apart: `text-subtitle` and `text-title` are both 24 there, one medium and one semibold.
-
-## In this window
-
-Each line below reads its size and weight from the theme, so resize the window across the `lg` switch to see both sides.
+A group's line height is its size plus a quarter, on the closest multiple of 4, and the lower one at a tie. 20, 32 and 52 are the sizes a phone shows where a larger screen shows 28, 44 and 72.
 
 <div
-  aria-label="Every type alias at this window's width"
-  className="foundations-panel foundations-scroll sb-unstyled"
+  aria-label="The eight type groups"
+  className="sb-unstyled flex flex-col gap-16 overflow-x-auto rounded-16 bg-surface p-16 text-neutral"
   role="region"
   tabIndex={0}>
-  {ALIASES.map((alias) => (
-    <p key={alias} data-alias={alias}>
-      {alias}
-    </p>
+  {UNITS.type.map((group) => (
+    <TypeSpecimen key={group} style={groupStyle(group)}>
+      {`Group ${group}`}
+    </TypeSpecimen>
   ))}
 </div>
 
-## Sizes at a glance
+## The eight variants
 
-<div className="foundations-panel foundations-typeset sb-unstyled">
-  <Typeset
-    fontSizes={[
-      'var(--text-caption)',
-      'var(--text-body)',
-      'var(--text-subtitle)',
-      'var(--text-title)',
-      'var(--text-heading)',
-      'var(--text-headline)',
-      'var(--text-display)',
-    ]}
-    sampleText="Pack my box"
-  />
+Each variant carries its style, and what a brand varies is the type family. Variants that share a group read apart by their style: legend, body and title are all 16, and semibold, regular and bold. Each sample below renders its class at this window's width.
+
+<div
+  aria-label="The eight type variants at this window's width"
+  className="sb-unstyled flex flex-col gap-24 overflow-x-auto rounded-16 bg-surface p-16 text-neutral"
+  role="region"
+  tabIndex={0}>
+  {VARIANTS.map(({ className, groups, style, use }) => (
+    <div key={className} className="flex flex-col gap-8">
+      <p className="text-footnote text-neutral-60">{`${className}: group ${groups}, ${style}, ${use}`}</p>
+      <TypeSpecimen className={className}>Pack my box with five dozen jugs</TypeSpecimen>
+    </div>
+  ))}
+</div>
+
+## The three that change at the switch
+
+Heading, headline and display change size and line height at `lg`, never weight. Each row shows the variant's weight at the group a phone shows and at the group a larger screen shows.
+
+<div
+  aria-label="The three variants that change at the switch, at both sizes"
+  className="sb-unstyled flex flex-col gap-24 overflow-x-auto rounded-16 bg-surface p-16 text-neutral"
+  role="region"
+  tabIndex={0}>
+  {SWITCHING.map(({ name, weight, phone, desktop }) => (
+    <div key={name} className="flex flex-col gap-8">
+      <p className="text-footnote text-neutral-60">{`text-${name}, below lg, then from lg`}</p>
+      <TypeSpecimen style={groupStyle(phone, weight)}>Pack my box</TypeSpecimen>
+      <TypeSpecimen style={groupStyle(desktop, weight)}>Pack my box</TypeSpecimen>
+    </div>
+  ))}
 </div>
 
 ## Usage
 
-- Pick the alias by the text's job, not its size. A card's name is `text-title`, the line under it `text-subtitle` or `text-body`, a timestamp `text-caption`.
-- A page has one `text-display` or `text-headline`. A section opens with `text-heading`.
-- A weight class beside an alias outlives the switch, so `font-semibold` cancels the alias's change at `lg`. Add one only after a walk of the screen shows the need.
+- **Pick the variant by the text's job, not its size.** A card's name is `text-title`, the line under it `text-body`, a timestamp `text-footnote`, a link or an input's label `text-legend`, a button's or a tab's text `text-label`.
+- **One `text-display` per page.** It stands alone at the top of the page, and a section opens with `text-heading` or `text-headline`.
+- **A Button or a Badge takes `text-label` at every size,** an Input's typed text is `text-body` and its label `text-legend`. A field's typed text stays at 16, so iOS Safari never zooms into the field.
+- **A weight class beside a variant defeats the style.** `font-semibold` cancels the weight the variant carries, so a screen that needs another weight asks for another variant.
+- **`text-label` carries no case.** The Typography skeleton applies the uppercase, and a bare `text-label` class is written with `uppercase` beside it.
