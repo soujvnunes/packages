@@ -40,6 +40,10 @@ const GROUP_LABEL_DISPLAYED = { expanded: true, collapsed: false } satisfies Rec
   SidebarState,
   boolean
 >
+const TRIGGER_NAMES = { expanded: 'Collapse the menu', collapsed: 'Expand the menu' } satisfies Record<
+  SidebarState,
+  string
+>
 const RAIL_NAME = 'Primary navigation'
 const SidebarMenus = () =>
   GROUPS.map(({ label, pages }) => (
@@ -97,7 +101,7 @@ const railStory = (state: SidebarState): Story => ({
       <Sidebar {...args}>
         <SidebarHeader>
           <SidebarTrigger
-            aria-label="Collapse the menu"
+            aria-label={TRIGGER_NAMES[state]}
             onClick={fn()}
             startItem={<Icon iconNode={PANEL} size="control" />}
           />
@@ -146,7 +150,7 @@ const railStory = (state: SidebarState): Story => ({
     }
     const railLeft = rail.getBoundingClientRect().left
     const trigger = within(rail)
-      .getByRole('button', { name: 'Collapse the menu' })
+      .getByRole('button', { name: TRIGGER_NAMES[state] })
       .getBoundingClientRect()
     await expect(trigger.left + trigger.width / 2 - railLeft).toBe(rail.clientWidth / 2)
     for (const button of menuButtonsOf(rail)) {
