@@ -1,7 +1,8 @@
 import { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { TYPOGRAPHY_VARIANTS, Typography, type TypographyVariant } from './Typography'
+import { Typography } from './Typography'
+import { TYPOGRAPHY_VARIANTS, type TypographyVariant } from './typographyVariants'
 const VARIANTS = Object.keys(TYPOGRAPHY_VARIANTS) as TypographyVariant[]
 const classesOf = (element: Element | null) => element?.getAttribute('class')?.split(' ') ?? []
 const typographyOf = (container: HTMLElement) => {

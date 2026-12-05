@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
-import { TYPOGRAPHY_VARIANTS, Typography, type TypographyVariant } from './Typography'
+import { Typography } from './Typography'
+import { TYPOGRAPHY_VARIANTS, type TypographyVariant } from './typographyVariants'
 const USES = {
   footnote: 'Below paragraphs or inputs',
   label: 'Within buttons or tabs',
