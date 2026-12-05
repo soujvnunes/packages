@@ -675,11 +675,11 @@ describe('design class rules', () => {
     expect(flagged('text-sm')).toBe(false)
     expect(flagged('dark:bg-surface')).toBe(false)
   })
-  it('appends the seven design entries after the arbitrary-value entry with design: true', () => {
+  it('appends the nine design entries after the arbitrary-value entry with design: true', () => {
     const [arbitrary, ...design] = restrictions({ design: true })
     expect(arbitrary?.pattern).toBe(restrictions()[0]?.pattern)
     expect(design).toEqual(designClassRestrictions({ dark: false }))
-    expect(design).toHaveLength(7)
+    expect(design).toHaveLength(9)
   })
   it('flags a class of each entry once the option is set', () => {
     for (const className of [
@@ -687,9 +687,11 @@ describe('design class rules', () => {
       'dark:bg-surface',
       'transition',
       'text-sm',
-      'p-2',
+      'p-10',
+      'w-100',
       'bg-surface/50',
       'max-w-xl',
+      'w-1/2',
     ]) {
       expect(flagged(className, { design: true })).toBe(true)
     }
@@ -701,8 +703,9 @@ describe('design class rules', () => {
     for (const className of [
       'lg:flex',
       'motion-safe:transition',
-      'p-4',
-      'w-1/2',
+      'p-20',
+      'w-304',
+      'max-w-1280',
       'w-full',
       'bg-surface',
     ]) {
@@ -712,7 +715,7 @@ describe('design class rules', () => {
   it('drops the dark entry and only it with design: { dark: true }', () => {
     expect(flagged('dark:bg-surface', { design: true })).toBe(true)
     expect(flagged('dark:bg-surface', { design: { dark: true } })).toBe(false)
-    expect(restrictions({ design: { dark: true } })).toHaveLength(7)
+    expect(restrictions({ design: { dark: true } })).toHaveLength(9)
     expect(flagged('md:flex', { design: { dark: true } })).toBe(true)
   })
   it('keeps the dark entry for design: {} and design: { dark: false }', () => {
