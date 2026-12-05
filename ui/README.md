@@ -98,6 +98,8 @@ A `button`. Its props are the native ones and:
 
 A Button with `interactive={false}` takes no pointer events and leaves the tab order (`tabindex="-1"`, also on a link or a button it wraps with `asChild`), and it drops the hover, focus and pressed looks. A Badge is that static form on a `span` with no `tabindex`, so it is not focusable at all.
 
+`stateful` paints the hover fill while the element is `aria-pressed`, `aria-selected` or `data-state="active"`. The Button never sets those attributes: the caller does, or the library the Button wraps. With `asChild` the attributes of the child stay on it, so a `data-state` from a tab trigger or a toggle reaches the same element the class lands on, and the child's own `data-slot` replaces the Button's.
+
 ```tsx
 import { Button, Icon } from '@soujvnunes/ui'
 
