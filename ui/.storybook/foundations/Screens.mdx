@@ -13,19 +13,16 @@ The switch from phone to desktop is the theme token `--breakpoint-lg`, which is 
 - **No variant:** the 320 design.
 - **`lg:`:** the desktop override, and the only switch.
 - **`max-lg:`:** a phone-only class, below the same switch.
-- **`xl:` and `2xl:`:** refine a desktop layout that already works at `lg:`, and never carry the first desktop change.
 
-At the default root size `xl:` starts at 80rem (1280) and `2xl:` at 96rem (1536).
-
-The theme removes `sm:` and `md:`, so a class written with one compiles to nothing. A width variant such as `min-[600px]:` still compiles, since it reads no theme token, so it is never written.
+The theme removes the stock breakpoints, so `sm:` and `md:` compile to nothing. A width variant such as `min-[600px]:` still compiles, since it reads no theme token, so it is never written.
 
 ## Designs
 
-The designs are drawn at 320 and at 1024, in each mode the product ships. A product with a light and a dark mode has four frames per screen, and the `lg:` classes are checked against the 1024 frame.
+The designs are drawn at 320 and at 1024, in each scheme the product ships. A product with a light and a dark scheme has four frames per screen, and the `lg:` classes are checked against the 1024 frame.
 
 ## Rules
 
-- Write the 320 class first, then the `lg:` override: `grid-cols-1 lg:grid-cols-12`.
-- A mode is a role and not a variant. Role tokens change value with the mode, so `bg-surface` is right in a light and a dark frame with no `dark:` beside it.
-- Motion waits for `motion-safe:`, so a reader who asked for reduced motion never gets it.
-- Render both variants and let CSS pick one (`lg:hidden`, `max-lg:hidden`). Never branch on a viewport measured in JavaScript.
+- **Write the 320 class first, then the `lg:` override.** A block fills the row on the phone and holds a layout unit from the switch: `w-full lg:w-488`.
+- **A scheme is a role, not a variant.** Role tokens change value with the scheme, so `bg-surface` is right in a light and a dark frame with no `dark:` beside it.
+- **Motion waits for `motion-safe:`,** so a reader who asked for reduced motion never gets it.
+- **Render both variants and let CSS pick one** (`lg:hidden`, `max-lg:hidden`). Never branch on a viewport measured in JavaScript.
