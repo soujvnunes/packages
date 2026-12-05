@@ -7,7 +7,7 @@ const meta = {
   title: 'Components/Icon',
   component: Icon,
   args: { iconNode: CHECK, size: 24 },
-  argTypes: { size: { control: 'select', options: ICON_SIZES } },
+  argTypes: { size: { control: 'select', options: UNITS } },
 } satisfies IconMeta
 export default meta
 type Story = StoryObj<typeof meta>
