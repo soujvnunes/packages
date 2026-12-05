@@ -4,6 +4,10 @@ import type { Preview } from '@storybook/react-vite'
 import { themes } from 'storybook/theming'
 import './theme.css'
 import.meta.glob('../styles/**/*.css', { eager: true })
+Object.assign(document.body.style, {
+  backgroundColor: 'var(--color-background)',
+  color: 'var(--color-neutral)',
+})
 const LIGHT_SCHEME = window.matchMedia('(prefers-color-scheme: light)')
 const subscribe = (onChange: () => void) => {
   LIGHT_SCHEME.addEventListener('change', onChange)
