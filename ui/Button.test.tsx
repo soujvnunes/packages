@@ -277,6 +277,15 @@ describe('Button', () => {
     )
     expect(screen.getByRole('link', { name: 'Lots' }).tabIndex).toBe(-1)
   })
+  it('takes a component that renders a native button out of the tab order when not interactive, since the slot cannot see its tag', () => {
+    const Trigger = (props: React.ComponentProps<'button'>) => <button {...props} />
+    render(
+      <Button asChild interactive={false}>
+        <Trigger>Bids</Trigger>
+      </Button>,
+    )
+    expect(screen.getByRole('button', { name: 'Bids' }).tabIndex).toBe(-1)
+  })
   it('leaves a wrapped link in the tab order when interactive, and sets no tabindex on a span it wraps', () => {
     const { rerender } = render(
       <Button asChild>
