@@ -314,7 +314,7 @@ A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar
 
 `SidebarMenuButton` is a Button with the `fullWidth` kind, and `isActive` sets `aria-current="page"`, painted from `--sidebar-menu-button-background-color--current`. `SidebarTrigger` is a Button with the `icon` kind, so it takes the Button props. Every part takes `asChild`, and a `data-slot` the caller passes wins.
 
-A `SidebarGroupLabel` and a `SidebarMenuLabel` hide when the rail is collapsed, and a collapsed menu button shows its start item alone, centred.
+A `SidebarGroupLabel` and a `SidebarMenuLabel` hide when the rail is collapsed. A menu button keeps its text in a `SidebarMenuLabel`, and a collapsed one then shows its start item alone, centred.
 
 ```tsx
 import {
