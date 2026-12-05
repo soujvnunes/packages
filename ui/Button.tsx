@@ -1,7 +1,9 @@
 import { Fragment, createElement, isValidElement } from 'react'
 import { createSlot, createSlottable } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
+import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
+import { rendersNothing } from './rendersNothing.js'
 export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 export const BUTTON_KINDS = ['text', 'icon', 'card', 'fullWidth'] as const
 export const BUTTON_TONES = ['main', 'accent', 'success', 'warning', 'error'] as const
@@ -136,13 +138,9 @@ const isFocusTag = (tag: unknown): tag is keyof typeof TAKES_FOCUS =>
 const takesFocus = (child: React.ReactNode) =>
   isValidElement<FocusProps>(child) &&
   (typeof child.type !== 'string' || (isFocusTag(child.type) && TAKES_FOCUS[child.type](child.props)))
-const classNameOf = (child: React.ReactNode) =>
-  isValidElement<{ className?: string }>(child) ? child.props.className : undefined
 const ButtonSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Button')
 const ButtonSlottable = createSlottable('Button')
 const ItemSlot = createSlot('ButtonItem')
-const rendersNothing = (item: React.ReactNode) =>
-  item === undefined || item === null || typeof item === 'boolean' || item === ''
 const isSlottable = (item: React.ReactNode): item is React.ReactElement<object> =>
   isValidElement(item) && item.type !== Fragment
 type ItemProps = { side: ItemSide; kind: ButtonKind; twin: boolean; item: React.ReactNode }
