@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority'
-import { Button, type ButtonTone } from './Button'
-import { cn } from './cn'
+import { Button, type ButtonTone } from './Button.js'
+import { cn } from './cn.js'
 type BadgeProps = React.ComponentProps<'span'> & {
   tone?: ButtonTone
   startItem?: React.ReactNode

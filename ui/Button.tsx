@@ -1,7 +1,7 @@
 import { Fragment, isValidElement } from 'react'
 import { createSlot, createSlottable } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
-import { cn } from './cn'
+import { cn } from './cn.js'
 export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 export const BUTTON_KINDS = ['text', 'icon', 'card', 'fullWidth'] as const
 export const BUTTON_TONES = ['main', 'accent', 'success', 'warning', 'error'] as const

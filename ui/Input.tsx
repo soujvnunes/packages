@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority'
-import { Button, type ButtonSize, type ButtonTone } from './Button'
-import { cn } from './cn'
+import { Button, type ButtonSize, type ButtonTone } from './Button.js'
+import { cn } from './cn.js'
 export const INPUT_SIZES = ['md', 'lg'] as const satisfies readonly ButtonSize[]
 export const INPUT_KINDS = ['text', 'fullWidth'] as const
 type InputSize = (typeof INPUT_SIZES)[number]
