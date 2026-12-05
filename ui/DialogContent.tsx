@@ -21,7 +21,7 @@ export const DialogContent = ({
         <Content {...rest} data-slot={dataSlot} className={cn(dialogContentVariants(), className)}>
           {children}
           {close === undefined ? null : (
-            <Close asChild className="sticky top-0 order-first self-end">
+            <Close asChild className="sticky top-0 order-first self-end bg-(--dialog-background-color)">
               {close}
             </Close>
           )}

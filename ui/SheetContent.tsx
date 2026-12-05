@@ -30,7 +30,7 @@ export const SheetContent = ({
         className={cn(sheetContentVariants({ side }), className)}>
         {children}
         {close === undefined ? null : (
-          <Close asChild className="sticky top-0 order-first self-end">
+          <Close asChild className="sticky top-0 order-first self-end bg-(--sheet-background-color)">
             {close}
           </Close>
         )}

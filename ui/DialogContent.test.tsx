@@ -9,8 +9,8 @@ import { DialogTitle } from './DialogTitle'
 afterEach(() => {
   cleanup()
 })
-const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end']
-const PLACEMENT = /^(static|relative|absolute|fixed|sticky|top-.+|order-.+|self-.+)$/
+const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end', 'bg-(--dialog-background-color)']
+const CLOSE_PROPERTIES = /^(static|relative|absolute|fixed|sticky|top-.+|order-.+|self-.+|bg-.+)$/
 const closeButton = <Button kind="icon" aria-label="Close" />
 const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>> = {}) => {
   const onOpenChange = vi.fn()
@@ -81,7 +81,7 @@ describe('DialogContent', () => {
     renderContent()
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
   })
-  it('renders the given close after the children with its placement classes and no wrapper', async () => {
+  it('renders the given close after the children with its placement classes and the dialog paint, and no wrapper', async () => {
     const onOpenChange = renderContent({ close: closeButton })
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })
@@ -95,10 +95,10 @@ describe('DialogContent', () => {
     renderContent({ close: closeButton })
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Confirm' }))
   })
-  it('places the close on a Button whose root sets no position, inset, order or self alignment of its own', () => {
+  it('places the close on a Button whose root sets no position, inset, order, self alignment or background of its own', () => {
     render(<Button kind="icon" aria-label="Close" />)
     const own = [...screen.getByRole('button', { name: 'Close' }).classList].filter((name) =>
-      PLACEMENT.test(name),
+      CLOSE_PROPERTIES.test(name),
     )
     expect(own).toEqual([])
   })

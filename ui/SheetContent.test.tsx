@@ -80,12 +80,18 @@ describe('SheetContent', () => {
     expect(dialog.classList.contains('max-w-356')).toBe(true)
     expect(dialog.classList.contains('max-w-304')).toBe(false)
   })
-  it('renders the given close after the children with the placement classes, and nothing with none', async () => {
+  it('renders the given close after the children with the placement classes and the sheet paint, and nothing with none', async () => {
     const onOpenChange = renderSheet({ close: <Button kind="icon" aria-label="Close" /> })
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })
     expect(dialog.lastElementChild).toBe(close)
-    for (const name of ['sticky', 'top-0', 'order-first', 'self-end']) {
+    for (const name of [
+      'sticky',
+      'top-0',
+      'order-first',
+      'self-end',
+      'bg-(--sheet-background-color)',
+    ]) {
       expect(close.classList.contains(name)).toBe(true)
     }
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Purchases' }))
