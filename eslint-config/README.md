@@ -37,6 +37,19 @@ import { createBaseConfig } from '@soujvnunes/eslint-config'
 export default createBaseConfig()
 ```
 
+```js
+// eslint.config.mjs, a package that writes Tailwind classes and has no Next.js app
+import { createBaseConfig } from '@soujvnunes/eslint-config'
+
+export default createBaseConfig({
+  tailwindCwd: './ui',
+  tailwindEntryPoint: './theme.css',
+  design: true,
+  allowArbitraryClasses: ['mask-type'],
+  ignoreClasses: ['^sb-unstyled$'],
+})
+```
+
 ## Options
 
 | Option | Default | Purpose |
@@ -44,10 +57,12 @@ export default createBaseConfig()
 | `importGroups` | react, next, module, parent, sibling, index | Full import-order groups, which replace the default list; insert your `@/...` paths |
 | `ignores` | (none) | Extra ignore globs, merged after the built-in defaults |
 | `tsconfigRootDir` | `process.cwd()` | Root for typescript-eslint's project service |
-| `tailwindEntryPoint` | (none) | Tailwind v4 CSS entry path: the file holding `@import "tailwindcss"` and `@theme`, such as `./app/tailwind.config.css`. When set on the Next preset, wires `eslint-plugin-better-tailwindcss` correctness rules such as `no-unknown-classes`, which flags a class not registered in the theme (a dead token neither `tsc` nor the build sees), and `no-restricted-classes`, which flags an arbitrary-value class such as `text-[11px]`. Left unset, the plugin stays off, since without the entry `no-unknown-classes` cannot resolve the theme and would flag every class. The stylistic rules stay off, since `prettier-plugin-tailwindcss` already owns class order |
-| `allowArbitraryClasses` | `[]` | Utility prefixes exempt from the arbitrary-Tailwind-value ban, for a shape with no theme token (`['grid-cols']` for `grid-cols-[200px_1fr]`). Read only when `tailwindEntryPoint` is set |
+| `tailwindEntryPoint` | (none) | Tailwind v4 CSS entry path: the file holding `@import "tailwindcss"` and `@theme`, such as `./app/tailwind.config.css`. When set, on either preset, wires `eslint-plugin-better-tailwindcss` correctness rules such as `no-unknown-classes`, which flags a class not registered in the theme (a dead token neither `tsc` nor the build sees), and `no-restricted-classes`, which flags an arbitrary-value class such as `text-[11px]`. Left unset, the plugin stays off, since without the entry `no-unknown-classes` cannot resolve the theme and would flag every class. The stylistic rules stay off, since `prettier-plugin-tailwindcss` already owns class order. With `tailwindCwd` set, the path is read from that folder |
+| `tailwindCwd` | (none) | The folder the class plugin resolves `tailwindcss` and the entry point from, passed to it as its `cwd` setting. The plugin resolves `tailwindcss/package.json` from ESLint's working directory and, finding none, disables its rules with one console line, so in a workspace whose root does not install Tailwind every class rule would pass while linting nothing. Set it to the package that installs Tailwind, and write `tailwindEntryPoint` relative to it. Read only when `tailwindEntryPoint` is set |
+| `ignoreClasses` | `[]` | Regular expression patterns `no-unknown-classes` leaves alone, for a class a tool owns (`['^sb-unstyled$']` for Storybook's `sb-unstyled`). Read only when `tailwindEntryPoint` is set |
+| `allowArbitraryClasses` | `[]` | Entries exempt from the arbitrary-Tailwind-value ban, for a shape with no theme token: a utility prefix (`['grid-cols']` for `grid-cols-[200px_1fr]`) or the property of a class that sets one in brackets (`['mask-type']` for `[mask-type:alpha]`). Read only when `tailwindEntryPoint` is set |
 | `design` | `false` | `true` or `{ dark?: boolean }` adds the design class rules to `no-restricted-classes`, for a theme that follows the design scales. Read only when `tailwindEntryPoint` is set. `{ dark: true }` allows the `dark:` variant. See "Design class rules" below |
-| `classMergeName` | `'cn'` | The class-merge helper name a ternary passed straight to it is banned inside of |
+| `classMergeName` | `'cn'` | The class-merge helper name a ternary passed straight to it is banned inside of. Banned wherever `tailwindEntryPoint` is set, and on the Next preset whether it is set or not |
 | `nextConfigModules` | `[]` | Modules `next.config.*` loads, restricted to relative imports (`no-restricted-imports` on `['@/*']`) the same as a `next.config.ts`, `.mts` or `.cts` itself, on the Next preset |
 | `strictExportGlobs` | `[]` | Globs wired to `soujvnunes/one-export-per-file`. With no globs the rule stays exported but off |
 | `extend` | `[]` | Extra flat-config objects appended at the end |
@@ -111,13 +126,30 @@ Two more `no-restricted-syntax` overrides, each adding a `Program` selector to t
 
 Both are Next-preset only, since a plain TypeScript library's `index.ts` is its npm entry point, not the barrel the Next convention (`MODULARITY`) warns about; `createBaseConfig` never sees either override, which is why this very package's own `eslint-config/index.ts` is not flagged by its own rule.
 
-## `cn()` ternary ban, on the Next preset
+## Class rules outside Next.js
+
+`createBaseConfig` takes `tailwindEntryPoint`, `design`, `allowArbitraryClasses`, `classMergeName`, `tailwindCwd` and `ignoreClasses`, so a package with no Next.js app lints its classes the way an app does. With `tailwindEntryPoint` set on the base preset, it gets the `better-tailwindcss` rules `no-unknown-classes`, `no-conflicting-classes` and `no-concatenated-classes` against that entry point, the arbitrary-value ban with its `allowArbitraryClasses` exemptions, the ban on a ternary inside the class merge call, and, with `design` set, the design class rules below. The rules read strings in `class`, `className`, the merge call and `cva(` calls. A variable-form utility passes (`bg-(--x)`, `px-(--button-md-px)`) and the bracket form fails (`bg-[var(--x)]`). Without `tailwindEntryPoint` none of it is wired, and the Next preset keeps the rule set it had.
+
+The plugin resolves both `tailwindcss` and the entry point from one folder, ESLint's working directory unless `tailwindCwd` names another. A workspace whose root installs no Tailwind sets `tailwindCwd` to the package that does, and writes `tailwindEntryPoint` relative to that folder.
+
+## React 19 shapes, on both presets
+
+Four refusals sit beside the class rules. The first three are `no-restricted-syntax` selectors on both presets, whether or not `tailwindEntryPoint` is set, and the fourth is part of the arbitrary-value entry. A repository meets them at its upgrade and moves to `ref` as a prop, `use` and the context as its own provider in the same change.
+
+| Rule | Reports | Passes |
+| --- | --- | --- |
+| `forwardRef` | an import from `react`, a bare call and `React.forwardRef` | a component that takes `ref` as a prop |
+| `useContext` | an import from `react`, a bare call and `React.useContext` | `use(ThemeContext)` |
+| Context provider | a JSX element named by a member expression that ends in `.Provider` on an object whose name ends in `Context`: `<ThemeContext.Provider>`, reported once on the opening element | `<ThemeContext>`, and `<NavRail.Provider>` or a library `<Tooltip.Provider>`, since the rule reads no types |
+| Property in brackets | a class that sets a property in brackets, with or without a variant in front: `[mask-type:alpha]`, `[--x:1rem]`, `hover:[mask-type:alpha]` | the same class with its property named in `allowArbitraryClasses` (`['mask-type']`), and a bracketed variant such as `[&_p]:flex` |
+
+## `cn()` ternary ban, on the Next preset and wherever `tailwindEntryPoint` is set
 
 `CallExpression[callee.name='cn'] > ConditionalExpression` is its own entry in the same selector composition, so the file-convention overrides above cannot drop it independently of the export-default filtering: it rides along with every other selector wherever `no-restricted-syntax` is set. The callee name comes from `classMergeName` (default `'cn'`), for a repo whose merge helper is named `clsx` or something else. Use a `cva` variant or an object entry instead of `cn(base, condition ? 'a' : 'b')`. Measured on a Next app: 16 sites across 9 files, 8 of them in one badge component.
 
 ## Arbitrary Tailwind values, when `tailwindEntryPoint` is set
 
-`better-tailwindcss/no-restricted-classes` bans a bracketed value on a utility (`text-[11px]`, `tracking-[0.08em]`, `bg-[#000]/50`) while leaving a bracketed **variant** alone (`data-[state=open]:`, `group-data-[state=open]:`, `peer-data-[checked]:`, `supports-[display:grid]:`, `[&_>_svg]:`), since those precede a colon and the ban only matches the class's own trailing bracket. `allowArbitraryClasses` exempts a utility prefix that has no theme-token shape at all, such as `grid-cols` for `grid-cols-[200px_1fr]`. Measured on a Next app: 28 distinct values at 52 sites, mostly `text-[Npx]` and `tracking-[Nem]`, none of which has a matching theme token today.
+`better-tailwindcss/no-restricted-classes` bans a bracketed value on a utility (`text-[11px]`, `tracking-[0.08em]`, `bg-[#000]/50`) while leaving a bracketed **variant** alone (`data-[state=open]:`, `group-data-[state=open]:`, `peer-data-[checked]:`, `supports-[display:grid]:`, `[&_>_svg]:`), since those precede a colon and the ban only matches the class's own trailing bracket. `allowArbitraryClasses` exempts a utility prefix that has no theme-token shape at all, such as `grid-cols` for `grid-cols-[200px_1fr]`. The ban also reads a class that sets a property in brackets (`[mask-type:alpha]`, `[--x:1rem]`, with or without a variant in front), and an entry of `allowArbitraryClasses` exempts the property it names: `mask-type` lets `[mask-type:alpha]` pass. Measured on a Next app: 28 distinct values at 52 sites, mostly `text-[Npx]` and `tracking-[Nem]`, none of which has a matching theme token today.
 
 ## Design class rules, when `design` is set
 
