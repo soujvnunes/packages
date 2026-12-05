@@ -128,6 +128,9 @@ describe('the default theme', () => {
       expect(failing).toEqual([])
     },
   )
+  it('names the built modules beside it as a source, so a product compiles the classes they use', () => {
+    expect(THEME).toMatch(/^@source '\.\/\*\.js';$/m)
+  })
   it('holds no import, no class and no component rule, so a product imports it after Tailwind', () => {
     expect(THEME).not.toContain('@import')
     expect(THEME).not.toMatch(/^\s*\.[\w-]+[^{]*\{/m)
