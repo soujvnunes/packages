@@ -39,6 +39,22 @@ describe('Field', () => {
     expect(container.firstElementChild?.getAttribute('data-invalid')).toBe('true')
     expect(container.querySelector('[data-slot="field-message"]')?.textContent).toBe(ERROR)
   })
+  it('draws an error message in the error text colour and a hint in none of its own', () => {
+    const { container, rerender } = render(
+      <Field label="Max bid" hint={HINT} error={ERROR}>
+        {(control) => <Input {...control} />}
+      </Field>,
+    )
+    const message = container.querySelector('[data-slot="field-message"]')
+    expect(message?.classList.contains('text-error-text')).toBe(true)
+    rerender(
+      <Field label="Max bid" hint={HINT}>
+        {(control) => <Input {...control} />}
+      </Field>,
+    )
+    expect(message?.textContent).toBe(HINT)
+    expect(message?.classList.contains('text-error-text')).toBe(false)
+  })
   it.each([
     ['no error', undefined],
     ['a false error', false],

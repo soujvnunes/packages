@@ -20,6 +20,10 @@ const fieldVariants = cva('flex flex-col gap-4 text-(--field-text-color)')
 const rowVariants = cva(
   'field-parent flex min-h-64 items-center gap-12 rounded-32 bg-(--field-background-color) p-12 inset-ring inset-ring-(--field-border-color)',
 )
+const messageVariants = cva('px-12 text-footnote', {
+  variants: { invalid: { true: 'text-error-text', false: '' } },
+  defaultVariants: { invalid: false },
+})
 const FieldItem = ({ side, item }: FieldItemProps) => {
   if (rendersNothing(item)) return null
   if (isValidElement(item)) return item
@@ -62,7 +66,11 @@ export const Field = ({
         {children(control)}
         <FieldItem side="end" item={endItem} />
       </div>
-      <div id={messageId} data-slot="field-message" aria-live="polite" className="px-12 text-footnote">
+      <div
+        id={messageId}
+        data-slot="field-message"
+        aria-live="polite"
+        className={messageVariants({ invalid })}>
         {message}
       </div>
     </div>
