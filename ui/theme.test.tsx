@@ -64,7 +64,7 @@ const EXPECTED = [
   ]),
   '--text-label--letter-spacing',
 ]
-const CONTAINERS = ['bar', 'field', 'button-group', 'card', 'dialog', 'sheet']
+const CONTAINERS = ['bar', 'field', 'button-group', 'card', 'dialog', 'sheet', 'sidebar']
 const PAINTED = ['text', 'background', 'border']
 const COMPONENT_COLOURS = [
   ...ROLES.flatMap((role) => [`--button-${role}-color`, `--badge-${role}-color`]),
@@ -74,6 +74,7 @@ const COMPONENT_COLOURS = [
   '--input-border-color',
   '--input-border-color--hover',
   '--icon-color',
+  '--sidebar-menu-button-background-color--current',
   ...CONTAINERS.flatMap((container) => PAINTED.map((property) => `--${container}-${property}-color`)),
 ]
 const BUTTON_SIZES = ['sm', 'md', 'lg']
@@ -195,6 +196,15 @@ describe('the default theme', () => {
       expect(MAPPED.get(`--badge-${role}-${property}`)).toBe(`--color-${role}-${step}`)
     }
     expect(DECLARED.has(`--badge-${role}-background-color--hover`)).toBe(false)
+  })
+  it.each(PAINTED)(
+    'maps the %s colour of the sidebar to the alias the sheet reads, so a rail and its phone form paint alike',
+    (property) => {
+      expect(MAPPED.get(`--sidebar-${property}-color`)).toBe(MAPPED.get(`--sheet-${property}-color`))
+    },
+  )
+  it('paints the current page of a sidebar menu at the 10 step of neutral', () => {
+    expect(MAPPED.get('--sidebar-menu-button-background-color--current')).toBe('--color-neutral-10')
   })
   it.each(UTILITIES)('defines the %s utility, which the skeletons apply by name', (name) => {
     expect(THEME).toContain(`@utility ${name} {`)
