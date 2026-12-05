@@ -1,5 +1,6 @@
 import { createSlot } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
+import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
 export const BUTTON_GROUP_ORIENTATIONS = ['horizontal', 'vertical'] as const
 type ButtonGroupOrientation = (typeof BUTTON_GROUP_ORIENTATIONS)[number]
@@ -25,15 +26,27 @@ export const ButtonGroup = ({
   orientation = 'horizontal',
   asChild = false,
   className,
+  children,
   ...rest
 }: ButtonGroupProps) => {
-  const rootProps = {
-    'data-slot': 'button-group',
-    'data-orientation': orientation,
-    className: cn(buttonGroupVariants({ orientation }), className),
-  }
+  const rootProps = { 'data-slot': 'button-group', 'data-orientation': orientation }
   if (asChild) {
-    return <ButtonGroupSlot {...rest} {...rootProps} />
+    return (
+      <ButtonGroupSlot
+        {...rest}
+        {...rootProps}
+        className={cn(buttonGroupVariants({ orientation }), className, classNameOf(children))}>
+        {children}
+      </ButtonGroupSlot>
+    )
   }
-  return <div role="group" {...rest} {...rootProps} />
+  return (
+    <div
+      role="group"
+      {...rest}
+      {...rootProps}
+      className={cn(buttonGroupVariants({ orientation }), className)}>
+      {children}
+    </div>
+  )
 }

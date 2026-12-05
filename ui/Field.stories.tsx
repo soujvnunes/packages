@@ -72,7 +72,11 @@ export const Grown: Story = {
     <div className="w-full max-w-488">
       <Field {...args} label="Notes" hint="Shown to the buyer under the photos">
         {(control) => (
-          <textarea {...control} rows={4} className="w-full px-20 text-body outline-none" />
+          <textarea
+            {...control}
+            rows={4}
+            className="w-full px-20 text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          />
         )}
       </Field>
     </div>

@@ -62,6 +62,16 @@ describe('Bar', () => {
     expect(header.getAttribute('data-slot')).toBe('bar')
     expect(header.classList.contains('bar-parent')).toBe(true)
   })
+  it('lets the class of its asChild element win over its own through cn, so a product padding is never lost to stylesheet order', () => {
+    render(
+      <Bar asChild>
+        <header className="px-16" />
+      </Bar>,
+    )
+    const header = screen.getByRole('banner')
+    expect(header.classList.contains('px-16')).toBe(true)
+    expect(header.classList.contains('px-32')).toBe(false)
+  })
   it('renders a toolbar with asChild, whose role and name stay its own', () => {
     render(
       <Bar asChild>

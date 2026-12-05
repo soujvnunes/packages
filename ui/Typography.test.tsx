@@ -1,7 +1,8 @@
 import { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { TYPOGRAPHY_VARIANTS, Typography, type TypographyVariant } from './Typography'
+import { Typography } from './Typography'
+import { TYPOGRAPHY_VARIANTS, type TypographyVariant } from './typographyVariants'
 const VARIANTS = Object.keys(TYPOGRAPHY_VARIANTS) as TypographyVariant[]
 const classesOf = (element: Element | null) => element?.getAttribute('class')?.split(' ') ?? []
 const typographyOf = (container: HTMLElement) => {
@@ -66,6 +67,16 @@ describe('Typography', () => {
     expect(classesOf(heading)).toEqual(['text-display'])
     expect(heading.getAttribute('data-slot')).toBe('typography')
     expect(document.querySelector('p')).toBeNull()
+  })
+  it('lets a class on the asChild child replace the variant size, as a className prop does', () => {
+    render(
+      <Typography asChild variant="display">
+        <h1 className="text-heading">Classic cars</h1>
+      </Typography>,
+    )
+    const classes = classesOf(screen.getByRole('heading', { level: 1, name: 'Classic cars' }))
+    expect(classes).toContain('text-heading')
+    expect(classes).not.toContain('text-display')
   })
   it('lets a class the caller passes replace the variant size and keep the rest', () => {
     const { container } = render(
