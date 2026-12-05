@@ -291,7 +291,7 @@ export const Lot = () => (
 )
 ```
 
-`DialogClose` is the close part itself, for a button of your own inside the content. Every part takes a `data-slot`, and the one the caller passes wins.
+`DialogClose` is the close part itself, for a button of your own inside the content. Every part but the `Dialog` root, which renders no element, takes a `data-slot`, and the one the caller passes wins.
 
 A `DialogContent` is `w-full max-w-488`, so a wide dialog takes `className="max-w-792"`. A tall one scrolls inside its padding. `SheetContent` is a full-height panel up to 304 wide, on the `left` side by default, or on the `right` with `side="right"` (`SHEET_SIDES`):
 
