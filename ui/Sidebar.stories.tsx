@@ -125,6 +125,10 @@ const railStory = (state: SidebarState): Story => ({
       return
     }
     const railLeft = rail.getBoundingClientRect().left
+    const trigger = within(rail)
+      .getByRole('button', { name: 'Collapse the menu' })
+      .getBoundingClientRect()
+    await expect(trigger.left + trigger.width / 2 - railLeft).toBe(rail.clientWidth / 2)
     for (const button of menuButtonsOf(rail)) {
       const item = startItemOf(button).getBoundingClientRect()
       await expect(item.left + item.width / 2 - railLeft).toBe(rail.clientWidth / 2)

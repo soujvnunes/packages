@@ -13,6 +13,12 @@ describe('SidebarTrigger', () => {
     expect(button.classList.contains('size-(--button-height)')).toBe(true)
     expect(button.querySelector('[data-slot="icon"]')).not.toBeNull()
   })
+  it('centres itself in the header of a collapsed rail, so its icon lines up with the menu icons', () => {
+    render(<SidebarTrigger aria-label="Expand the menu" className="order-last" />)
+    expect([...screen.getByRole('button').classList]).toEqual(
+      expect.arrayContaining(['group-data-[state=collapsed]/sidebar:self-center', 'order-last']),
+    )
+  })
   it('lets a data-slot the caller passes win over its own', () => {
     render(<SidebarTrigger aria-label="Menu" data-slot="nav-trigger" />)
     expect(screen.getByRole('button').getAttribute('data-slot')).toBe('nav-trigger')
