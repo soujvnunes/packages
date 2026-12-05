@@ -116,6 +116,18 @@ const INSETS = {
   card: { items: 'none', bare: 'none' },
   fullWidth: { items: 'item', bare: 'label' },
 } satisfies Record<ButtonKind, Record<'items' | 'bare', Inset>>
+type FocusProps = { href?: unknown }
+const TAKES_FOCUS = {
+  a: (props: FocusProps) => props.href !== undefined,
+  button: () => true,
+  input: () => true,
+  select: () => true,
+  textarea: () => true,
+} satisfies Record<string, (props: FocusProps) => boolean>
+const isFocusTag = (tag: unknown): tag is keyof typeof TAKES_FOCUS =>
+  typeof tag === 'string' && Object.hasOwn(TAKES_FOCUS, tag)
+const takesFocus = (child: React.ReactNode) =>
+  isValidElement<FocusProps>(child) && isFocusTag(child.type) && TAKES_FOCUS[child.type](child.props)
 const ButtonSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Button')
 const ButtonSlottable = createSlottable('Button')
 const ItemSlot = createSlot('ButtonItem')
@@ -188,7 +200,11 @@ export const Button = ({
   }
   if (asChild) {
     return (
-      <ButtonSlot type={type} {...rest} {...rootProps}>
+      <ButtonSlot
+        type={type}
+        tabIndex={!interactive && takesFocus(children) ? -1 : undefined}
+        {...rest}
+        {...rootProps}>
         {leading}
         <ButtonSlottable>{children}</ButtonSlottable>
         {trailing}

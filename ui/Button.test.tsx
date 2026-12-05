@@ -230,6 +230,30 @@ describe('Button', () => {
     ).toEqual([])
     expect(button.tabIndex).toBe(-1)
   })
+  it('takes a link it wraps out of the tab order when not interactive, since the link shows no focus ring then', () => {
+    render(
+      <Button asChild interactive={false}>
+        <a href="#lots">Lots</a>
+      </Button>,
+    )
+    const link = screen.getByRole('link', { name: 'Lots' })
+    expect(link.tabIndex).toBe(-1)
+    expect(classesOf(link).filter((name) => name.startsWith('focus-visible:'))).toEqual([])
+  })
+  it('leaves a wrapped link in the tab order when interactive, and sets no tabindex on a span it wraps', () => {
+    const { rerender } = render(
+      <Button asChild>
+        <a href="#lots">Lots</a>
+      </Button>,
+    )
+    expect(screen.getByRole('link').hasAttribute('tabindex')).toBe(false)
+    rerender(
+      <Button asChild interactive={false}>
+        <span>Lots</span>
+      </Button>,
+    )
+    expect(screen.getByText('Lots').hasAttribute('tabindex')).toBe(false)
+  })
   it('is focusable with a focus ring and a pointer when interactive, by default', () => {
     render(<Button>Bid</Button>)
     const button = screen.getByRole('button')
