@@ -1,4 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 import { UNITS } from './units'
 
 <Meta title="Foundations/Units" />
@@ -29,42 +31,28 @@ export const SETS = [
 
 Every number of the design belongs to one of three sets, and each set sits on its own utilities. A number is named by itself: no alias stands for one unit, and an alias belongs to a component, where it names a group of styles (a Button's `sm` size, the `text-title` variant).
 
-<div
-  aria-label="The three unit sets"
-  className="sb-unstyled overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-  role="region"
-  tabIndex={0}>
+<FoundationsPanel label="The three unit sets">
   <table className="border-separate border-spacing-8 text-start">
     <thead>
       <tr>
-        <th className="text-start text-legend" scope="col">
-          Set
-        </th>
-        <th className="text-start text-legend" scope="col">
-          Units
-        </th>
-        <th className="text-start text-legend" scope="col">
-          May sit on
-        </th>
-        <th className="text-start text-legend" scope="col">
-          Never
-        </th>
+        <HeaderCell scope="col">Set</HeaderCell>
+        <HeaderCell scope="col">Units</HeaderCell>
+        <HeaderCell scope="col">May sit on</HeaderCell>
+        <HeaderCell scope="col">Never</HeaderCell>
       </tr>
     </thead>
     <tbody>
       {SETS.map(({ name, units, sitsOn, never }) => (
-        <tr key={name}>
-          <th className="text-start align-top text-legend" scope="row">
-            {name}
-          </th>
-          <td className="align-top">{units.join(', ')}</td>
-          <td className="align-top">{sitsOn}</td>
-          <td className="align-top">{never}</td>
+        <tr key={name} className="align-top">
+          <HeaderCell scope="row">{name}</HeaderCell>
+          <td>{units.join(', ')}</td>
+          <td>{sitsOn}</td>
+          <td>{never}</td>
         </tr>
       ))}
     </tbody>
   </table>
-</div>
+</FoundationsPanel>
 
 The type and the layout sets are two golden chains whole, twenty units: a step is the one above divided by the golden ratio and set on a multiple of 4. The main chain runs down from 1280 to 12 and the midpoints sit between, from 932 to 20. The page reads all three sets from the same module the tests pin, so no number on it is typed twice.
 

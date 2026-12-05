@@ -1,20 +1,18 @@
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 interface StepLadderProps {
   label: string
   units: readonly number[]
 }
 export const StepLadder = ({ label, units }: StepLadderProps) => (
-  <div
-    aria-label={label}
-    className="sb-unstyled overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-    role="region"
-    tabIndex={0}>
+  <FoundationsPanel label={label}>
     <table className="border-separate border-spacing-8">
       <tbody>
         {units.map((unit) => (
           <tr key={unit}>
-            <th className="text-end text-legend" scope="row">
+            <HeaderCell align="end" scope="row">
               {unit}
-            </th>
+            </HeaderCell>
             <td>
               <span
                 aria-hidden="true"
@@ -26,5 +24,5 @@ export const StepLadder = ({ label, units }: StepLadderProps) => (
         ))}
       </tbody>
     </table>
-  </div>
+  </FoundationsPanel>
 )

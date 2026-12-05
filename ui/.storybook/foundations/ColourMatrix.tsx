@@ -1,3 +1,5 @@
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 import { PALETTE } from './roles'
 type Role = keyof typeof PALETTE.tones
 type Tone = keyof (typeof PALETTE.tones)[Role]
@@ -10,30 +12,22 @@ const DOT_CLASSES: Record<(typeof TEXT_STATES)[number], string> = {
   focused: 'size-8 rounded-full bg-neutral outline-2 outline-offset-2 outline-neutral',
 }
 export const ColourMatrix = () => (
-  <div
-    aria-label="Each role's base and six tones"
-    className="sb-unstyled flex flex-col gap-12 overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-    role="region"
-    tabIndex={0}>
+  <FoundationsPanel gap={12} label="Each role's base and six tones">
     <table aria-describedby="colour-matrix-note" className="border-separate border-spacing-8">
       <thead>
         <tr>
-          <th className="text-start text-legend" scope="col">
-            Role
-          </th>
+          <HeaderCell scope="col">Role</HeaderCell>
           {TONES.map((tone) => (
-            <th key={tone} className="text-start text-legend" scope="col">
+            <HeaderCell key={tone} scope="col">
               {tone}
-            </th>
+            </HeaderCell>
           ))}
         </tr>
       </thead>
       <tbody>
         {ROLES.map((role) => (
           <tr key={role}>
-            <th className="text-start text-legend" scope="row">
-              {role}
-            </th>
+            <HeaderCell scope="row">{role}</HeaderCell>
             {TONES.map((tone) => (
               <td key={tone}>
                 <div
@@ -55,5 +49,5 @@ export const ColourMatrix = () => (
       The base swatch carries the role as its tone, and its three dots are neutral text in the disabled,
       default and focused state, so they read the role&apos;s on colour.
     </p>
-  </div>
+  </FoundationsPanel>
 )

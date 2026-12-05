@@ -1,3 +1,5 @@
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 import { UNITS } from './units'
 const STEP = 4
 const BASE_BOUNDS = { from: 40, to: 60 } as const
@@ -52,27 +54,19 @@ const DrawnSize = ({ height, inline, pill, gap, quarter }: ReturnType<typeof der
   </span>
 )
 export const ProportionChart = () => (
-  <div
-    aria-label="The derivation at every base from 40 to 60"
-    className="sb-unstyled flex flex-col gap-24 overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-    role="region"
-    tabIndex={0}>
+  <FoundationsPanel gap={24} label="The derivation at every base from 40 to 60">
     {BASES.map((base) => (
       <table key={base} className="border-separate border-spacing-8">
         <caption className="text-start text-title">Base {base}</caption>
         <thead>
           <tr>
-            <th className="text-start text-legend" scope="col">
-              Size
-            </th>
+            <HeaderCell scope="col">Size</HeaderCell>
             {COLUMN_KEYS.map((key) => (
-              <th key={key} className="text-start text-legend" scope="col">
+              <HeaderCell key={key} scope="col">
                 {COLUMNS[key]}
-              </th>
+              </HeaderCell>
             ))}
-            <th className="text-start text-legend" scope="col">
-              Drawn
-            </th>
+            <HeaderCell scope="col">Drawn</HeaderCell>
           </tr>
         </thead>
         <tbody>
@@ -80,9 +74,7 @@ export const ProportionChart = () => (
             const derived = derive(height)
             return (
               <tr key={size}>
-                <th className="text-start text-legend" scope="row">
-                  {size}
-                </th>
+                <HeaderCell scope="row">{size}</HeaderCell>
                 {COLUMN_KEYS.map((key) => (
                   <td key={key}>{derived[key]}</td>
                 ))}
@@ -95,5 +87,5 @@ export const ProportionChart = () => (
         </tbody>
       </table>
     ))}
-  </div>
+  </FoundationsPanel>
 )

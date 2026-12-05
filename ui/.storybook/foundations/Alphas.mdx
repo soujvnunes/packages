@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import './foundations.css'
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 import { PALETTE } from './roles'
 
 <Meta title="Foundations/Alphas" />
@@ -23,30 +25,22 @@ In code a step is a token, never an opacity modifier: the primary step is the ba
 
 ## Every role at every step
 
-<div
-  aria-label="Every role at every alpha step"
-  className="sb-unstyled flex flex-col gap-12 overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-  role="region"
-  tabIndex={0}>
+<FoundationsPanel gap={12} label="Every role at every alpha step">
   <table aria-describedby="alpha-steps-note" className="border-separate border-spacing-8">
     <thead>
       <tr>
-        <th className="text-start text-legend" scope="col">
-          Role
-        </th>
+        <HeaderCell scope="col">Role</HeaderCell>
         {FILL_STEPS.map((step) => (
-          <th key={step} className="text-start text-legend" scope="col">
+          <HeaderCell key={step} scope="col">
             {step}
-          </th>
+          </HeaderCell>
         ))}
       </tr>
     </thead>
     <tbody>
       {Object.entries(PALETTE.alphas).map(([role, steps]) => (
         <tr key={role}>
-          <th className="text-start text-legend" scope="row">
-            {role}
-          </th>
+          <HeaderCell scope="row">{role}</HeaderCell>
           {FILL_STEPS.map((step) => (
             <td key={step}>
               <span
@@ -64,36 +58,28 @@ In code a step is a token, never an opacity modifier: the primary step is the ba
   <p className="text-footnote text-neutral-60" id="alpha-steps-note">
     {'Each swatch is a role at one alpha step, drawn over a checkerboard so the alpha shows.'}
   </p>
-</div>
+</FoundationsPanel>
 
 ## Every text alias
 
 A role's coloured text is its text alias at 100, 80, 60 or 40: the light tone in the dark scheme and the dark tone in the light one, so no class carries a scheme. `text-error-text-60` is the lower emphasis of a refused field's message, never `text-error-60`, which is an alpha of the fill and carries no contrast guarantee.
 
-<div
-  aria-label="Every text alias at every step"
-  className="sb-unstyled overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-  role="region"
-  tabIndex={0}>
+<FoundationsPanel label="Every text alias at every step">
   <table className="border-separate border-spacing-8">
     <thead>
       <tr>
-        <th className="text-start text-legend" scope="col">
-          Alias
-        </th>
+        <HeaderCell scope="col">Alias</HeaderCell>
         {TEXT_STEPS.map((step) => (
-          <th key={step} className="text-start text-legend" scope="col">
+          <HeaderCell key={step} scope="col">
             {step}
-          </th>
+          </HeaderCell>
         ))}
       </tr>
     </thead>
     <tbody>
       {Object.entries(PALETTE.text).map(([role, steps]) => (
         <tr key={role}>
-          <th className="text-start text-legend" scope="row">
-            {role}-text
-          </th>
+          <HeaderCell scope="row">{role}-text</HeaderCell>
           {TEXT_STEPS.map((step) => (
             <td key={step} className="text-title" style={{ color: steps[step] }}>
               Refused
@@ -103,7 +89,7 @@ A role's coloured text is its text alias at 100, 80, 60 or 40: the light tone in
       ))}
     </tbody>
   </table>
-</div>
+</FoundationsPanel>
 
 ## What each step is for
 

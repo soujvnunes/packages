@@ -1,5 +1,7 @@
 import themeStylesheet from '../../theme.css?raw'
 import { themeContrast } from '../../themeContrast'
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 const MINIMUM_RATIO = 4.5
 const CONTRAST = themeContrast(themeStylesheet)
 type Role = keyof typeof CONTRAST
@@ -18,30 +20,22 @@ const COLUMN_KEYS = Object.keys(COLUMNS) as readonly (keyof typeof COLUMNS)[]
 const VERDICTS = { pass: 'passes', fail: 'fails' } as const
 const verdictOf = (ratio: number) => VERDICTS[ratio >= MINIMUM_RATIO ? 'pass' : 'fail']
 export const ContrastTable = () => (
-  <div
-    aria-label="The measured contrast ratio of each role"
-    className="sb-unstyled flex flex-col gap-12 overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral"
-    role="region"
-    tabIndex={0}>
+  <FoundationsPanel gap={12} label="The measured contrast ratio of each role">
     <table aria-describedby="contrast-table-note" className="border-separate border-spacing-8">
       <thead>
         <tr>
-          <th className="text-start text-legend" scope="col">
-            Role
-          </th>
+          <HeaderCell scope="col">Role</HeaderCell>
           {COLUMN_KEYS.map((key) => (
-            <th key={key} className="text-start text-legend" scope="col">
+            <HeaderCell key={key} scope="col">
               {COLUMNS[key].label}
-            </th>
+            </HeaderCell>
           ))}
         </tr>
       </thead>
       <tbody>
         {ROLES.map((role) => (
           <tr key={role}>
-            <th className="text-start text-legend" scope="row">
-              {role}
-            </th>
+            <HeaderCell scope="row">{role}</HeaderCell>
             {COLUMN_KEYS.map((key) => {
               const ratio = COLUMNS[key].read(role)
               return (
@@ -59,5 +53,5 @@ export const ContrastTable = () => (
       The text colour is the role&apos;s text alias, on the page and on a surface in each scheme, and
       the on colour is the text on a fill of the role&apos;s base.
     </p>
-  </div>
+  </FoundationsPanel>
 )
