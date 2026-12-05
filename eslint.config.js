@@ -12,7 +12,12 @@ export default createBaseConfig({
       rules: { 'max-lines': 'off' },
     },
     {
-      files: ['ui/*.config.ts', 'ui/*.stories.tsx', 'ui/.storybook/*.ts'],
+      files: [
+        'ui/*.config.ts',
+        'ui/*.stories.tsx',
+        'ui/.storybook/*.ts',
+        'ui/.storybook/foundations/*.stories.tsx',
+      ],
       rules: { 'import-x/no-default-export': 'off' },
     },
     { files: ['ui/.storybook/main.ts'], rules: { 'import-x/no-cycle': 'off' } },

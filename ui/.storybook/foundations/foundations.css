@@ -9,45 +9,12 @@
     calc(var(--spacing) * 8) calc(var(--spacing) * 8);
 }
 
-.foundations-grid {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  column-gap: calc(var(--spacing) * 16);
-  row-gap: calc(var(--spacing) * 64);
-  padding-inline: calc(var(--spacing) * 16);
-  padding-block: calc(var(--spacing) * 16);
-  border-radius: var(--radius-8);
-  background: var(--color-background);
-  @variant lg {
-    column-gap: calc(var(--spacing) * 24);
-    row-gap: calc(var(--spacing) * 104);
-    padding-inline: calc(var(--spacing) * 40);
-  }
-}
-
-.foundations-grid > span {
-  grid-column: span 1;
-  block-size: calc(var(--spacing) * 64);
-  border-radius: var(--radius-4);
-  background: var(--color-main-20);
-}
-
-.foundations-grid > [data-span] {
-  grid-column: span 12;
-  display: grid;
-  place-items: center;
-  background: var(--color-accent-40);
+.foundations-block {
+  padding: calc(var(--spacing) * 16);
+  border: var(--spacing) solid var(--color-main-40);
+  border-radius: var(--radius-16);
+  background: var(--color-surface);
   color: var(--color-neutral);
-}
-
-.foundations-grid > [data-span='hero'] {
-  @variant lg {
-    grid-column: span 8;
-  }
-}
-
-.foundations-grid > [data-span='aside'] {
-  @variant lg {
-    grid-column: span 4;
-  }
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
 }
