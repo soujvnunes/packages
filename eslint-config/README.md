@@ -38,7 +38,7 @@ export default createBaseConfig()
 ```
 
 ```js
-// eslint.config.mjs, a package that writes Tailwind classes and has no Next.js app
+// eslint.config.mjs at the workspace root, for a package under ui/ that writes Tailwind classes and has no Next.js app
 import { createBaseConfig } from '@soujvnunes/eslint-config'
 
 export default createBaseConfig({
