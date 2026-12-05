@@ -1,57 +1,48 @@
-import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks'
+import { Meta } from '@storybook/addon-docs/blocks'
 import { ColourMatrix } from './ColourMatrix'
+import { ContrastTable } from './ContrastTable'
 
 <Meta title="Foundations/Palette" />
 
 # Palette
 
-A class names what a colour does, never what it is. Eight roles carry every colour of a screen, and the theme gives each role its value, so a rebrand is a change of values in one file.
+A class names what a colour does, never what it is. A product sets one base colour per role, the CSS derives every tone from it, and the theme assigns the result to aliases named by job, so a rebrand is a change of five base values.
 
 ## Roles
+
+The UX roles carry meaning:
 
 - `main`: a call to action, and high-emphasis text such as a display, headline, heading or title.
 - `accent`: the companion of a call to action, a less important alternative beside it.
 - `success`: a done or accepted state.
 - `warning`: a state that needs attention before it becomes an error.
 - `error`: a failed or refused state.
-- `background`: the app ground only.
-- `surface`: a card, a panel, a sheet, anything that sits on the ground.
-- `neutral`: running text and a dismissible action. On an element over `main` or `accent` it behaves as them.
 
-## Every role on every surface
+The UI roles replace plain black and white. `background` and `surface` are tones of `main`, and `neutral` is white in the dark scheme and black in the light one:
 
-The matrix has one row per ambient surface (light, dim, dark and high contrast) and one column per role. Each chip is the role's colour on that surface. The three dots inside a chip are text in the disabled, default and focused state, so a reader sees every role against every surface with its type states at once.
+- `background`: the app ground only, `main` darkest in the dark scheme and lightest in the light one.
+- `surface`: a card, a panel, a sheet, anything that sits on the ground, `main` darker or lighter.
+- `neutral`: running text and a dismissible action. On an element that paints a role, it is that role's on colour.
+
+The overlay backdrop is black at 70 in every scheme, one token of its own (`bg-backdrop`), since a dimmed screen reads the same in both.
+
+## The base and its six tones
+
+Each role's base blends with white into three light tones and with black into three dark ones, in elevenths. Every swatch below reads its tone from the theme, so the matrix follows a product's own bases.
 
 <ColourMatrix />
 
-On a chip of `main`, `accent`, `success`, `warning` or `error`, text takes `neutral`. The element that paints the coloured ground carries `data-tone` with the role's name, and the theme re-declares `neutral` and its steps on that attribute as a dark ink, so the text inside reads `text-neutral` in every mode. On a `neutral` chip the dots take the `surface` colour, since `neutral` text on `neutral` would vanish.
+A tone never appears in an alias name. The class says `text-error-text`, and the theme decides whether that is the light tone (the dark scheme) or the dark tone (the light scheme).
 
-## Role tokens
+## Contrast
 
-<ColorPalette>
-  <ColorItem
-    title="Ground and text"
-    subtitle="background, surface, neutral"
-    colors={{
-      background: 'var(--color-background)',
-      surface: 'var(--color-surface)',
-      neutral: 'var(--color-neutral)',
-    }}
-  />
-  <ColorItem
-    title="Emphasis"
-    subtitle="main, accent"
-    colors={{ main: 'var(--color-main)', accent: 'var(--color-accent)' }}
-  />
-  <ColorItem
-    title="State"
-    subtitle="success, warning, error"
-    colors={{
-      success: 'var(--color-success)',
-      warning: 'var(--color-warning)',
-      error: 'var(--color-error)',
-    }}
-  />
-</ColorPalette>
+Text passes 4.5 to 1 at full on every ground it sits on. The table measures, from the text of the theme's stylesheet, each role's text alias on the page and on a surface in both schemes, and each role's on colour on a fill of its base. A role whose tone fails moves that tone one or more elevenths further out through its own fraction, and a product runs the same measure on its own bases.
 
-Each role also comes in six alpha steps, which the Alphas page shows.
+<ContrastTable />
+
+## Usage
+
+- **One call to action per view is `bg-main`.** Its alternative beside it is `bg-accent` or a toned `bg-main-60`, and a third button on the same row is `neutral`, since it dismisses.
+- **Text on a role takes `neutral`.** The element that paints `bg-main` carries `data-tone="main"`, where the theme re-declares `neutral` for that ground, so the label is `text-neutral`.
+- **No class carries a scheme variant.** The aliases change value with the scheme, so `bg-surface` is right in both and no `dark:` stands beside it.
+- **State colours are for state.** `text-error-text` belongs to a refused field, and a decorative colour is `main` or `accent`.

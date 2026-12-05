@@ -1,58 +1,37 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import './foundations.css'
 import { ProportionChart } from './ProportionChart'
 
 <Meta title="Foundations/Proportion" />
 
-export const LADDER = [
-  ['64 (a bar)', '40', '24'],
-  ['40 (a button, an input)', '24', '16'],
-  ['24 (a badge)', '16', '12'],
-]
-
 # Proportion
 
-The spacing and sizing values form one ladder of steps. A container's proportions follow from its height: its inline padding is one step below its height, and its content (the font size, the icon) two steps below.
+A control's padding, gap, icon and radius are results of its height, taken from the general units. The Button has one property a theme sets, `--button-base`, the height of its `md` size, from 40 to 60 on the ladder. Its `sm` is three fifths of the base and its `lg` eight fifths, each rounded down to a multiple of 4, so `sm` never falls under the 24 target and `lg` never passes 96. The Input and the Badge compose the Button and declare no base of their own.
 
-<table>
-  <thead>
-    <tr>
-      <th scope="col">Height</th>
-      <th scope="col">Inline padding</th>
-      <th scope="col">Content</th>
-    </tr>
-  </thead>
-  <tbody>
-    {LADDER.map(([height, padding, content]) => (
-      <tr key={height}>
-        <th scope="row">{height}</th>
-        <td>{padding}</td>
-        <td>{content}</td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+## The rules
 
-## Radius is concentric
+For a size of height `h`, rounding down or up to a multiple of 4:
 
-An outer radius equals the inner radius plus the padding between them, so the two curves stay parallel. In the example, the inner box has a radius of 8 and the padding is 16, so the outer radius is 24.
+- **Inline padding and icon:** half the height, rounded down.
+- **Pill radius:** half the height, rounded up.
+- **Gap:** a fifth of the height, rounded down, and never under 4.
+- **Padding on a side that holds an icon:** a quarter of the height, exact, so it may sit off the ladder.
+- **Icon only:** the width equals the height.
+- **Card kind padding,** on every side: the gap plus 4.
+- **Card kind inner radius:** an eighth of the height, rounded down, and never under 4.
+- **Card kind radius:** the inner radius plus the padding.
 
-<div className="foundations-panel sb-unstyled">
-  <div className="foundations-concentric">
-    <div data-tone="main">8 inside 16 makes 24</div>
-  </div>
-</div>
+Every derived value is a default with a variable of its own, so a theme changes the base and nothing else. Text is a type variant, never derived: a Button or a Badge takes `text-label` at every size.
 
-Three cases follow from it:
+## At every base
 
-- A nested child takes the parent's inner radius.
-- A close child attached to the parent's edge shares the parent's own radius on the touching side.
-- An outside sibling keeps the default of its height.
-
-A sum off the ladder means the padding is wrong: an inner 12 with a padding of 16 gives 28, which is no step, so move the padding to 12 or the inner radius to 8.
-
-## The steps against the two screens
-
-The designs are drawn at 320 and at 1024. Each row shows one step as a share of each width, so the same step reads large on the phone and small at the switch.
+Each table below derives the three sizes of one base and draws each one, its padding, gap, icon box and pill radius read from the theme's spacing base.
 
 <ProportionChart />
+
+## Nesting
+
+A container with a height publishes its radius and its height, and a nested child subtracts from that radius the smaller of half the height difference and a quarter of the parent's height, never below zero. A container with no height, the card, publishes its radius minus its padding.
+
+- A **close** child attached to the parent's edge shares the parent's own radius on the touching side.
+- An **outside** sibling keeps the default radius of its height.
+- A bar, which has no radius, publishes none, so its children keep their own default.
