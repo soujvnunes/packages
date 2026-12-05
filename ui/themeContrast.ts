@@ -1,5 +1,13 @@
 type Rgb = readonly [number, number, number]
 type Lookup = (name: string) => string | undefined
+const ROLE_KEYS = {
+  main: 'main',
+  accent: 'accent',
+  success: 'success',
+  warning: 'warning',
+  error: 'error',
+} as const
+type Role = keyof typeof ROLE_KEYS
 const NAMED_COLOURS: Record<string, Rgb> = { black: [0, 0, 0], white: [1, 1, 1] }
 const BASE_PRELUDES = new Set(['@theme', '@layer base', ':root'])
 const LIGHT_SCHEME = /prefers-color-scheme:\s*light/
@@ -155,16 +163,13 @@ export const themeContrast = (stylesheet: string) => {
   const { dark, light } = scopesOf(stylesheet)
   const inDark: Lookup = (name) => dark.get(name)
   const inLight: Lookup = (name) => light.get(name) ?? dark.get(name)
-  const roleOf = (role: string) => ({
+  const roleOf = (role: Role) => ({
     dark: groundsOf(inDark, role),
     light: groundsOf(inLight, role),
     on: ratioOf(declared(inDark, `--palette-${role}-on`), declared(inDark, `--palette-${role}`)),
   })
-  return {
-    main: roleOf('main'),
-    accent: roleOf('accent'),
-    success: roleOf('success'),
-    warning: roleOf('warning'),
-    error: roleOf('error'),
-  }
+  return Object.fromEntries(Object.values(ROLE_KEYS).map((role) => [role, roleOf(role)])) as Record<
+    Role,
+    ReturnType<typeof roleOf>
+  >
 }
