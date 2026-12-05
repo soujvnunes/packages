@@ -18,14 +18,14 @@ const DECLARATION = /(--[\w*-]+)\s*:/g
 const declaredIn = (css: string) =>
   new Set([...css.matchAll(DECLARATION)].flatMap(([, name]) => (name ? [name] : [])))
 const DECLARED = declaredIn(THEME)
-const blockAfter = (opening: string) => {
-  const start = THEME.indexOf(opening)
+const blockAfter = (opening: string, css = THEME) => {
+  const start = css.indexOf(opening)
   if (start < 0) throw new Error(`The theme has no block that opens with ${opening}.`)
   let depth = 0
-  for (let index = THEME.indexOf('{', start); index < THEME.length; index += 1) {
-    if (THEME[index] === '{') depth += 1
-    if (THEME[index] === '}') depth -= 1
-    if (depth === 0) return THEME.slice(start, index + 1)
+  for (let index = css.indexOf('{', start); index < css.length; index += 1) {
+    if (css[index] === '{') depth += 1
+    if (css[index] === '}') depth -= 1
+    if (depth === 0) return css.slice(start, index + 1)
   }
   throw new Error(`The block that opens with ${opening} never closes.`)
 }
@@ -76,6 +76,26 @@ const COMPONENT_COLOURS = [
   '--icon-color',
   ...CONTAINERS.flatMap((container) => PAINTED.map((property) => `--${container}-${property}-color`)),
 ]
+const BUTTON_SIZES = ['sm', 'md', 'lg']
+const PUBLISHERS = ['field', 'button-group', 'bar', 'card']
+const UTILITIES = [
+  ...BUTTON_SIZES.map((size) => `button-size-${size}`),
+  ...PUBLISHERS.map((container) => `${container}-parent`),
+]
+const BUTTON_OVERRIDES = {
+  height: 'height',
+  px: 'px',
+  'icon-size': 'icon-size',
+  'pill-radius': 'radius',
+  gap: 'gap',
+  'item-px': 'item-px',
+  'card-p': 'card-p',
+  'card-inner-radius': 'card-inner-radius',
+  'card-radius': 'card-radius',
+}
+const RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
+const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
+const flat = (css: string) => css.replaceAll(/\(\s+/g, '(').replaceAll(/\s+/g, ' ')
 const REST_STEPS = { 'text-color': 'text', 'background-color': '10', 'border-color': '20' }
 const TONE_STEPS = { ...REST_STEPS, 'background-color--hover': '20' }
 const MAPPED = new Map(
@@ -167,6 +187,50 @@ describe('the default theme', () => {
     }
     expect(DECLARED.has(`--badge-${role}-background-color--hover`)).toBe(false)
   })
+  it.each(UTILITIES)('defines the %s utility, which the skeletons apply by name', (name) => {
+    expect(THEME).toContain(`@utility ${name} {`)
+  })
+  it.each(BUTTON_SIZES)(
+    'declares in button-size-%s the height and each derived value, static first and derived where round() is supported',
+    (size) => {
+      const utility = blockAfter(`@utility button-size-${size} {`)
+      const derived = blockAfter(ROUND_SUPPORT, utility)
+      const staticPart = utility.slice(0, utility.indexOf(ROUND_SUPPORT))
+      for (const [value, override] of Object.entries(BUTTON_OVERRIDES)) {
+        const declaration = `--button-${value}: var(--button-${size}-${override},`
+        expect(flat(staticPart)).toContain(declaration)
+        expect(flat(derived)).toContain(declaration)
+      }
+      expect(declaredIn(staticPart).has('--button-radius')).toBe(true)
+    },
+  )
+  it.each(BUTTON_SIZES)(
+    'publishes from button-size-%s its own pill and height to its children, never a value the child declares',
+    (size) => {
+      const utility = blockAfter(`@utility button-size-${size} {`)
+      for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
+        const publishing = blockAfter('& > * {', css)
+        expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
+        expect(publishing).not.toMatch(/var\(--button-(height|radius|pill-radius)\b/)
+      }
+    },
+  )
+  it.each(PUBLISHERS)(
+    'publishes from %s-parent a radius and a height to its children alone',
+    (container) => {
+      const publishing = blockAfter(`@utility ${container}-parent {`)
+      expect(publishing).toContain('& > * {')
+      expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
+    },
+  )
+  it.each(RECEIVED)(
+    'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own pill',
+    (name) => {
+      const registration = blockAfter(`@property ${name} {`)
+      expect(registration).toContain("syntax: '*';")
+      expect(registration).toContain('inherits: false;')
+    },
+  )
   it('names the built modules beside it as a source, so a product compiles the classes they use', () => {
     expect(THEME).toMatch(/^@source '\.\/\*\.js';$/m)
   })
