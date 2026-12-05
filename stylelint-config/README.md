@@ -29,7 +29,7 @@ The base also lets a nested rule and an `@supports` block sit inside `@utility`,
 
 ## Keep looks out of the stylesheet
 
-`refuseLooks`, in the second argument, turns on `soujvnunes/no-stylesheet-look`. A look belongs in a utility class on the element, so under a selector that holds an attribute or a class, and anywhere inside `@utility`, the rule allows custom properties only, and it refuses `@apply` everywhere. `:root`, element selectors, `@theme`, `@custom-variant`, `@source` and `@property` pass, and so do `@media` and `@supports` around them.
+`refuseLooks`, in the second argument, turns on `soujvnunes/no-stylesheet-look`. A look belongs in a utility class on the element, so under a selector that holds an attribute or a class, inside an `@scope` whose prelude holds one, and anywhere inside `@utility`, the rule allows custom properties only, and it refuses `@apply` everywhere. `:root`, element selectors, `@theme`, `@custom-variant`, `@source` and `@property` pass, and so do `@media` and `@supports` around them.
 
 ```js
 // stylelint.config.mjs
