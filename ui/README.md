@@ -97,7 +97,7 @@ A `button`. Its props are the native ones and:
 
 A Button with `interactive={false}` takes no pointer events and leaves the tab order (`tabindex="-1"`, also on a link or a button it wraps with `asChild`), and it drops the hover, focus and pressed looks. A Badge is that static form on a `span` with no `tabindex`, so it is not focusable at all.
 
-`stateful` paints the hover fill while the element is `aria-pressed`, `aria-selected` or `data-state="active"`. The Button never sets those attributes: the caller does, or the library the Button wraps. With `asChild` the attributes of the child stay on it, so a `data-state` from a tab trigger or a toggle reaches the same element the class lands on, and the child's own `data-slot` replaces the Button's.
+`stateful` paints the pressed fill on an interactive Button while the element is `aria-pressed`, `aria-selected` or `data-state="active"`: the hover fill of its tone, or `--color-neutral-10` on a Button with no tone. On a Button with `interactive={false}` it paints nothing. The Button never sets those attributes: the caller does, or the library the Button wraps. With `asChild` the attributes of the child stay on it, so a `data-state` from a tab trigger or a toggle reaches the same element the class lands on, and the child's own `data-slot` replaces the Button's.
 
 `type` is `button` on the native `button`, so a Button inside a form does not submit it until it sets `type="submit"`. With `asChild` the Button adds no default `type`: the `type` prop, when given, goes to the child, and a `type` the child sets itself wins.
 
