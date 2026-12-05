@@ -1,24 +1,28 @@
-import './foundations.css'
-import { STEPS } from './steps'
-type StepName = keyof typeof STEPS
-const STEP_NAMES = Object.keys(STEPS) as readonly StepName[]
+import { FoundationsPanel } from './FoundationsPanel'
+import { HeaderCell } from './HeaderCell'
 interface StepLadderProps {
-  names?: readonly StepName[]
+  label: string
+  units: readonly number[]
 }
-export const StepLadder = ({ names = STEP_NAMES }: StepLadderProps) => (
-  <div className="foundations-panel sb-unstyled">
-    <ol className="foundations-ladder">
-      {names.map((name) => (
-        <li key={name} className="foundations-ladder-step">
-          <span>{name}</span>
-          <span className="foundations-ladder-value">{STEPS[name]}</span>
-          <span
-            aria-hidden="true"
-            className="foundations-ladder-bar"
-            style={{ inlineSize: `calc(var(--spacing) * ${STEPS[name]})` }}
-          />
-        </li>
-      ))}
-    </ol>
-  </div>
+export const StepLadder = ({ label, units }: StepLadderProps) => (
+  <FoundationsPanel label={label}>
+    <table className="border-separate border-spacing-8">
+      <tbody>
+        {units.map((unit) => (
+          <tr key={unit}>
+            <HeaderCell align="end" scope="row">
+              {unit}
+            </HeaderCell>
+            <td>
+              <span
+                aria-hidden="true"
+                className="block h-12 rounded-4 bg-main"
+                style={{ inlineSize: `calc(var(--spacing) * ${unit})` }}
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </FoundationsPanel>
 )
