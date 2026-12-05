@@ -14,7 +14,8 @@ const VARIANTS = ['footnote', 'label', 'legend', 'body', 'title', 'heading', 'he
 const RETIRED = ['--text-caption', '--text-subtitle']
 const BRAND_NAMES = ['gold', 'teal', 'green', 'amber', 'red', 'grey']
 const DECLARATION = /(--[\w*-]+)\s*:/g
-const declaredIn = (css: string) => new Set([...css.matchAll(DECLARATION)].map(([, name]) => name))
+const declaredIn = (css: string) =>
+  new Set([...css.matchAll(DECLARATION)].flatMap(([, name]) => (name ? [name] : [])))
 const DECLARED = declaredIn(THEME)
 const blockAfter = (opening: string) => {
   const start = THEME.indexOf(opening)
