@@ -78,6 +78,16 @@ describe('createConfig with refuseLooks', () => {
   it('refuses a look under a class selector', async () => {
     await expect(refusedLooks('.card {\n  color: red;\n}\n')).resolves.toHaveLength(1)
   })
+  it('refuses a look under a class that opens with a non-ASCII letter or an escape', async () => {
+    await expect(
+      refusedLooks('.été {\n  color: red;\n}\n\n.\\31 col {\n  color: red;\n}\n'),
+    ).resolves.toHaveLength(2)
+  })
+  it('reads a keyframe offset with a decimal point as no class', async () => {
+    await expect(
+      refusedLooks('@keyframes fade {\n  12.5% {\n    opacity: 0;\n  }\n}\n'),
+    ).resolves.toEqual([])
+  })
   it('refuses a look on an element reached through an attribute selector', async () => {
     await expect(refusedLooks(`[data-slot='x'] > p {\n  color: red;\n}\n`)).resolves.toHaveLength(1)
   })
