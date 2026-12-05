@@ -1,4 +1,4 @@
-import { Fragment, isValidElement } from 'react'
+import { Fragment, createElement, isValidElement } from 'react'
 import { createSlot, createSlottable } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
 import { cn } from './cn.js'
@@ -133,20 +133,19 @@ const ButtonSlottable = createSlottable('Button')
 const ItemSlot = createSlot('ButtonItem')
 const rendersNothing = (item: React.ReactNode) =>
   item === undefined || item === null || typeof item === 'boolean' || item === ''
-const isSlottable = (item: React.ReactNode): item is React.ReactElement =>
+const isSlottable = (item: React.ReactNode): item is React.ReactElement<object> =>
   isValidElement(item) && item.type !== Fragment
 type ItemProps = { side: ItemSide; kind: ButtonKind; twin: boolean; item: React.ReactNode }
+const twinOf = (item: React.ReactNode) =>
+  isSlottable(item) ? createElement(item.type, { ...item.props, id: undefined, ref: undefined }) : item
 const Item = ({ side, kind, twin, item }: ItemProps) => {
-  const itemProps = {
-    'aria-hidden': twin || undefined,
-    className: itemVariants({ side, spread: SPREAD_KINDS[kind], twin }),
-  }
-  if (isSlottable(item)) {
-    return <ItemSlot {...itemProps}>{item}</ItemSlot>
+  const className = itemVariants({ side, spread: SPREAD_KINDS[kind], twin })
+  if (!twin && isSlottable(item)) {
+    return <ItemSlot className={className}>{item}</ItemSlot>
   }
   return (
-    <span data-slot={`button-${side}-item`} {...itemProps}>
-      {item}
+    <span data-slot={`button-${side}-item`} aria-hidden={twin || undefined} className={className}>
+      {twin ? twinOf(item) : item}
     </span>
   )
 }

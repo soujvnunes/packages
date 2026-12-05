@@ -68,9 +68,10 @@ describe('Badge', () => {
     const badge = badgeOf(container)
     expect([...badge.children].map((child) => child.getAttribute('data-slot'))).toEqual([
       'icon',
-      'icon',
+      'button-end-item',
     ])
     expect(badge.lastElementChild?.getAttribute('aria-hidden')).toBe('true')
+    expect(badge.lastElementChild?.firstElementChild?.getAttribute('data-slot')).toBe('icon')
     expect(classesOf(badge)).toContain('px-(--button-item-px)')
   })
   it('lets no variant key reach the DOM', () => {

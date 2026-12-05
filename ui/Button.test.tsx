@@ -158,12 +158,40 @@ describe('Button', () => {
   it('keeps an invisible twin of a lone start item at the end, so the label stays centred', () => {
     render(<Button startItem={<Icon iconNode={PLUS} />}>Bid</Button>)
     const button = screen.getByRole('button', { name: 'Bid' })
-    expect(childSlotsOf(button)).toEqual(['icon', 'icon'])
+    expect(childSlotsOf(button)).toEqual(['icon', 'button-end-item'])
     const twin = button.lastElementChild
-    expect(twin?.tagName).toBe('svg')
+    expect(twin?.tagName).toBe('SPAN')
+    expect(twin?.getAttribute('aria-hidden')).toBe('true')
+    expect(classesOf(twin)).toEqual(expect.arrayContaining(['invisible', 'shrink-0']))
+    expect(twin?.firstElementChild?.tagName).toBe('svg')
+    expect(classesOf(button.firstElementChild)).not.toContain('invisible')
+  })
+  it('hides the twin of an item that ignores the props it is given, so the duplicate is neither seen nor read', () => {
+    const Unit = () => <span>km</span>
+    render(<Button endItem={<Unit />}>Distance</Button>)
+    const button = screen.getByRole('button', { name: /^Distance\s*km$/ })
+    const twin = button.firstElementChild
     expect(twin?.getAttribute('aria-hidden')).toBe('true')
     expect(classesOf(twin)).toContain('invisible')
-    expect(classesOf(button.firstElementChild)).not.toContain('invisible')
+    expect(twin?.textContent).toBe('km')
+    expect(classesOf(button.lastElementChild)).not.toContain('invisible')
+  })
+  it('keeps the id and the ref of an item on the visible item alone, so the twin puts no second id in the document', () => {
+    const ref = createRef<HTMLSpanElement>()
+    render(
+      <Button
+        startItem={
+          <span id="lot-unit" ref={ref}>
+            km
+          </span>
+        }>
+        Distance
+      </Button>,
+    )
+    const button = screen.getByRole('button')
+    expect(document.querySelectorAll('#lot-unit')).toHaveLength(1)
+    expect(ref.current).toBe(button.firstElementChild)
+    expect(button.lastElementChild?.firstElementChild?.hasAttribute('id')).toBe(false)
   })
   it('keeps an invisible twin of a lone end item at the start, and the twin of a text item is hidden from assistive technology', () => {
     render(<Button endItem="km">Distance</Button>)
