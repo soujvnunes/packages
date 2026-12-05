@@ -46,12 +46,12 @@ Blocks share a row from `lg`. The one that gives way grows and shrinks under its
 
 ## The dialog
 
-The backdrop covers the screen, the element inside it is a flex box with the page's own padding, and the content fills the phone with the same margin as `main` and from there stops at 488, with no class at the switch. A wide dialog takes `max-w-792`.
+The backdrop covers the screen, the element inside it is a flex box with the page's own padding on both axes, and the content fills the phone with the same margin as `main` and from there stops at 488, with no class at the switch. The content is never taller than the padded box, so a dialog taller than the screen scrolls inside it and its top stays in reach. A wide dialog takes `max-w-792`.
 
 ```tsx
 <div className="fixed inset-0 bg-backdrop">
-  <div className="flex h-full items-center justify-center px-16 lg:px-32">
-    <div role="dialog" className="w-full max-w-488">
+  <div className="flex h-full items-center justify-center px-16 py-16 lg:px-32 lg:py-32">
+    <div role="dialog" className="max-h-full w-full max-w-488 overflow-y-auto">
       {content}
     </div>
   </div>

@@ -77,11 +77,11 @@ export const DialogExample: Story = {
         <section className="foundations-block w-full">The page behind the dialog</section>
       </main>
       <div className="fixed inset-0 bg-backdrop">
-        <div className="flex h-full items-center justify-center px-16 lg:px-32">
+        <div className="flex h-full items-center justify-center px-16 py-16 lg:px-32 lg:py-32">
           <div
             aria-labelledby="dialog-example-title"
             aria-modal="true"
-            className="foundations-block flex w-full max-w-488 flex-col gap-8"
+            className="foundations-block flex max-h-full w-full max-w-488 flex-col gap-8 overflow-y-auto"
             role="dialog">
             <h2 className="text-heading" id="dialog-example-title">
               w-full max-w-488
