@@ -115,7 +115,7 @@ export const PlaceBid = () => (
 
 ### Input
 
-A `label` around an `input`, built from the Button, so it takes the same `size` (`md` and `lg`, `INPUT_SIZES`), `kind` (`text` and `fullWidth`, `INPUT_KINDS`), `tone`, `startItem` and `endItem`. Every other prop goes to the `input`. `className` is an object, `{ root, input }`. The root answers focus, hover and a disabled input, a disabling `fieldset` included. The `fullWidth` kind fills its container's width, and the `text` kind is as wide as its input, which takes the width of the browser's default text field.
+A `label` around an `input`, built from the Button, so it takes the same `size` (`md` and `lg`, `INPUT_SIZES`), `kind` (`text` and `fullWidth`, `INPUT_KINDS`), `tone`, `startItem` and `endItem`. Every other prop goes to the `input`, except `stateful`, which the Input passes to the Button around its `label` and which paints nothing there, because a pressed attribute lands on the `input`. `className` is an object, `{ root, input }`. The root answers focus, hover and a disabled input, a disabling `fieldset` included. The `fullWidth` kind fills its container's width, and the `text` kind is as wide as its input, which takes the width of the browser's default text field.
 
 ```tsx
 import { Input } from '@soujvnunes/ui'
