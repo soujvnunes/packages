@@ -1,0 +1,20 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as RadiiStories from './Radii.stories'
+
+<Meta of={RadiiStories} />
+
+# Radii
+
+On its own, a control takes the pill radius of its height: 12, 20 and 32 for the three Button sizes at the default base. Each size utility, and the theme's `button-group-parent` and `card-parent` utilities, publish a radius and a height to their direct children, and a size utility inside one takes a smaller radius from that pair, so the inner corner follows the outer one. A child further down keeps its own pill radius. [Proportion](?path=/docs/foundations-proportion--docs) gives the arithmetic under Nesting.
+
+## Inside a parent
+
+An `sm` box inside an `lg` one and inside a 64 high group takes 16, under a child of the group it keeps 12, and inside a card with a radius of 24 and a padding of 12 it takes 12. The story reads each corner in its play function.
+
+<Canvas of={RadiiStories.NestedRadius} />
+
+## The skeletons
+
+The same pairs on the package's components, at the default base and under `--button-base: 3rem`. The ButtonGroup and the Card publish a pair, and the Field draws no frame and publishes none, so a control in it keeps the radius of its own height. The story reads the corner of each control it marks in its play function.
+
+<Canvas of={RadiiStories.Skeletons} />

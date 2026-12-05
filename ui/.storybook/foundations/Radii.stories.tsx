@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
-import { Badge } from './Badge'
-import { Button } from './Button'
-import { ButtonGroup } from './ButtonGroup'
-import { Card } from './Card'
-import { CardDescription } from './CardDescription'
-import { CardTitle } from './CardTitle'
-import { Field } from './Field'
-import { Input } from './Input'
+import { Badge } from '../../Badge'
+import { Button } from '../../Button'
+import { ButtonGroup } from '../../ButtonGroup'
+import { Card } from '../../Card'
+import { CardDescription } from '../../CardDescription'
+import { CardTitle } from '../../CardTitle'
+import { Field } from '../../Field'
+import { Input } from '../../Input'
+import { Sized } from './Sized'
 const BASE_48: React.CSSProperties & Record<'--button-base', string> = { '--button-base': '3rem' }
 const BASES = { default: undefined, base48: BASE_48 } satisfies Record<
   string,
@@ -44,7 +45,8 @@ const RADII = {
     'badge-in-button': '14px',
   },
 } satisfies Record<Base, Record<string, `${number}px`>>
-const meta = { title: 'Components/Radius' } satisfies Meta
+const PARENT_RADII = { inLg: '16px', inGroup: '16px', underGroupChild: '12px', inCard: '12px' }
+const meta = { title: 'Foundations/Radii' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 const Cases = ({ base }: { base: Base }) => (
@@ -118,7 +120,43 @@ const Cases = ({ base }: { base: Base }) => (
     </Button>
   </section>
 )
-export const Nested: Story = {
+export const NestedRadius: Story = {
+  tags: ['!dev'],
+  render: () => (
+    <div className="flex flex-wrap items-center gap-16 p-16">
+      <Sized size="lg">
+        <Sized data-testid="inLg" size="sm">
+          sm in lg
+        </Sized>
+      </Sized>
+      <div className="button-group-parent flex h-64 items-center rounded-32 bg-neutral-10 px-32">
+        <Sized data-testid="inGroup" size="sm">
+          sm in a group
+        </Sized>
+      </div>
+      <div className="button-group-parent flex h-64 items-center rounded-32 bg-neutral-10 px-32">
+        <div className="flex">
+          <Sized data-testid="underGroupChild" size="sm">
+            sm two levels down
+          </Sized>
+        </div>
+      </div>
+      <div className="card-parent flex rounded-24 bg-surface p-12">
+        <Sized data-testid="inCard" size="sm">
+          sm in a card
+        </Sized>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const [testId, radius] of Object.entries(PARENT_RADII)) {
+      await expect(getComputedStyle(canvas.getByTestId(testId)).borderTopLeftRadius).toBe(radius)
+    }
+  },
+}
+export const Skeletons: Story = {
+  tags: ['!dev'],
   render: () => (
     <div className="flex flex-col gap-48">
       <Cases base="default" />
