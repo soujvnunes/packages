@@ -18,9 +18,10 @@ const RADII = {
   default: {
     'input-in-field': '20px',
     'button-in-field': '20px',
-    'badge-in-field': '16px',
+    'badge-in-field': '12px',
     'button-in-group': '20px',
     'input-in-group': '20px',
+    'badge-in-group': '16px',
     'button-in-card': '12px',
     'input-in-card': '12px',
     'badge-in-card': '12px',
@@ -34,6 +35,7 @@ const RADII = {
     'badge-in-field': '16px',
     'button-in-group': '24px',
     'input-in-group': '24px',
+    'badge-in-group': '16px',
     'button-in-card': '12px',
     'input-in-card': '12px',
     'badge-in-card': '12px',
@@ -74,6 +76,12 @@ const Cases = ({ base }: { base: Base }) => (
     <ButtonGroup aria-label="Search the lots">
       <Input aria-label="Plate" data-testid={`${base}-input-in-group`} />
       <Button tone="main">Search</Button>
+    </ButtonGroup>
+    <ButtonGroup aria-label="Lot 12 status">
+      <Badge tone="main" data-testid={`${base}-badge-in-group`}>
+        New
+      </Badge>
+      <Button tone="main">Watch</Button>
     </ButtonGroup>
     <Card className="w-full max-w-304">
       <CardTitle>Lot 12</CardTitle>

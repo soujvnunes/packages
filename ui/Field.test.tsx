@@ -133,14 +133,13 @@ describe('Field', () => {
     const plate = screen.getByRole('textbox', { name: 'Plate', description: 'Seven characters' })
     expect(bid.id).not.toBe(plate.id)
   })
-  it('puts its items and its control straight in the row that publishes its radius, so each reads the field', () => {
+  it('puts its items and its control straight in the row, each keeping the radius of its own height', () => {
     const { container } = render(
       <Field label="Max bid" startItem={<Badge>R$</Badge>} endItem={<Button>Bid</Button>}>
         {(control) => <Input {...control} />}
       </Field>,
     )
     const row = container.querySelector('[data-slot="field-row"]')
-    expect(row?.classList.contains('field-parent')).toBe(true)
     expect([...(row?.children ?? [])].map((child) => child.getAttribute('data-slot'))).toEqual([
       'badge',
       'input',
@@ -156,13 +155,30 @@ describe('Field', () => {
     expect(container.querySelector('[data-slot="field-start-item"]')?.textContent).toBe('R$')
     expect(container.querySelector('[data-slot="field-end-item"]')).toBeNull()
   })
-  it('is a row 64 high at least inside a radius of 32, which keeps its corner when the row grows', () => {
+  it('draws no frame: its row is a flex row with a gap and no height, radius, fill, padding or ring', () => {
     const { container } = render(<Field label="Max bid">{(control) => <Input {...control} />}</Field>)
     const row = container.querySelector('[data-slot="field-row"]')
-    expect([...(row?.classList ?? [])]).toEqual(
-      expect.arrayContaining(['min-h-64', 'rounded-32', 'p-12', 'bg-(--field-background-color)']),
+    expect([...(row?.classList ?? [])].sort()).toEqual(['flex', 'gap-12', 'items-center'])
+  })
+  it('lines its label and its message up with the edge of the control, with no inline padding of their own', () => {
+    const { container } = render(
+      <Field label="Max bid" hint={HINT}>
+        {(control) => <Input {...control} />}
+      </Field>,
     )
-    expect(row?.classList.contains('rounded-full')).toBe(false)
+    for (const slot of ['field-label', 'field-message']) {
+      const classes = [...(container.querySelector(`[data-slot="${slot}"]`)?.classList ?? [])]
+      expect(classes.filter((name) => /^p[xse]?-/.test(name))).toEqual([])
+    }
+  })
+  it('is a named group, so a hover anywhere on it reaches the Input inside it', () => {
+    const { container } = render(<Field label="Max bid">{(control) => <Input {...control} />}</Field>)
+    expect(container.firstElementChild?.classList.contains('group/field')).toBe(true)
+    expect(
+      container
+        .querySelector('[data-slot="input"]')
+        ?.classList.contains('group-hover/field:border-(--input-border-color--hover)'),
+    ).toBe(true)
   })
   it('lets a product class win over its own through cn, and passes the remaining div props through', () => {
     const { container } = render(
