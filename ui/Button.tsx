@@ -89,6 +89,13 @@ const buttonVariants = cva('box-border gap-(--button-gap) border text-label uppe
       tone,
       className: PRESSED_CLASSES[tone],
     })),
+    {
+      interactive: true,
+      stateful: true,
+      tone: 'none',
+      className:
+        'aria-pressed:bg-(--color-neutral-10) aria-selected:bg-(--color-neutral-10) data-[state=active]:bg-(--color-neutral-10)',
+    },
   ],
 })
 const itemVariants = cva('shrink-0', {

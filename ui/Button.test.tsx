@@ -316,6 +316,23 @@ describe('Button', () => {
       'data-[state=active]:bg-(--button-accent-background-color--hover)',
     ])
   })
+  it('paints the pressed, selected and active states from the faint neutral fill when stateful with no tone', () => {
+    render(
+      <Button asChild stateful>
+        <button type="button" role="tab" aria-selected>
+          Bids
+        </button>
+      </Button>,
+    )
+    const classes = classesOf(screen.getByRole('tab', { name: 'Bids', selected: true }))
+    expect(
+      classes.filter((name) => /^(aria-pressed|aria-selected|data-\[state=active\]):/.test(name)),
+    ).toEqual([
+      'aria-pressed:bg-(--color-neutral-10)',
+      'aria-selected:bg-(--color-neutral-10)',
+      'data-[state=active]:bg-(--color-neutral-10)',
+    ])
+  })
   it('takes no pointer event while disabled, so a disabled button shows no hover', () => {
     render(
       <Button tone="main" disabled>
