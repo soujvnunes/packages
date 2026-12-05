@@ -1,0 +1,136 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { themeContrast } from './themeContrast'
+const THEME = readFileSync(join(import.meta.dirname, 'theme.css'), 'utf8')
+const ROLES = ['main', 'accent', 'success', 'warning', 'error'] as const
+const CONTRAST = themeContrast(THEME)
+const TEXT_FLOOR = 4.5
+const TONES = ['light', 'lighter', 'lightest', 'dark', 'darker', 'darkest']
+const ALPHAS = [80, 60, 40, 20, 10]
+const TEXT_ALPHAS = [80, 60, 40]
+const RADII = Array.from({ length: 12 }, (_, index) => (index + 1) * 4)
+const TYPE_GROUPS = [12, 16, 20, 28, 32, 44, 52, 72]
+const VARIANTS = ['footnote', 'label', 'legend', 'body', 'title', 'heading', 'headline', 'display']
+const RETIRED = ['--text-caption', '--text-subtitle']
+const BRAND_NAMES = ['gold', 'teal', 'green', 'amber', 'red', 'grey']
+const DECLARATION = /(--[\w*-]+)\s*:/g
+const declaredIn = (css: string) =>
+  new Set([...css.matchAll(DECLARATION)].flatMap(([, name]) => (name ? [name] : [])))
+const DECLARED = declaredIn(THEME)
+const blockAfter = (opening: string) => {
+  const start = THEME.indexOf(opening)
+  if (start < 0) throw new Error(`The theme has no block that opens with ${opening}.`)
+  let depth = 0
+  for (let index = THEME.indexOf('{', start); index < THEME.length; index += 1) {
+    if (THEME[index] === '{') depth += 1
+    if (THEME[index] === '}') depth -= 1
+    if (depth === 0) return THEME.slice(start, index + 1)
+  }
+  throw new Error(`The block that opens with ${opening} never closes.`)
+}
+const EXPECTED = [
+  '--spacing',
+  '--breakpoint-*',
+  '--breakpoint-lg',
+  '--container-*',
+  '--radius-*',
+  ...RADII.map((radius) => `--radius-${radius}`),
+  '--palette-black',
+  '--palette-white',
+  ...TONES.map((tone) => `--palette-mix-${tone}`),
+  ...ROLES.flatMap((role) => [
+    `--palette-${role}`,
+    ...TONES.map((tone) => `--palette-${role}-${tone}`),
+    `--palette-${role}-on`,
+    `--color-${role}`,
+    ...ALPHAS.map((alpha) => `--color-${role}-${alpha}`),
+    `--color-${role}-text`,
+    ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
+  ]),
+  ...TYPE_GROUPS.flatMap((group) => [`--type-${group}-size`, `--type-${group}-line`]),
+  '--button-base',
+  '--color-*',
+  '--color-surface',
+  '--color-background',
+  '--color-neutral',
+  ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
+  '--color-backdrop',
+  '--text-*',
+  ...VARIANTS.flatMap((variant) => [
+    `--text-${variant}`,
+    `--text-${variant}--line-height`,
+    `--text-${variant}--font-weight`,
+  ]),
+  '--text-label--letter-spacing',
+]
+describe('the default theme', () => {
+  it.each(EXPECTED)('declares %s, since the variable names are the contract a product sets', (name) => {
+    expect(DECLARED.has(name)).toBe(true)
+  })
+  it('declares no retired type alias and no brand name under the palette', () => {
+    const retired = [...DECLARED].filter(
+      (name) =>
+        RETIRED.includes(name) || BRAND_NAMES.some((brand) => name.startsWith(`--palette-${brand}`)),
+    )
+    expect(retired).toEqual([])
+  })
+  it('keeps one breakpoint, no container size and the radius ladder from 4 to 48 alone', () => {
+    const named = (prefix: string) => [...DECLARED].filter((name) => name.startsWith(prefix))
+    expect(named('--breakpoint-')).toEqual(['--breakpoint-*', '--breakpoint-lg'])
+    expect(named('--container-')).toEqual(['--container-*'])
+    expect(named('--radius-')).toEqual(['--radius-*', ...RADII.map((radius) => `--radius-${radius}`)])
+  })
+  it('sets the light values under the light scheme, so dark stays the default', () => {
+    const light = declaredIn(blockAfter('@media (prefers-color-scheme: light)'))
+    const expected = [
+      ...ROLES.flatMap((role) => [
+        `--color-${role}-text`,
+        ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
+      ]),
+      '--color-surface',
+      '--color-background',
+      '--color-neutral',
+      ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
+    ]
+    expect([...light].sort()).toEqual(expected.sort())
+    expect(THEME).not.toContain('prefers-color-scheme: dark')
+  })
+  it.each(ROLES)('re-declares neutral and its steps from the on colour on a %s tone', (role) => {
+    const block = blockAfter(`[data-tone='${role}']`)
+    expect(block).toContain(`--color-neutral: var(--palette-${role}-on);`)
+    for (const alpha of ALPHAS) {
+      expect(block).toContain(
+        `--color-neutral-${alpha}: color-mix(in oklab, var(--palette-${role}-on) ${alpha}%, transparent);`,
+      )
+    }
+  })
+  it('grows the heading, the headline and the display at the switch, and no other variant', () => {
+    const switched = declaredIn(blockAfter('@variant lg'))
+    expect([...switched].sort()).toEqual(
+      ['heading', 'headline', 'display']
+        .flatMap((variant) => [`--text-${variant}`, `--text-${variant}--line-height`])
+        .sort(),
+    )
+  })
+  it.each(ROLES)(
+    'reads the %s text at 4.5 to 1 or more on the page and on a surface in both schemes, and its on colour on its base',
+    (role) => {
+      const { dark, light, on } = CONTRAST[role]
+      const ratios = {
+        darkPage: dark.page,
+        darkSurface: dark.surface,
+        lightPage: light.page,
+        lightSurface: light.surface,
+        on,
+      }
+      const failing = Object.entries(ratios).filter(([, ratio]) => ratio < TEXT_FLOOR)
+      expect(failing).toEqual([])
+    },
+  )
+  it('holds no import, no class and no component rule, so a product imports it after Tailwind', () => {
+    expect(THEME).not.toContain('@import')
+    expect(THEME).not.toMatch(/^\s*\.[\w-]+[^{]*\{/m)
+    expect(THEME).not.toContain('data-slot')
+  })
+})

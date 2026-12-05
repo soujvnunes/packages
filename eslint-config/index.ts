@@ -4,6 +4,8 @@ import type { Linter } from 'eslint'
 import prettier from 'eslint-config-prettier'
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
 import betterTailwind from 'eslint-plugin-better-tailwindcss'
+import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/api/defaults'
+import { MatcherType, SelectorKind } from 'eslint-plugin-better-tailwindcss/api/types'
 import importHelpers from 'eslint-plugin-import-helpers'
 import importXPlugin from 'eslint-plugin-import-x'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
@@ -119,6 +121,13 @@ type SelectorKey =
   | 'nextFontGoogle'
   | 'cloneElementImport'
   | 'cloneElementMember'
+  | 'forwardRefImport'
+  | 'forwardRefCall'
+  | 'forwardRefMember'
+  | 'useContextImport'
+  | 'useContextCall'
+  | 'useContextMember'
+  | 'contextProvider'
 const RESTRICTED_SELECTORS: Record<SelectorKey, { selector: string; message: string }> = {
   exportDefaultFunction: {
     selector: 'ExportDefaultDeclaration > FunctionDeclaration',
@@ -168,6 +177,37 @@ const RESTRICTED_SELECTORS: Record<SelectorKey, { selector: string; message: str
     selector: "MemberExpression[object.name='React'][property.name='cloneElement']",
     message: 'Avoid React.cloneElement; pass data through props instead of mutating a child element.',
   },
+  forwardRefImport: {
+    selector: "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='forwardRef']",
+    message: 'Avoid forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+  },
+  forwardRefCall: {
+    selector: "CallExpression[callee.name='forwardRef']",
+    message: 'Avoid forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+  },
+  forwardRefMember: {
+    selector: "MemberExpression[object.name='React'][property.name='forwardRef']",
+    message:
+      'Avoid React.forwardRef; `ref` is a prop since React 19, so a component takes it as a prop.',
+  },
+  useContextImport: {
+    selector: "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='useContext']",
+    message: 'Avoid useContext; read a context with `use`.',
+  },
+  useContextCall: {
+    selector: "CallExpression[callee.name='useContext']",
+    message: 'Avoid useContext; read a context with `use`.',
+  },
+  useContextMember: {
+    selector: "MemberExpression[object.name='React'][property.name='useContext']",
+    message: 'Avoid React.useContext; read a context with `use`.',
+  },
+  contextProvider: {
+    selector:
+      "JSXOpeningElement > JSXMemberExpression[property.name='Provider'][object.name=/Context$/]",
+    message:
+      'Avoid `<XContext.Provider>`; since React 19 the context is its own provider, so render `<XContext>`.',
+  },
 }
 const ALL_SELECTOR_KEYS = Object.keys(RESTRICTED_SELECTORS) as SelectorKey[]
 const EXPORT_DEFAULT_KEYS: SelectorKey[] = ['exportDefaultFunction', 'exportNamedFunction']
@@ -178,6 +218,23 @@ const cnTernarySelector = (classMergeName: string) => ({
   selector: `CallExpression[callee.name='${classMergeName}'] > ConditionalExpression`,
   message: 'Avoid a ternary inside `cn()`; use a cva variant or an object entry instead.',
 })
+const classMergeSelectors = (classMergeName: string) => {
+  const name = `^${classMergeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
+  const defaults = getDefaultSelectors()
+  const readByDefault = defaults.some(
+    (selector) => selector.kind === SelectorKind.Callee && 'name' in selector && selector.name === name,
+  )
+  return readByDefault
+    ? undefined
+    : [
+        ...defaults,
+        {
+          kind: SelectorKind.Callee,
+          name,
+          match: [{ type: MatcherType.String }, { type: MatcherType.ObjectKey }],
+        },
+      ]
+}
 const restrictedSyntaxRule = (
   keys: SelectorKey[],
   extra: { selector: string; message: string }[] = [],
@@ -221,14 +278,20 @@ const importOrderRule = (groups: (string | string[])[]): Linter.RulesRecord => (
 })
 const escapeForRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const arbitraryTailwindValuePattern = (allow: string[]): string => {
-  const exempt = allow.length ? `(?!(?:${allow.map(escapeForRegExp).join('|')})-)` : ''
-  return `(?:^|:)!?-?${exempt}[a-zA-Z][a-zA-Z0-9-]*-\\[[^\\]]+\\](?:/[a-zA-Z0-9.]+)?!?$`
+  const names = allow.map(escapeForRegExp).join('|')
+  const exemptUtility = allow.length ? `(?!(?:${names})-)` : ''
+  const exemptProperty = allow.length ? `(?!(?:${names}):)` : ''
+  const utilityValue = `-?${exemptUtility}[a-zA-Z][a-zA-Z0-9-]*-\\[[^\\]]+\\](?:/[a-zA-Z0-9.]+)?`
+  const bracketedProperty = `\\[${exemptProperty}-{0,2}[a-zA-Z][a-zA-Z0-9-]*:[^\\]]+\\]`
+  return `(?:^|:)!?(?:${utilityValue}|${bracketedProperty})!?$`
 }
 export interface ConfigOptions {
   ignores?: string[]
   importGroups?: (string | string[])[]
   tsconfigRootDir?: string
   tailwindEntryPoint?: string
+  tailwindCwd?: string
+  ignoreClasses?: string[]
   allowArbitraryClasses?: string[]
   design?: boolean | { dark?: boolean }
   classMergeName?: string
@@ -242,6 +305,8 @@ const buildConfig = ({
   importGroups = DEFAULT_IMPORT_GROUPS,
   tsconfigRootDir = process.cwd(),
   tailwindEntryPoint,
+  tailwindCwd,
+  ignoreClasses = [],
   allowArbitraryClasses = [],
   design = false,
   classMergeName = 'cn',
@@ -249,6 +314,7 @@ const buildConfig = ({
   strictExportGlobs = [],
   extend = [],
 }: ConfigOptions & { next?: boolean } = {}) => {
+  const classMergeBans = next || tailwindEntryPoint ? [cnTernarySelector(classMergeName)] : []
   const plugins: Record<string, unknown> = {
     'import-x': importXPlugin,
     'import-helpers': importHelpers,
@@ -260,7 +326,7 @@ const buildConfig = ({
     ...importRules,
     ...securityRules,
     ...generalRules,
-    ...restrictedSyntaxRule(ALL_SELECTOR_KEYS, next ? [cnTernarySelector(classMergeName)] : []),
+    ...restrictedSyntaxRule(ALL_SELECTOR_KEYS, classMergeBans),
     ...importOrderRule(importGroups),
   }
   const languageGlobals: Record<string, unknown> = { ...globals.node, ...globals.es2021 }
@@ -281,36 +347,43 @@ const buildConfig = ({
     settings.react = { version: 'detect' }
     settings['import-x/resolver-next'] = [createTypeScriptImportResolver({ alwaysTryTypes: true })]
     settings['jsx-a11y'] = { components: JSX_A11Y_COMPONENTS }
-    if (tailwindEntryPoint) {
-      const allowDark = typeof design === 'object' && design.dark === true
-      const designRestrictions = design ? designClassRestrictions({ dark: allowDark }) : []
-      plugins['better-tailwindcss'] = betterTailwind
-      Object.assign(rules, {
-        'better-tailwindcss/no-unknown-classes': 'error',
-        'better-tailwindcss/no-conflicting-classes': 'error',
-        'better-tailwindcss/no-concatenated-classes': 'error',
-        'better-tailwindcss/no-restricted-classes': [
-          'error',
-          {
-            restrict: [
-              {
-                pattern: arbitraryTailwindValuePattern(allowArbitraryClasses),
-                message:
-                  'Avoid an arbitrary Tailwind value ($0); use a theme token, or list its prefix in allowArbitraryClasses when it has none (e.g. grid-cols-[...]).',
-              },
-              ...designRestrictions,
-            ],
-          },
-        ],
-      })
-      settings['better-tailwindcss'] = { entryPoint: tailwindEntryPoint }
+  }
+  if (tailwindEntryPoint) {
+    const allowDark = typeof design === 'object' && design.dark === true
+    const designRestrictions = design ? designClassRestrictions({ dark: allowDark }) : []
+    plugins['better-tailwindcss'] = betterTailwind
+    Object.assign(rules, {
+      'better-tailwindcss/no-unknown-classes': ignoreClasses.length
+        ? ['error', { ignore: ignoreClasses }]
+        : 'error',
+      'better-tailwindcss/no-conflicting-classes': 'error',
+      'better-tailwindcss/no-concatenated-classes': 'error',
+      'better-tailwindcss/no-restricted-classes': [
+        'error',
+        {
+          restrict: [
+            {
+              pattern: arbitraryTailwindValuePattern(allowArbitraryClasses),
+              message:
+                'Avoid an arbitrary Tailwind value or a property set in brackets ($0); use a theme token, or list its prefix (grid-cols) or its property (mask-type) in allowArbitraryClasses when it has none.',
+            },
+            ...designRestrictions,
+          ],
+        },
+      ],
+    })
+    const selectors = classMergeSelectors(classMergeName)
+    settings['better-tailwindcss'] = {
+      entryPoint: tailwindEntryPoint,
+      ...(tailwindCwd && { cwd: tailwindCwd }),
+      ...(selectors && { selectors }),
     }
   }
   const rootConfigOverride: Linter.Config = {
     files: ['*.{mjs,js,ts,mts,cts}'],
     rules: {
       'import-x/no-default-export': 'off',
-      ...restrictedSyntaxRule(NON_EXPORT_DEFAULT_KEYS, next ? [cnTernarySelector(classMergeName)] : []),
+      ...restrictedSyntaxRule(NON_EXPORT_DEFAULT_KEYS, classMergeBans),
     },
   }
   const nextFileConventionsOverride: Linter.Config = {

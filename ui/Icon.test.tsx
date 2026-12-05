@@ -142,8 +142,8 @@ describe('Icon', () => {
   })
   it('gives the slot, size and accessibility attributes to a product svg passed with asChild', () => {
     render(
-      <Icon asChild size="lg" aria-label="Logo" className="brand">
-        <svg viewBox="0 0 10 10" className="logo">
+      <Icon asChild size="lg" aria-label="Logo" className="text-main">
+        <svg viewBox="0 0 10 10" className="fill-current">
           <circle cx="5" cy="5" r="4" />
         </svg>
       </Icon>,
@@ -152,7 +152,7 @@ describe('Icon', () => {
     expect(root.getAttribute('data-slot')).toBe('icon')
     expect(root.getAttribute('data-size')).toBe('lg')
     expect(root.getAttribute('viewBox')).toBe('0 0 10 10')
-    expect(root.getAttribute('class')?.split(' ').sort()).toEqual(['brand', 'logo'])
+    expect(root.getAttribute('class')?.split(' ').sort()).toEqual(['fill-current', 'text-main'])
     expect(root.querySelector('circle')).not.toBeNull()
   })
 })
