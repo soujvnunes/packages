@@ -1,0 +1,192 @@
+import { Fragment, isValidElement } from 'react'
+import { createSlot, createSlottable } from '@radix-ui/react-slot'
+import { cva } from 'class-variance-authority'
+import { cn } from './cn'
+export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
+export const BUTTON_KINDS = ['text', 'icon', 'card', 'fullWidth'] as const
+export const BUTTON_TONES = ['main', 'accent', 'success', 'warning', 'error'] as const
+export type ButtonSize = (typeof BUTTON_SIZES)[number]
+export type ButtonKind = (typeof BUTTON_KINDS)[number]
+export type ButtonTone = (typeof BUTTON_TONES)[number]
+type ItemSide = 'start' | 'end'
+type Inset = 'label' | 'item' | 'none'
+type ButtonProps = React.ComponentProps<'button'> & {
+  size?: ButtonSize
+  kind?: ButtonKind
+  tone?: ButtonTone
+  startItem?: React.ReactNode
+  endItem?: React.ReactNode
+  asChild?: boolean
+  stateful?: boolean
+  interactive?: boolean
+  'data-slot'?: string
+}
+const HOVER_CLASSES = {
+  main: 'hover:bg-(--button-main-background-color--hover)',
+  accent: 'hover:bg-(--button-accent-background-color--hover)',
+  success: 'hover:bg-(--button-success-background-color--hover)',
+  warning: 'hover:bg-(--button-warning-background-color--hover)',
+  error: 'hover:bg-(--button-error-background-color--hover)',
+} satisfies Record<ButtonTone, string>
+const PRESSED_CLASSES = {
+  main: 'aria-pressed:bg-(--button-main-background-color--hover) aria-selected:bg-(--button-main-background-color--hover) data-[state=active]:bg-(--button-main-background-color--hover)',
+  accent:
+    'aria-pressed:bg-(--button-accent-background-color--hover) aria-selected:bg-(--button-accent-background-color--hover) data-[state=active]:bg-(--button-accent-background-color--hover)',
+  success:
+    'aria-pressed:bg-(--button-success-background-color--hover) aria-selected:bg-(--button-success-background-color--hover) data-[state=active]:bg-(--button-success-background-color--hover)',
+  warning:
+    'aria-pressed:bg-(--button-warning-background-color--hover) aria-selected:bg-(--button-warning-background-color--hover) data-[state=active]:bg-(--button-warning-background-color--hover)',
+  error:
+    'aria-pressed:bg-(--button-error-background-color--hover) aria-selected:bg-(--button-error-background-color--hover) data-[state=active]:bg-(--button-error-background-color--hover)',
+} satisfies Record<ButtonTone, string>
+const buttonVariants = cva('box-border gap-(--button-gap) border text-label uppercase', {
+  variants: {
+    size: { sm: 'button-size-sm', md: 'button-size-md', lg: 'button-size-lg' },
+    kind: {
+      text: 'inline-flex min-h-(--button-height) items-center justify-center rounded-(--button-radius)',
+      icon: 'inline-flex size-(--button-height) items-center justify-center rounded-(--button-radius)',
+      card: 'inline-flex flex-col items-start rounded-(--button-card-radius) p-(--button-card-p) text-start',
+      fullWidth:
+        'flex min-h-(--button-height) w-full items-center justify-center rounded-(--button-radius)',
+    },
+    inset: { label: 'px-(--button-px)', item: 'px-(--button-item-px)', none: '' },
+    tone: {
+      none: 'border-transparent text-(--button-text-color)',
+      main: 'border-(--button-main-border-color) bg-(--button-main-background-color) text-(--button-main-text-color)',
+      accent:
+        'border-(--button-accent-border-color) bg-(--button-accent-background-color) text-(--button-accent-text-color)',
+      success:
+        'border-(--button-success-border-color) bg-(--button-success-background-color) text-(--button-success-text-color)',
+      warning:
+        'border-(--button-warning-border-color) bg-(--button-warning-background-color) text-(--button-warning-text-color)',
+      error:
+        'border-(--button-error-border-color) bg-(--button-error-background-color) text-(--button-error-text-color)',
+    },
+    interactive: {
+      true: 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none aria-disabled:pointer-events-none motion-safe:transition-colors',
+      false: 'pointer-events-none',
+    },
+    stateful: { true: '', false: '' },
+  },
+  compoundVariants: [
+    ...BUTTON_TONES.map((tone) => ({ interactive: true, tone, className: HOVER_CLASSES[tone] })),
+    ...BUTTON_TONES.map((tone) => ({
+      interactive: true,
+      stateful: true,
+      tone,
+      className: PRESSED_CLASSES[tone],
+    })),
+  ],
+})
+const itemVariants = cva('shrink-0', {
+  variants: {
+    side: { start: '', end: '' },
+    spread: { true: '', false: '' },
+    twin: { true: 'invisible', false: '' },
+  },
+  compoundVariants: [
+    { spread: true, side: 'start', className: 'me-auto' },
+    { spread: true, side: 'end', className: 'ms-auto' },
+  ],
+})
+const TWINNED_KINDS = { text: true, icon: false, card: false, fullWidth: true } satisfies Record<
+  ButtonKind,
+  boolean
+>
+const SPREAD_KINDS = { text: false, icon: false, card: false, fullWidth: true } satisfies Record<
+  ButtonKind,
+  boolean
+>
+const INSETS = {
+  text: { items: 'item', bare: 'label' },
+  icon: { items: 'none', bare: 'none' },
+  card: { items: 'none', bare: 'none' },
+  fullWidth: { items: 'item', bare: 'label' },
+} satisfies Record<ButtonKind, Record<'items' | 'bare', Inset>>
+const ButtonSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Button')
+const ButtonSlottable = createSlottable('Button')
+const ItemSlot = createSlot('ButtonItem')
+const rendersNothing = (item: React.ReactNode) =>
+  item === undefined || item === null || typeof item === 'boolean' || item === ''
+const isSlottable = (item: React.ReactNode): item is React.ReactElement =>
+  isValidElement(item) && item.type !== Fragment
+type ItemProps = { side: ItemSide; kind: ButtonKind; twin: boolean; item: React.ReactNode }
+const Item = ({ side, kind, twin, item }: ItemProps) => {
+  const itemProps = {
+    'aria-hidden': twin || undefined,
+    className: itemVariants({ side, spread: SPREAD_KINDS[kind], twin }),
+  }
+  if (isSlottable(item)) {
+    return <ItemSlot {...itemProps}>{item}</ItemSlot>
+  }
+  return (
+    <span data-slot={`button-${side}-item`} {...itemProps}>
+      {item}
+    </span>
+  )
+}
+const itemsOf = (kind: ButtonKind, startItem: React.ReactNode, endItem: React.ReactNode) => {
+  const start = rendersNothing(startItem) ? null : startItem
+  const end = rendersNothing(endItem) ? null : endItem
+  const twinned = TWINNED_KINDS[kind]
+  const startTwin = twinned && start === null ? end : null
+  const endTwin = twinned && end === null ? start : null
+  return {
+    hasItems: start !== null || end !== null,
+    leading:
+      (start ?? startTwin) === null ? null : (
+        <Item side="start" kind={kind} twin={start === null} item={start ?? startTwin} />
+      ),
+    trailing:
+      (end ?? endTwin) === null ? null : (
+        <Item side="end" kind={kind} twin={end === null} item={end ?? endTwin} />
+      ),
+  }
+}
+export const Button = ({
+  size = 'md',
+  kind = 'text',
+  tone,
+  startItem,
+  endItem,
+  asChild = false,
+  stateful = false,
+  interactive = true,
+  type,
+  'data-slot': dataSlot = 'button',
+  className,
+  children,
+  ...rest
+}: ButtonProps) => {
+  const { hasItems, leading, trailing } = itemsOf(kind, startItem, endItem)
+  const rootProps = {
+    'data-slot': dataSlot,
+    className: cn(
+      buttonVariants({
+        size,
+        kind,
+        inset: INSETS[kind][hasItems ? 'items' : 'bare'],
+        tone: tone ?? 'none',
+        interactive,
+        stateful,
+      }),
+      className,
+    ),
+  }
+  if (asChild) {
+    return (
+      <ButtonSlot type={type} {...rest} {...rootProps}>
+        {leading}
+        <ButtonSlottable>{children}</ButtonSlottable>
+        {trailing}
+      </ButtonSlot>
+    )
+  }
+  return (
+    <button type={type ?? 'button'} tabIndex={interactive ? undefined : -1} {...rest} {...rootProps}>
+      {leading}
+      {children}
+      {trailing}
+    </button>
+  )
+}
