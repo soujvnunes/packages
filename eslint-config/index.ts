@@ -4,6 +4,8 @@ import type { Linter } from 'eslint'
 import prettier from 'eslint-config-prettier'
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
 import betterTailwind from 'eslint-plugin-better-tailwindcss'
+import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/api/defaults'
+import { MatcherType, SelectorKind } from 'eslint-plugin-better-tailwindcss/api/types'
 import importHelpers from 'eslint-plugin-import-helpers'
 import importXPlugin from 'eslint-plugin-import-x'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
@@ -216,6 +218,23 @@ const cnTernarySelector = (classMergeName: string) => ({
   selector: `CallExpression[callee.name='${classMergeName}'] > ConditionalExpression`,
   message: 'Avoid a ternary inside `cn()`; use a cva variant or an object entry instead.',
 })
+const classMergeSelectors = (classMergeName: string) => {
+  const name = `^${classMergeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
+  const defaults = getDefaultSelectors()
+  const readByDefault = defaults.some(
+    (selector) => selector.kind === SelectorKind.Callee && 'name' in selector && selector.name === name,
+  )
+  return readByDefault
+    ? undefined
+    : [
+        ...defaults,
+        {
+          kind: SelectorKind.Callee,
+          name,
+          match: [{ type: MatcherType.String }, { type: MatcherType.ObjectKey }],
+        },
+      ]
+}
 const restrictedSyntaxRule = (
   keys: SelectorKey[],
   extra: { selector: string; message: string }[] = [],
@@ -353,9 +372,12 @@ const buildConfig = ({
         },
       ],
     })
-    settings['better-tailwindcss'] = tailwindCwd
-      ? { entryPoint: tailwindEntryPoint, cwd: tailwindCwd }
-      : { entryPoint: tailwindEntryPoint }
+    const selectors = classMergeSelectors(classMergeName)
+    settings['better-tailwindcss'] = {
+      entryPoint: tailwindEntryPoint,
+      ...(tailwindCwd && { cwd: tailwindCwd }),
+      ...(selectors && { selectors }),
+    }
   }
   const rootConfigOverride: Linter.Config = {
     files: ['*.{mjs,js,ts,mts,cts}'],

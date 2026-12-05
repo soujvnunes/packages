@@ -980,6 +980,20 @@ describe('base config with an entry point and no Next.js', () => {
       'better-tailwindcss/no-unknown-classes',
     ])
   })
+  it('reads the strings of a merge call named by classMergeName, which the class plugin does not read by default', () => {
+    const config: ConfigOptions = { ...real, classMergeName: 'mergeClasses' }
+    expect(refused("export const A = () => mergeClasses('no-such-merge-class')", config)).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+    expect(refused("export const A = () => cva('no-such-cva-class')", config)).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ])
+  })
+  it('keeps the class plugin on its default selectors when classMergeName is one it reads already', () => {
+    expect(mainBlock(createBaseConfig(options)).settings?.['better-tailwindcss']).not.toHaveProperty(
+      'selectors',
+    )
+  })
   it('reports a ternary inside the merge call', () => {
     expect(refused("export const A = (on) => cn(on ? 'flex' : 'block')")).toEqual([
       'no-restricted-syntax',
