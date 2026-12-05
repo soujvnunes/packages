@@ -18,7 +18,7 @@ const sizedVariants = cva(
 )
 const BASE_48: React.CSSProperties & Record<'--button-base', string> = { '--button-base': '3rem' }
 const HEIGHTS = { default: { sm: 24, md: 40, lg: 64 }, base48: { sm: 28, md: 48, lg: 76 } }
-const RADII = { inLg: 16, inField: 16, underFieldChild: 12, inCard: 12, inBar: 20 }
+const RADII = { inLg: 16, inField: 16, underFieldChild: 12, inCard: 12 }
 const pixels = (value: number) => `${value}px`
 const styleOf = (canvasElement: HTMLElement, testId: string) =>
   getComputedStyle(within(canvasElement).getByTestId(testId))
@@ -72,11 +72,6 @@ export const NestedRadius: Story = {
       <div className="card-parent flex rounded-24 bg-surface p-12">
         <Sized data-testid="inCard" size="sm">
           sm in a card
-        </Sized>
-      </div>
-      <div className="bar-parent flex h-64 items-center bg-neutral-10 px-32">
-        <Sized data-testid="inBar" size="md">
-          md in a bar
         </Sized>
       </div>
     </div>

@@ -46,7 +46,7 @@ The rest, border and hover colours of a component, and the sizes of a Button, re
 }
 ```
 
-A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border, the pressed fill of a Button with no tone and the message of a refused Field read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`, `--color-error-text`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
+A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border, the pressed fill of a Button with no tone and the message of a refused Field read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`, `--color-error-text`), the Bar's structure derives from `--button-base` as the `lg` Button's does, and Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
 
 ### Contrast
 
@@ -135,17 +135,15 @@ export const Status = () => <Badge tone="success">Open</Badge>
 
 ### Bar
 
-A `div` at least 64 high, a row that wraps, for a header or a toolbar. `asChild` puts its class on the child instead, such as a `header`.
+A `div` that is the `lg` Button of the `fullWidth` kind with `interactive={false}`, as the Badge is the `sm` one, so its height (at least 64), inline padding (32) and gap (12) derive from `--button-base`. It is a row that starts at the inline start and wraps, draws square corners and a bottom border, and reads its text as written, with no uppercase. The root takes no pointer events and its direct children take them back, so a Button in it answers a click, hover and focus. Its direct children read the radius and the height of the `lg` Button, as the children of any `lg` Button do. Every `div` prop goes to the root, so a toolbar takes `role="toolbar"` and its `aria-label` on the Bar itself.
 
 ```tsx
 import { Bar, Button } from '@soujvnunes/ui'
 
-export const Header = () => (
-  <Bar asChild>
-    <header>
-      <h1>Lots</h1>
-      <Button tone="main">Sell a car</Button>
-    </header>
+export const Actions = () => (
+  <Bar role="toolbar" aria-label="Lot actions">
+    <Button tone="main">Place a bid</Button>
+    <Button>Watch</Button>
   </Bar>
 )
 ```

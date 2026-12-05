@@ -676,13 +676,6 @@
   }
 }
 
-@utility bar-parent {
-  & > * {
-    --ui-parent-radius: initial;
-    --ui-parent-height: initial;
-  }
-}
-
 @utility card-parent {
   & > * {
     --ui-parent-radius: calc(var(--spacing) * (24 - 12));
