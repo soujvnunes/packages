@@ -23,6 +23,7 @@ const PANEL: IconNode = [
 ]
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE_NAME = 'Close'
+const MIN_TARGET = 24
 const CLOSE = (
   <Button kind="icon" aria-label={CLOSE_NAME}>
     <Icon iconNode={CROSS} size="control" />
@@ -182,6 +183,9 @@ export const InSheet: Story = {
     await expect(panel.getBoundingClientRect().width).toBe(RAIL_WIDTHS.expanded)
     await expect(isShown(screen.getByText('Auctions'))).toBe(true)
     await expect(isShown(screen.getByText(CURRENT_PAGE))).toBe(true)
-    await expect(within(panel).getByRole('button', { name: CLOSE_NAME })).toBeVisible()
+    const closeButton = within(panel).getByRole('button', { name: CLOSE_NAME })
+    await expect(closeButton).toBeVisible()
+    const close = closeButton.getBoundingClientRect()
+    await expect(Math.min(close.width, close.height)).toBeGreaterThanOrEqual(MIN_TARGET)
   },
 }
