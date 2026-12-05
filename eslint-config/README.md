@@ -121,7 +121,7 @@ Both are Next-preset only, since a plain TypeScript library's `index.ts` is its 
 
 ## Design class rules, when `design` is set
 
-`design: true` (or `design: { dark: true }`) adds seven entries to `better-tailwindcss/no-restricted-classes`, beside the arbitrary-value entry and only where `tailwindEntryPoint` is set. Without the option nothing changes. Each pattern is matched against the whole class with its variants, so `hover:lg:p-2` is read the same as `p-2`, and the first entry that matches reports.
+`design: true` (or `design: { dark: true }`) adds nine entries to `better-tailwindcss/no-restricted-classes`, beside the arbitrary-value entry and only where `tailwindEntryPoint` is set. Without the option nothing changes. Each pattern is matched against the whole class with its variants, so `hover:lg:p-2` is read the same as `p-2`, and the first entry that matches reports.
 
 ```js
 export default createNextConfig({ tailwindEntryPoint: './app/tailwind.config.css', design: true })
@@ -133,11 +133,13 @@ export default createNextConfig({ tailwindEntryPoint: './app/tailwind.config.css
 | Dark variant | `dark:bg-surface`, unless `design: { dark: true }` | `bg-surface` |
 | Motion | `transition`, `transition-colors`, `animate-spin`, `duration-300`, `ease-in`, `delay-150` with no `motion-safe:` variant | `motion-safe:transition`, `motion-safe:lg:duration-300`, `transition-none`, `animate-none` |
 | Stock font size | `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl` to `text-9xl`, `text-sm/6` | `text-body` (a theme alias) |
-| Spacing and size scale | a number outside 0, 4, 8, 12, 16, 24, 40, 64, 104, 168 on a padding, margin, gap, space, inset, top, right, bottom, left, start, end, `w`, `h`, `size`, `min-w`, `min-h`, `max-h` or `basis` utility: `p-2`, `mt-0.5`, `w-px`, `h-48`, `-mt-10` | `p-4`, `-mt-8`, `w-1/2`, `w-full`, `h-auto`, `size-fit`, `mx-auto` |
+| Spacing unit | a number outside 0 and the general set on a padding, margin, gap, space, inset, top, right, bottom, left, start or end utility, negative forms included, and `px`: `p-10`, `gap-104`, `p-116`, `mt-0.5`, `p-px`, `-mt-10` | `p-0`, `p-20`, `gap-96`, `-ml-8` |
+| Sizing unit | a number outside 0, the general set and the layout set on a `w`, `h`, `size`, `min-w`, `min-h`, `max-w`, `max-h` or `basis` utility, and `px`: `w-100`, `w-168`, `h-10`, `w-px` | `w-0`, `w-304`, `h-64`, `basis-488`, `max-w-1280`, `w-full`, `h-auto`, `size-fit` |
 | Opacity modifier | `bg-surface/50`, `text-foreground/70`, `border-line/20`, `ring-focus/40`, `outline-line/10`, `fill-icon/60`, `stroke-icon/60`, `divide-line/20`, `shadow-shade/30`, `from-surface/50`, `via-surface/50`, `to-surface/50` | `bg-surface`, `w-1/2`, `bg-linear-to-r/oklch` |
-| Max width | `max-w-xl`, `max-w-full`, `lg:max-w-prose` | `w-full`, `min-w-0` |
+| Named cap | a named `max-w-*`: `max-w-xl`, `max-w-prose`, `max-w-screen-lg`, `max-w-page`, `lg:max-w-prose` | `max-w-488`, `max-w-1280`, `max-w-full`, `max-w-none`, `max-w-fit`, `max-w-min`, `max-w-max` |
+| Column or fraction | `col-span-<n>`, `col-start-<n>`, `col-end-<n>`, `grid-cols-4` and above, `grid-cols-subgrid`, and a fraction on a sizing utility: `col-span-8`, `grid-cols-12`, `w-1/2`, `basis-1/3` | `col-span-full`, `grid-cols-1` to `grid-cols-3`, `w-full`, `w-304` |
 
-A decimal and `px` are outside the scale, a fraction and a keyword are not. Each report states its rule in plain words.
+The two sets are written out once here. The general set is 4 to 96 in steps of 4 (twenty-four values), plus 0, and it is the only set spacing takes. The layout set is 84, 116, 136, 188, 220, 304, 356, 488, 576, 792, 932 and 1280, and sizing takes it beside the general set. 84, 88, 92 and 96 pass on both kinds of utility, since the lint cannot tell a control from a block and a review holds that. A cap is a layout unit written by its number, never a name. A fraction is outside both sets, a keyword is not, and each report states its rule in plain words.
 
 ## Module boundaries
 
