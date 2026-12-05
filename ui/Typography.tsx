@@ -12,10 +12,7 @@ export const TYPOGRAPHY_VARIANTS = {
   display: 'text-display',
 } as const
 export type TypographyVariant = keyof typeof TYPOGRAPHY_VARIANTS
-type TypographyProps = React.ComponentProps<'p'> & {
-  variant?: TypographyVariant
-  asChild?: boolean
-}
+type TypographyProps = React.ComponentProps<'p'> & { variant?: TypographyVariant; asChild?: boolean }
 const typographyVariants = cva('', {
   variants: { variant: TYPOGRAPHY_VARIANTS },
   defaultVariants: { variant: 'body' },
@@ -23,5 +20,7 @@ const typographyVariants = cva('', {
 const TypographySlot = createSlot<HTMLParagraphElement, React.ComponentProps<'p'>>('Typography')
 export const Typography = ({ variant, asChild = false, className, ...rest }: TypographyProps) => {
   const Root = asChild ? TypographySlot : 'p'
-  return <Root {...rest} data-slot="typography" className={cn(typographyVariants({ variant }), className)} />
+  return (
+    <Root {...rest} data-slot="typography" className={cn(typographyVariants({ variant }), className)} />
+  )
 }

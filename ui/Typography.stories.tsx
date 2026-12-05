@@ -46,7 +46,9 @@ export const Variants: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     for (const variant of VARIANTS) {
-      await expect(canvas.getByTestId(variant).querySelectorAll('[data-slot="typography"]')).toHaveLength(2)
+      await expect(
+        canvas.getByTestId(variant).querySelectorAll('[data-slot="typography"]'),
+      ).toHaveLength(2)
     }
   },
 }
