@@ -1,0 +1,398 @@
+@theme {
+  --spacing: 0.0625rem;
+
+  --breakpoint-*: initial;
+  --breakpoint-lg: 64rem;
+
+  --container-*: initial;
+
+  --radius-*: initial;
+  --radius-4: 0.25rem;
+  --radius-8: 0.5rem;
+  --radius-12: 0.75rem;
+  --radius-16: 1rem;
+  --radius-20: 1.25rem;
+  --radius-24: 1.5rem;
+  --radius-28: 1.75rem;
+  --radius-32: 2rem;
+  --radius-36: 2.25rem;
+  --radius-40: 2.5rem;
+  --radius-44: 2.75rem;
+  --radius-48: 3rem;
+
+  --palette-black: oklch(0.15 0 0);
+  --palette-white: oklch(1 0 0);
+
+  --palette-main: #d4af37;
+  --palette-accent: #14b8a6;
+  --palette-success: #22c55e;
+  --palette-warning: #f59e0b;
+  --palette-error: #ef4444;
+
+  --palette-mix-light: 36.36%;
+  --palette-mix-lighter: 63.64%;
+  --palette-mix-lightest: 90.91%;
+  --palette-mix-dark: 36.36%;
+  --palette-mix-darker: 63.64%;
+  --palette-mix-darkest: 90.91%;
+
+  --palette-main-light: color-mix(
+    in srgb,
+    var(--palette-main),
+    white var(--palette-main-mix-light, var(--palette-mix-light))
+  );
+  --palette-main-lighter: color-mix(
+    in srgb,
+    var(--palette-main),
+    white var(--palette-main-mix-lighter, var(--palette-mix-lighter))
+  );
+  --palette-main-lightest: color-mix(
+    in srgb,
+    var(--palette-main),
+    white var(--palette-main-mix-lightest, var(--palette-mix-lightest))
+  );
+  --palette-main-dark: color-mix(
+    in srgb,
+    var(--palette-main),
+    black var(--palette-main-mix-dark, var(--palette-mix-dark))
+  );
+  --palette-main-darker: color-mix(
+    in srgb,
+    var(--palette-main),
+    black var(--palette-main-mix-darker, var(--palette-mix-darker))
+  );
+  --palette-main-darkest: color-mix(
+    in srgb,
+    var(--palette-main),
+    black var(--palette-main-mix-darkest, var(--palette-mix-darkest))
+  );
+  --palette-main-on: var(--palette-main-darker);
+
+  --palette-accent-light: color-mix(
+    in srgb,
+    var(--palette-accent),
+    white var(--palette-accent-mix-light, var(--palette-mix-light))
+  );
+  --palette-accent-lighter: color-mix(
+    in srgb,
+    var(--palette-accent),
+    white var(--palette-accent-mix-lighter, var(--palette-mix-lighter))
+  );
+  --palette-accent-lightest: color-mix(
+    in srgb,
+    var(--palette-accent),
+    white var(--palette-accent-mix-lightest, var(--palette-mix-lightest))
+  );
+  --palette-accent-dark: color-mix(
+    in srgb,
+    var(--palette-accent),
+    black var(--palette-accent-mix-dark, var(--palette-mix-dark))
+  );
+  --palette-accent-darker: color-mix(
+    in srgb,
+    var(--palette-accent),
+    black var(--palette-accent-mix-darker, var(--palette-mix-darker))
+  );
+  --palette-accent-darkest: color-mix(
+    in srgb,
+    var(--palette-accent),
+    black var(--palette-accent-mix-darkest, var(--palette-mix-darkest))
+  );
+  --palette-accent-on: var(--palette-accent-darker);
+
+  --palette-success-light: color-mix(
+    in srgb,
+    var(--palette-success),
+    white var(--palette-success-mix-light, var(--palette-mix-light))
+  );
+  --palette-success-lighter: color-mix(
+    in srgb,
+    var(--palette-success),
+    white var(--palette-success-mix-lighter, var(--palette-mix-lighter))
+  );
+  --palette-success-lightest: color-mix(
+    in srgb,
+    var(--palette-success),
+    white var(--palette-success-mix-lightest, var(--palette-mix-lightest))
+  );
+  --palette-success-dark: color-mix(
+    in srgb,
+    var(--palette-success),
+    black var(--palette-success-mix-dark, var(--palette-mix-dark))
+  );
+  --palette-success-darker: color-mix(
+    in srgb,
+    var(--palette-success),
+    black var(--palette-success-mix-darker, var(--palette-mix-darker))
+  );
+  --palette-success-darkest: color-mix(
+    in srgb,
+    var(--palette-success),
+    black var(--palette-success-mix-darkest, var(--palette-mix-darkest))
+  );
+  --palette-success-on: var(--palette-success-darker);
+
+  --palette-warning-light: color-mix(
+    in srgb,
+    var(--palette-warning),
+    white var(--palette-warning-mix-light, var(--palette-mix-light))
+  );
+  --palette-warning-lighter: color-mix(
+    in srgb,
+    var(--palette-warning),
+    white var(--palette-warning-mix-lighter, var(--palette-mix-lighter))
+  );
+  --palette-warning-lightest: color-mix(
+    in srgb,
+    var(--palette-warning),
+    white var(--palette-warning-mix-lightest, var(--palette-mix-lightest))
+  );
+  --palette-warning-dark: color-mix(
+    in srgb,
+    var(--palette-warning),
+    black var(--palette-warning-mix-dark, var(--palette-mix-dark))
+  );
+  --palette-warning-darker: color-mix(
+    in srgb,
+    var(--palette-warning),
+    black var(--palette-warning-mix-darker, var(--palette-mix-darker))
+  );
+  --palette-warning-darkest: color-mix(
+    in srgb,
+    var(--palette-warning),
+    black var(--palette-warning-mix-darkest, var(--palette-mix-darkest))
+  );
+  --palette-warning-on: var(--palette-warning-darker);
+
+  --palette-error-light: color-mix(
+    in srgb,
+    var(--palette-error),
+    white var(--palette-error-mix-light, var(--palette-mix-light))
+  );
+  --palette-error-lighter: color-mix(
+    in srgb,
+    var(--palette-error),
+    white var(--palette-error-mix-lighter, var(--palette-mix-lighter))
+  );
+  --palette-error-lightest: color-mix(
+    in srgb,
+    var(--palette-error),
+    white var(--palette-error-mix-lightest, var(--palette-mix-lightest))
+  );
+  --palette-error-dark: color-mix(
+    in srgb,
+    var(--palette-error),
+    black var(--palette-error-mix-dark, var(--palette-mix-dark))
+  );
+  --palette-error-darker: color-mix(
+    in srgb,
+    var(--palette-error),
+    black var(--palette-error-mix-darker, var(--palette-mix-darker))
+  );
+  --palette-error-darkest: color-mix(
+    in srgb,
+    var(--palette-error),
+    black var(--palette-error-mix-darkest, var(--palette-mix-darkest))
+  );
+  --palette-error-on: var(--palette-error-darker);
+
+  --color-*: initial;
+  --color-main: var(--palette-main);
+  --color-main-80: color-mix(in oklab, var(--palette-main) 80%, transparent);
+  --color-main-60: color-mix(in oklab, var(--palette-main) 60%, transparent);
+  --color-main-40: color-mix(in oklab, var(--palette-main) 40%, transparent);
+  --color-main-20: color-mix(in oklab, var(--palette-main) 20%, transparent);
+  --color-main-10: color-mix(in oklab, var(--palette-main) 10%, transparent);
+  --color-main-text: var(--palette-main-light);
+  --color-main-text-80: color-mix(in oklab, var(--palette-main-light) 80%, transparent);
+  --color-main-text-60: color-mix(in oklab, var(--palette-main-light) 60%, transparent);
+  --color-main-text-40: color-mix(in oklab, var(--palette-main-light) 40%, transparent);
+  --color-accent: var(--palette-accent);
+  --color-accent-80: color-mix(in oklab, var(--palette-accent) 80%, transparent);
+  --color-accent-60: color-mix(in oklab, var(--palette-accent) 60%, transparent);
+  --color-accent-40: color-mix(in oklab, var(--palette-accent) 40%, transparent);
+  --color-accent-20: color-mix(in oklab, var(--palette-accent) 20%, transparent);
+  --color-accent-10: color-mix(in oklab, var(--palette-accent) 10%, transparent);
+  --color-accent-text: var(--palette-accent-light);
+  --color-accent-text-80: color-mix(in oklab, var(--palette-accent-light) 80%, transparent);
+  --color-accent-text-60: color-mix(in oklab, var(--palette-accent-light) 60%, transparent);
+  --color-accent-text-40: color-mix(in oklab, var(--palette-accent-light) 40%, transparent);
+  --color-success: var(--palette-success);
+  --color-success-80: color-mix(in oklab, var(--palette-success) 80%, transparent);
+  --color-success-60: color-mix(in oklab, var(--palette-success) 60%, transparent);
+  --color-success-40: color-mix(in oklab, var(--palette-success) 40%, transparent);
+  --color-success-20: color-mix(in oklab, var(--palette-success) 20%, transparent);
+  --color-success-10: color-mix(in oklab, var(--palette-success) 10%, transparent);
+  --color-success-text: var(--palette-success-light);
+  --color-success-text-80: color-mix(in oklab, var(--palette-success-light) 80%, transparent);
+  --color-success-text-60: color-mix(in oklab, var(--palette-success-light) 60%, transparent);
+  --color-success-text-40: color-mix(in oklab, var(--palette-success-light) 40%, transparent);
+  --color-warning: var(--palette-warning);
+  --color-warning-80: color-mix(in oklab, var(--palette-warning) 80%, transparent);
+  --color-warning-60: color-mix(in oklab, var(--palette-warning) 60%, transparent);
+  --color-warning-40: color-mix(in oklab, var(--palette-warning) 40%, transparent);
+  --color-warning-20: color-mix(in oklab, var(--palette-warning) 20%, transparent);
+  --color-warning-10: color-mix(in oklab, var(--palette-warning) 10%, transparent);
+  --color-warning-text: var(--palette-warning-light);
+  --color-warning-text-80: color-mix(in oklab, var(--palette-warning-light) 80%, transparent);
+  --color-warning-text-60: color-mix(in oklab, var(--palette-warning-light) 60%, transparent);
+  --color-warning-text-40: color-mix(in oklab, var(--palette-warning-light) 40%, transparent);
+  --color-error: var(--palette-error);
+  --color-error-80: color-mix(in oklab, var(--palette-error) 80%, transparent);
+  --color-error-60: color-mix(in oklab, var(--palette-error) 60%, transparent);
+  --color-error-40: color-mix(in oklab, var(--palette-error) 40%, transparent);
+  --color-error-20: color-mix(in oklab, var(--palette-error) 20%, transparent);
+  --color-error-10: color-mix(in oklab, var(--palette-error) 10%, transparent);
+  --color-error-text: var(--palette-error-light);
+  --color-error-text-80: color-mix(in oklab, var(--palette-error-light) 80%, transparent);
+  --color-error-text-60: color-mix(in oklab, var(--palette-error-light) 60%, transparent);
+  --color-error-text-40: color-mix(in oklab, var(--palette-error-light) 40%, transparent);
+  --color-surface: var(--palette-main-darker);
+  --color-background: var(--palette-main-darkest);
+  --color-neutral: var(--palette-white);
+  --color-neutral-80: color-mix(in oklab, var(--palette-white) 80%, transparent);
+  --color-neutral-60: color-mix(in oklab, var(--palette-white) 60%, transparent);
+  --color-neutral-40: color-mix(in oklab, var(--palette-white) 40%, transparent);
+  --color-neutral-20: color-mix(in oklab, var(--palette-white) 20%, transparent);
+  --color-neutral-10: color-mix(in oklab, var(--palette-white) 10%, transparent);
+  --color-backdrop: color-mix(in oklab, var(--palette-black) 70%, transparent);
+
+  --text-*: initial;
+  --text-footnote: var(--type-12-size);
+  --text-footnote--line-height: var(--type-12-line);
+  --text-footnote--font-weight: 500;
+  --text-label: var(--type-12-size);
+  --text-label--line-height: var(--type-12-line);
+  --text-label--font-weight: 600;
+  --text-label--letter-spacing: 0.025em;
+  --text-legend: var(--type-16-size);
+  --text-legend--line-height: var(--type-16-line);
+  --text-legend--font-weight: 600;
+  --text-body: var(--type-16-size);
+  --text-body--line-height: var(--type-16-line);
+  --text-body--font-weight: 400;
+  --text-title: var(--type-16-size);
+  --text-title--line-height: var(--type-16-line);
+  --text-title--font-weight: 700;
+  --text-heading: var(--type-20-size);
+  --text-heading--line-height: var(--type-20-line);
+  --text-heading--font-weight: 700;
+  --text-headline: var(--type-32-size);
+  --text-headline--line-height: var(--type-32-line);
+  --text-headline--font-weight: 600;
+  --text-display: var(--type-52-size);
+  --text-display--line-height: var(--type-52-line);
+  --text-display--font-weight: 500;
+}
+
+:root {
+  --type-12-size: 0.75rem;
+  --type-12-line: 1rem;
+  --type-16-size: 1rem;
+  --type-16-line: 1.25rem;
+  --type-20-size: 1.25rem;
+  --type-20-line: 1.5rem;
+  --type-28-size: 1.75rem;
+  --type-28-line: 2.25rem;
+  --type-32-size: 2rem;
+  --type-32-line: 2.5rem;
+  --type-44-size: 2.75rem;
+  --type-44-line: 3.5rem;
+  --type-52-size: 3.25rem;
+  --type-52-line: 4rem;
+  --type-72-size: 4.5rem;
+  --type-72-line: 5.5rem;
+
+  --button-base: 2.5rem;
+}
+
+@layer base {
+  @media (prefers-color-scheme: light) {
+    :root {
+      --color-main-text: var(--palette-main-dark);
+      --color-main-text-80: color-mix(in oklab, var(--palette-main-dark) 80%, transparent);
+      --color-main-text-60: color-mix(in oklab, var(--palette-main-dark) 60%, transparent);
+      --color-main-text-40: color-mix(in oklab, var(--palette-main-dark) 40%, transparent);
+      --color-accent-text: var(--palette-accent-dark);
+      --color-accent-text-80: color-mix(in oklab, var(--palette-accent-dark) 80%, transparent);
+      --color-accent-text-60: color-mix(in oklab, var(--palette-accent-dark) 60%, transparent);
+      --color-accent-text-40: color-mix(in oklab, var(--palette-accent-dark) 40%, transparent);
+      --color-success-text: var(--palette-success-dark);
+      --color-success-text-80: color-mix(in oklab, var(--palette-success-dark) 80%, transparent);
+      --color-success-text-60: color-mix(in oklab, var(--palette-success-dark) 60%, transparent);
+      --color-success-text-40: color-mix(in oklab, var(--palette-success-dark) 40%, transparent);
+      --color-warning-text: var(--palette-warning-dark);
+      --color-warning-text-80: color-mix(in oklab, var(--palette-warning-dark) 80%, transparent);
+      --color-warning-text-60: color-mix(in oklab, var(--palette-warning-dark) 60%, transparent);
+      --color-warning-text-40: color-mix(in oklab, var(--palette-warning-dark) 40%, transparent);
+      --color-error-text: var(--palette-error-dark);
+      --color-error-text-80: color-mix(in oklab, var(--palette-error-dark) 80%, transparent);
+      --color-error-text-60: color-mix(in oklab, var(--palette-error-dark) 60%, transparent);
+      --color-error-text-40: color-mix(in oklab, var(--palette-error-dark) 40%, transparent);
+      --color-surface: var(--palette-main-lighter);
+      --color-background: var(--palette-main-lightest);
+      --color-neutral: color-mix(in oklab, var(--palette-black) 80%, transparent);
+      --color-neutral-80: color-mix(in oklab, var(--palette-black) 80%, transparent);
+      --color-neutral-60: color-mix(in oklab, var(--palette-black) 60%, transparent);
+      --color-neutral-40: color-mix(in oklab, var(--palette-black) 40%, transparent);
+      --color-neutral-20: color-mix(in oklab, var(--palette-black) 20%, transparent);
+      --color-neutral-10: color-mix(in oklab, var(--palette-black) 10%, transparent);
+    }
+  }
+
+  [data-tone='main'] {
+    --color-neutral: var(--palette-main-on);
+    --color-neutral-80: color-mix(in oklab, var(--palette-main-on) 80%, transparent);
+    --color-neutral-60: color-mix(in oklab, var(--palette-main-on) 60%, transparent);
+    --color-neutral-40: color-mix(in oklab, var(--palette-main-on) 40%, transparent);
+    --color-neutral-20: color-mix(in oklab, var(--palette-main-on) 20%, transparent);
+    --color-neutral-10: color-mix(in oklab, var(--palette-main-on) 10%, transparent);
+  }
+
+  [data-tone='accent'] {
+    --color-neutral: var(--palette-accent-on);
+    --color-neutral-80: color-mix(in oklab, var(--palette-accent-on) 80%, transparent);
+    --color-neutral-60: color-mix(in oklab, var(--palette-accent-on) 60%, transparent);
+    --color-neutral-40: color-mix(in oklab, var(--palette-accent-on) 40%, transparent);
+    --color-neutral-20: color-mix(in oklab, var(--palette-accent-on) 20%, transparent);
+    --color-neutral-10: color-mix(in oklab, var(--palette-accent-on) 10%, transparent);
+  }
+
+  [data-tone='success'] {
+    --color-neutral: var(--palette-success-on);
+    --color-neutral-80: color-mix(in oklab, var(--palette-success-on) 80%, transparent);
+    --color-neutral-60: color-mix(in oklab, var(--palette-success-on) 60%, transparent);
+    --color-neutral-40: color-mix(in oklab, var(--palette-success-on) 40%, transparent);
+    --color-neutral-20: color-mix(in oklab, var(--palette-success-on) 20%, transparent);
+    --color-neutral-10: color-mix(in oklab, var(--palette-success-on) 10%, transparent);
+  }
+
+  [data-tone='warning'] {
+    --color-neutral: var(--palette-warning-on);
+    --color-neutral-80: color-mix(in oklab, var(--palette-warning-on) 80%, transparent);
+    --color-neutral-60: color-mix(in oklab, var(--palette-warning-on) 60%, transparent);
+    --color-neutral-40: color-mix(in oklab, var(--palette-warning-on) 40%, transparent);
+    --color-neutral-20: color-mix(in oklab, var(--palette-warning-on) 20%, transparent);
+    --color-neutral-10: color-mix(in oklab, var(--palette-warning-on) 10%, transparent);
+  }
+
+  [data-tone='error'] {
+    --color-neutral: var(--palette-error-on);
+    --color-neutral-80: color-mix(in oklab, var(--palette-error-on) 80%, transparent);
+    --color-neutral-60: color-mix(in oklab, var(--palette-error-on) 60%, transparent);
+    --color-neutral-40: color-mix(in oklab, var(--palette-error-on) 40%, transparent);
+    --color-neutral-20: color-mix(in oklab, var(--palette-error-on) 20%, transparent);
+    --color-neutral-10: color-mix(in oklab, var(--palette-error-on) 10%, transparent);
+  }
+
+  :root {
+    @variant lg {
+      --text-heading: var(--type-28-size);
+      --text-heading--line-height: var(--type-28-line);
+      --text-headline: var(--type-44-size);
+      --text-headline--line-height: var(--type-44-line);
+      --text-display: var(--type-72-size);
+      --text-display--line-height: var(--type-72-line);
+    }
+  }
+}
