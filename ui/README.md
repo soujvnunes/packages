@@ -46,7 +46,7 @@ The rest, border and hover colours of a component, and the sizes of a Button, re
 }
 ```
 
-A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background. The disabled text, the disabled Input border and the pressed fill of a Button with no tone read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
+A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border and the pressed fill of a Button with no tone read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
 
 ### Contrast
 
