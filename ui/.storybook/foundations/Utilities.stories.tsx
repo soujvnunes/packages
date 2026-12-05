@@ -5,12 +5,17 @@ import { cn } from '../../cn'
 const meta = { title: 'Foundations/Utilities' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
+const SIZES = ['sm', 'md', 'lg'] as const
+type Size = (typeof SIZES)[number]
+const SIZE_UTILITIES = {
+  sm: 'button-size-sm',
+  md: 'button-size-md',
+  lg: 'button-size-lg',
+} satisfies Record<Size, string>
 const sizedVariants = cva(
   'flex h-(--button-height) items-center rounded-(--button-radius) bg-main-20 px-(--button-px)',
-  { variants: { size: { sm: 'button-size-sm', md: 'button-size-md', lg: 'button-size-lg' } } },
+  { variants: { size: SIZE_UTILITIES } },
 )
-type Size = 'sm' | 'md' | 'lg'
-const SIZES = ['sm', 'md', 'lg'] satisfies Size[]
 const BASE_48: React.CSSProperties & Record<'--button-base', string> = { '--button-base': '3rem' }
 const HEIGHTS = { default: { sm: 24, md: 40, lg: 64 }, base48: { sm: 28, md: 48, lg: 76 } }
 const RADII = { inLg: 16, inField: 16, underFieldChild: 12, inCard: 12, inBar: 20 }
