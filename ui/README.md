@@ -96,6 +96,8 @@ A `button`. Its props are the native ones and:
 
 `text` is as wide as its label, `icon` is a square of the Button's height, `card` stacks its children from the start, and `fullWidth` fills its container. An item can be an `Icon` or any element, and on `text` and `fullWidth` an empty item side holds an invisible copy of the other item, so the label stays centred. A `fullWidth` Button pushes its items to the edges.
 
+A Button with `interactive={false}` takes no pointer events and leaves the tab order (`tabindex="-1"`, also on a link or a button it wraps with `asChild`), and it drops the hover, focus and pressed looks. A Badge is that static form on a `span` with no `tabindex`, so it is not focusable at all.
+
 ```tsx
 import { Button, Icon } from '@soujvnunes/ui'
 
