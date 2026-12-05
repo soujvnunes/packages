@@ -9,7 +9,7 @@ const BASE_48: React.CSSProperties & Record<'--button-base', string> = { '--butt
 const HEIGHTS = { default: { sm: 24, md: 40, lg: 64 }, base48: { sm: 28, md: 48, lg: 76 } }
 const pixels = (value: number) => `${value}px`
 const SizeRow = ({ base }: { base: keyof typeof HEIGHTS }) => (
-  <div className="flex items-end gap-16" style={base === 'base48' ? BASE_48 : undefined}>
+  <div className="flex flex-wrap items-end gap-16" style={base === 'base48' ? BASE_48 : undefined}>
     {SIZES.map((size) => (
       <Sized data-testid={`${base}-${size}`} key={size} size={size}>
         {size}
