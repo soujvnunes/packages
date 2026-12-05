@@ -277,7 +277,7 @@ export const CloseLeaf = ({
 
 It imports `Dialog` by its own path, so the client file pulls in one module. A page then renders `<CloseLeaf closeHref="/lots"><DialogContent>...</DialogContent></CloseLeaf>` from a server component.
 
-`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It is rendered inside the Radix close part, so the element carries its own label and icon and the package holds neither:
+`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It becomes the Radix close part itself, so it is a button, or a component that passes the props and the ref it receives on to one, and it carries its own label and icon, since the package holds neither:
 
 ```tsx
 import { Button, DialogContent, DialogTitle, Icon, type IconNode } from '@soujvnunes/ui'
