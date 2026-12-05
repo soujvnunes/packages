@@ -103,6 +103,16 @@ describe('createConfig with refuseLooks', () => {
 `),
     ).resolves.toHaveLength(1)
   })
+  it('refuses a look in an @scope whose prelude holds an attribute selector', async () => {
+    await expect(
+      refusedLooks(`@scope ([data-slot='card']) {
+  p {
+    color: red;
+  }
+}
+`),
+    ).resolves.toHaveLength(1)
+  })
   it('lets an @utility declare custom properties, a nested & > * rule and an @supports block through the whole config', async () => {
     await expect(
       lintTheme(`@utility tone-main {

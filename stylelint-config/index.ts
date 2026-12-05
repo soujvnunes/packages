@@ -61,7 +61,10 @@ const checkLooks = (node: CssNode, held: boolean, result: CssResult) => {
       report(lookMessages.apply(node.params))
       return
     }
-    const holds = held || UTILITY_AT_RULES.includes(node.name)
+    const holds =
+      held ||
+      UTILITY_AT_RULES.includes(node.name) ||
+      (node.name === 'scope' && ATTRIBUTE_OR_CLASS.test(node.params))
     node.each((child) => {
       checkLooks(child, holds, result)
     })
