@@ -126,6 +126,11 @@ describe('themeContrast', () => {
       /--palette-main holds oklch\(0\.78 0\.12 85\)/,
     )
   })
+  it('refuses an oklch() with no chroma written, rather than reading the gap as zero', () => {
+    expect(() => themeContrast(stylesheetOf({ base: 'oklch(0.5)' }))).toThrow(
+      /--palette-main holds oklch\(0\.5\)/,
+    )
+  })
   it('names a reference the stylesheet never declares', () => {
     expect(() =>
       themeContrast(stylesheetOf({ base: '#D4AF37', on: 'var(--palette-<role>-deepest)' })),

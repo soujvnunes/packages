@@ -63,9 +63,10 @@ const encode = (linear: number) =>
   linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055
 const decode = (channel: number) =>
   channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-const numberOf = (text: string, unit: string) => {
-  const value = Number(text.endsWith(unit) ? text.slice(0, -unit.length) : text)
-  return Number.isFinite(value) ? value : undefined
+const numberOf = (text: string, unit = '') => {
+  const digits = unit && text.endsWith(unit) ? text.slice(0, -unit.length) : text
+  const value = Number(digits)
+  return digits.trim() && Number.isFinite(value) ? value : undefined
 }
 const hexOf = (text: string): Rgb => {
   const digits = text.slice(1)
@@ -80,7 +81,7 @@ const achromaticOklchOf = (text: string, name: string): Rgb | undefined => {
   const scale = lightness.endsWith('%') ? 0.01 : 1
   const l = lightnessValue === undefined ? undefined : lightnessValue * scale
   const hueValid = hue === 'none' || numberOf(hue ?? '', 'deg') !== undefined
-  if (l === undefined || numberOf(chroma ?? '', '') !== 0 || !hueValid || rest.length > 0) {
+  if (l === undefined || numberOf(chroma ?? '') !== 0 || !hueValid || rest.length > 0) {
     throw new Error(
       `${name} holds ${text}, and the contrast check reads only an achromatic oklch() value`,
     )
