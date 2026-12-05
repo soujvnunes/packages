@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { themeContrast } from './themeContrast'
 const THEME = readFileSync(new URL('theme.css', import.meta.url), 'utf8')
-const ROLES = ['main', 'accent', 'success', 'warning', 'error']
+const ROLES = ['main', 'accent', 'success', 'warning', 'error'] as const
+const CONTRAST = themeContrast(THEME)
+const TEXT_FLOOR = 4.5
 const TONES = ['light', 'lighter', 'lightest', 'dark', 'darker', 'darkest']
 const ALPHAS = [80, 60, 40, 20, 10]
 const TEXT_ALPHAS = [80, 60, 40]
@@ -108,6 +111,21 @@ describe('the default theme', () => {
         .sort(),
     )
   })
+  it.each(ROLES)(
+    'reads the %s text at 4.5 to 1 or more on the page and on a surface in both schemes, and its on colour on its base',
+    (role) => {
+      const { dark, light, on } = CONTRAST[role]
+      const ratios = {
+        darkPage: dark.page,
+        darkSurface: dark.surface,
+        lightPage: light.page,
+        lightSurface: light.surface,
+        on,
+      }
+      const failing = Object.entries(ratios).filter(([, ratio]) => ratio < TEXT_FLOOR)
+      expect(failing).toEqual([])
+    },
+  )
   it('holds no import, no class and no component rule, so a product imports it after Tailwind', () => {
     expect(THEME).not.toContain('@import')
     expect(THEME).not.toMatch(/^\s*\.[\w-]+[^{]*\{/m)
