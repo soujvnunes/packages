@@ -237,39 +237,6 @@
   font-weight: var(--text-display--font-weight);
 }
 
-.foundations-ladder {
-  display: grid;
-  gap: calc(var(--spacing) * 12);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.foundations-ladder-step {
-  display: grid;
-  grid-template-columns: calc(var(--spacing) * 40) 1fr;
-  align-items: center;
-  column-gap: calc(var(--spacing) * 16);
-  row-gap: calc(var(--spacing) * 4);
-  @variant lg {
-    grid-template-columns: calc(var(--spacing) * 40) calc(var(--spacing) * 64) 1fr;
-  }
-}
-
-.foundations-ladder-bar {
-  grid-column: 1 / -1;
-  block-size: calc(var(--spacing) * 24);
-  border-radius: var(--radius-4);
-  background: var(--color-main);
-  @variant lg {
-    grid-column: auto;
-  }
-}
-
-.foundations-ladder-value {
-  color: var(--color-neutral-60);
-}
-
 .foundations-chart {
   display: grid;
   gap: calc(var(--spacing) * 16);
