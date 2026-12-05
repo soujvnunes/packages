@@ -2,6 +2,11 @@ import { createBaseConfig } from '@soujvnunes/eslint-config'
 
 export default createBaseConfig({
   ignores: ['**/*.md', '**/*.d.ts', '.changeset/**', '**/storybook-static/**'],
+  tailwindCwd: 'ui',
+  tailwindEntryPoint: '.storybook/theme.css',
+  design: {},
+  classMergeName: 'cn',
+  ignoreClasses: ['^sb-unstyled$', '^foundations-(block|swatch)$'],
   extend: [
     {
       files: [
