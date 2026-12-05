@@ -58,6 +58,10 @@ describe('Bar', () => {
     expect(classes).toEqual(expect.arrayContaining(['justify-start', 'flex-wrap']))
     expect(classes).not.toContain('justify-center')
   })
+  it('pads its rows 8 above and below, so a row that wraps keeps off the bottom border', () => {
+    const { container } = render(<Bar />)
+    expect(classesOf(container.firstElementChild)).toContain('py-8')
+  })
   it('drops the uppercase and the tracking of the Button label, so its text reads as written', () => {
     const { container } = render(<Bar />)
     const classes = classesOf(container.firstElementChild)
