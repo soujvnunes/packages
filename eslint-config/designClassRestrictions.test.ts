@@ -209,6 +209,7 @@ describe('designClassRestrictions', () => {
       'lg:max-w-prose',
       'hover:lg:max-w-screen-md',
       'max-w-xl!',
+      'max-w-(--page)',
     ])('flags %s', (className) => expect(flags('namedCap', className)).toBe(true))
     it.each([
       'max-w-full',

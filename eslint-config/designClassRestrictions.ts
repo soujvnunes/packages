@@ -66,7 +66,7 @@ const offScalePattern = (sign: string, utilities: readonly string[], units: read
 const SPACING_PATTERN = offScalePattern('-?', SPACING_UTILITIES, SPACING_UNITS)
 const SIZING_PATTERN = offScalePattern('', SIZING_UTILITIES, SIZING_UNITS)
 const OPACITY_PATTERN = `${CLASS_START}${anyOf(COLOUR_UTILITIES)}-(?:[a-zA-Z0-9-]+|\\([^)\\s]+\\))/(?:\\d+(?:\\.\\d+)?|\\[[^\\]\\s]+\\]|\\([^)\\s]+\\))${CLASS_END}`
-const NAMED_CAP_PATTERN = `${CLASS_START}max-w-(?!${anyOf(UNBOUNDED_CAPS)}${CLASS_END})(?!\\d+(?:\\.\\d+)?(?:/\\d+)?${CLASS_END})(?=[a-zA-Z0-9])${CLASS_VALUE}${CLASS_END}`
+const NAMED_CAP_PATTERN = `${CLASS_START}max-w-(?!${anyOf(UNBOUNDED_CAPS)}${CLASS_END})(?!\\d+(?:\\.\\d+)?(?:/\\d+)?${CLASS_END})(?!\\[)${CLASS_VALUE}${CLASS_END}`
 const COLUMN_OR_FRACTION_PATTERN = `${CLASS_START}(?:col-(?:span|start|end)-\\d+|grid-cols-(?:[4-9]|[1-9]\\d+|subgrid)|${anyOf(SIZING_UTILITIES)}-\\d+/\\d+)${CLASS_END}`
 export const DESIGN_CLASS_RESTRICTIONS = {
   responsiveVariant: {
