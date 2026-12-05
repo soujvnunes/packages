@@ -15,7 +15,7 @@ jobs:
   chromatic:
     if: ${{ !startsWith(github.ref, 'refs/heads/dependabot/') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -27,6 +27,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: chromaui/action@2b75e3340bcec86b4ae38c6a10f14831114e8137
+        env:
+          STORYBOOK_VERIFY_TIMEOUT: 1200000
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           workingDir: ui
