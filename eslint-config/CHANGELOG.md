@@ -1,5 +1,12 @@
 # @soujvnunes/eslint-config
 
+## 0.13.0
+
+### Minor Changes
+
+- 3f8a7bf: `createBaseConfig` now takes `tailwindEntryPoint`, `design`, `allowArbitraryClasses`, `classMergeName`, `tailwindCwd` and `ignoreClasses`, so a package with no Next.js app runs the class rules too, and the Next preset keeps the rule set it had. Four refusals are new on both presets: `forwardRef` (an import or a call), `useContext` (an import or a call), a JSX element named by a member that ends in `.Provider` on an object whose name ends in `Context`, and a class that sets a property in brackets such as `[mask-type:alpha]` unless `allowArbitraryClasses` names the property. A repository meets the four at its upgrade and moves to `ref` as a prop, `use` and the context as its own provider in the same change.
+- 9026740: The design class rules now hold every number to one of three unit sets. Spacing utilities take 0 and 4 to 96 in steps of 4, sizing utilities also take the layout units (84, 116, 136, 188, 220, 304, 356, 488, 576, 792, 932, 1280), `max-w-488` and `max-w-1280` pass while a named cap such as `max-w-xl` is still refused, and a width from a column count (`col-span-8`, `grid-cols-12`) or a fraction (`w-1/2`) is refused. A repository on the earlier scale (0, 4, 8, 12, 16, 24, 40, 64, 104 and 168, with every `max-w-*` refused) meets new refusals when it upgrades, and adopts the sets in the same change.
+
 ## 0.12.0
 
 ### Minor Changes
