@@ -20,7 +20,8 @@
   },
   "type": "module",
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./.storybook/stylesheets.ts"
   ],
   "exports": {
     ".": {
