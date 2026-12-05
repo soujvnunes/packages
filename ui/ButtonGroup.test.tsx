@@ -89,6 +89,16 @@ describe('ButtonGroup', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Bids', 'History'])
     expect(screen.queryByRole('group')).toBeNull()
   })
+  it('lets the class of its asChild element win over its own through cn, so a product padding is never lost to stylesheet order', () => {
+    render(
+      <ButtonGroup asChild>
+        <div role="tablist" aria-label="Lot" className="p-8" />
+      </ButtonGroup>,
+    )
+    const list = screen.getByRole('tablist', { name: 'Lot' })
+    expect(list.classList.contains('p-8')).toBe(true)
+    expect(list.classList.contains('p-12')).toBe(false)
+  })
   it('lets a product class win over its own through cn, and passes the remaining div props through', () => {
     render(<ButtonGroup aria-label="Sort" className="p-8" title="Sort the lots" />)
     const group = screen.getByRole('group', { name: 'Sort' })
