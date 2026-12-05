@@ -1,21 +1,19 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import { StepLadder } from './StepLadder'
+import { UNITS } from './units'
 
 <Meta title="Foundations/Spacing" />
 
 # Spacing
 
-Padding, gap, margin and inset take one of nine steps: 4, 8, 12, 16, 24, 40, 64, 104 and 168. Nothing below 4 and nothing above 168. The theme sets the spacing base to one pixel in rem, so the class number is the pixel value (`gap-8`, `px-24`, `mt-104`), and browser zoom and the reader's font size still scale every step.
+Padding, gap, margin and inset take a general unit: 4 to 96 in steps of 4, twenty-four values, each named by its number. Nothing sits below 4, and no spacing sits above 96, since a layout unit is never spacing. The theme sets the spacing base to one pixel in rem, so the class number is the pixel value (`gap-8`, `px-24`, `py-48`), and browser zoom and the reader's font size still scale every one of them. Each bar below is drawn from that base.
 
-<StepLadder />
-
-The names (3xs to 3xl) are the names of the Figma variables. Code writes the number: `px-24`, never `px-md`.
+<StepLadder label="The general units, 4 to 96" units={UNITS.general} />
 
 ## Usage
 
-- 4 and 8 sit inside a control, such as an icon beside its label.
-- 12 and 16 sit between the controls of one group.
-- 24 and 40 sit between groups and around a card's content.
-- 64 to 168 sit between the sections of a page.
-- Space siblings with a `gap` on the parent. A `mt-*` on one child is a decision the next child does not share.
-- A number off the list is a new design decision: `gap-5` compiles, but the scale holds by review.
+- **Pick the value by the distance's job.** 4 and 8 sit inside a control (an icon beside its label), 12 and 16 between the controls of one group, 24 to 48 between groups and around a card's content.
+- **The space between a page's sections is block padding on the section,** a general unit up to `py-96`, since no spacer element exists to carry a distance.
+- **A gap, not a margin, between siblings.** `gap-16` on the parent spaces every child the same, and a `mt-*` on one child is a decision the next child does not share.
+- **A value a control derives is never a typed class.** The pull that draws an icon slot back into its button's padding comes from the skeleton's own variables.
+- **A number off the list is a new design decision.** `gap-5` and `p-10` still compile to 5 and 10 pixels, and the lint refuses them.

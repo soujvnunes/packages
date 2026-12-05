@@ -1,0 +1,81 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Examples from './PageLayout.stories'
+
+<Meta title="Foundations/PageLayout" />
+
+export const FRAME = { inline: false, height: '360px' }
+
+# Page layout
+
+No column count sets a width: each block sizes itself from the layout units. `body` holds three children, the app header, one `main` and the app footer. `main` is a centred, wrapping flex row that carries the page's padding and gap, with no cap and no columns, and the hero, the sections, the articles and the aside are its children.
+
+```tsx
+<main className="flex flex-wrap justify-center gap-8 px-16 lg:gap-16 lg:px-32">{children}</main>
+```
+
+The padding is 16, then 32 from `lg`, and the gap 8, then 16, on both axes. Each example below is a story of its own, drawn in a frame here and checked at 320 and at 1024, so open a story to see it at the full width of a screen.
+
+## `main` alone
+
+Blocks that hug their content share the row and wrap when the width runs out.
+
+<Canvas of={Examples.MainAlone} story={FRAME} />
+
+## A block that owns its row
+
+A block that owns its row is `w-full`, capped or not, and `justify-center` centres a capped one: `w-full max-w-792`.
+
+<Canvas of={Examples.OwnRow} story={FRAME} />
+
+## A section beside an aside
+
+Blocks share a row from `lg`. The one that gives way grows and shrinks under its cap, and the other holds its unit. 1280 may cap the live area or a part of it, and no rule makes it the page cap.
+
+```tsx
+<section className="min-w-0 grow basis-full max-w-1280 lg:basis-0">{articles}</section>
+<aside className="w-full lg:w-488 lg:shrink-0">{aside}</aside>
+```
+
+<Canvas of={Examples.SectionBesideAside} story={FRAME} />
+
+## An equal split inside a block
+
+`grid-cols-2`, `grid-cols-3` and `flex-1` divide a block whose own width is already set. A child of such a grid spans one track or `col-span-full`, never a count.
+
+<Canvas of={Examples.EqualSplit} story={FRAME} />
+
+## The dialog
+
+The backdrop covers the screen, the element inside it is a flex box with the page's own padding on both axes, and the content fills the phone with the same margin as `main` and from there stops at 488, with no class at the switch. The content is never taller than the padded box, so a dialog taller than the screen scrolls inside it and its top stays in reach. A wide dialog takes `max-w-792`.
+
+```tsx
+<div className="fixed inset-0 bg-backdrop">
+  <div className="flex h-full items-center justify-center px-16 py-16 lg:px-32 lg:py-32">
+    <div role="dialog" className="max-h-full w-full max-w-488 overflow-y-auto">
+      {content}
+    </div>
+  </div>
+</div>
+```
+
+<Canvas of={Examples.DialogExample} story={FRAME} />
+
+## The rail
+
+A desktop rail is an `aside` child of `main` at 304, and collapsed it takes 84. The routed content beside it is one flex box that fills the rest and repeats the row of `main`. The story draws both states one above the other, each row standing in for `main`, since a screen holds one `main`.
+
+```tsx
+<aside className="max-lg:hidden lg:w-304 lg:shrink-0 lg:data-[state=collapsed]:w-84">{rail}</aside>
+<div className="flex min-w-0 grow basis-full flex-wrap justify-center gap-8 lg:basis-0 lg:gap-16">
+  {routedContent}
+</div>
+```
+
+<Canvas of={Examples.Rail} story={FRAME} />
+
+## Rules
+
+- **A second `main` breaks the landmark.** A page renders sections, never a `main` of its own.
+- **A wrapper between `main` and a block loses the shared row.** Drop the wrapper, or make it a flex box that repeats the row of `main`, as the rail's routed content does.
+- **A band of colour is a `w-full` block that paints its own background,** which stops at the padding of `main`. It never reaches past it with a negative margin.
+- **Flex lays out the page and the inside of a container, and a grid is an equal split inside a block.**
