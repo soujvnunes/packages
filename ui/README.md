@@ -1,7 +1,6 @@
 # @soujvnunes/ui
 
-Unstyled React component skeletons: markup, props, accessibility and Tailwind classes that read CSS custom properties, with no colour of their own.
-A product themes them by mapping those properties to its own tokens, or takes the default theme the package ships.
+Unstyled React component skeletons: markup, props, accessibility and Tailwind classes that read CSS custom properties, with no colour of their own. A product themes them by mapping those properties to its own tokens, or takes the default theme the package ships.
 
 ## Install
 
@@ -77,7 +76,7 @@ import { Icon, type IconNode } from '@soujvnunes/ui'
 
 const CHECK: IconNode = [['path', { d: 'M20 6 9 17l-5-5', key: 'check' }]]
 
-<Icon iconNode={CHECK} size={16} aria-label="Done" />
+export const Done = () => <Icon iconNode={CHECK} size={16} aria-label="Done" />
 ```
 
 ### Button
@@ -105,11 +104,13 @@ A Button with `interactive={false}` takes no pointer events and leaves the tab o
 The hover look of a Button and the hover border of an Input apply on hover-capable pointers alone, since Tailwind wraps its `hover:` variant in `@media (hover: hover)`, so a touch screen never shows them. The pressed look of `stateful` follows the attributes above and is not tied to hover.
 
 ```tsx
-import { Button, Icon } from '@soujvnunes/ui'
+import { Badge, Button } from '@soujvnunes/ui'
 
-<Button tone="main" size="lg" endItem={<Icon iconNode={CHECK} size="control" />}>
-  Place a bid
-</Button>
+export const PlaceBid = () => (
+  <Button tone="main" size="lg" endItem={<Badge tone="main">14</Badge>}>
+    Place a bid
+  </Button>
+)
 ```
 
 ### Input
@@ -119,7 +120,7 @@ A `label` around an `input`, built from the Button, so it takes the same `size` 
 ```tsx
 import { Input } from '@soujvnunes/ui'
 
-<Input aria-label="Plate" kind="fullWidth" placeholder="ABC1D23" />
+export const Plate = () => <Input aria-label="Plate" kind="fullWidth" placeholder="ABC1D23" />
 ```
 
 ### Badge
@@ -129,7 +130,7 @@ A `span` in the `sm` Button, with `tone`, `startItem`, `endItem` and the native 
 ```tsx
 import { Badge } from '@soujvnunes/ui'
 
-<Badge tone="success">Open</Badge>
+export const Status = () => <Badge tone="success">Open</Badge>
 ```
 
 ### Bar
@@ -137,16 +138,16 @@ import { Badge } from '@soujvnunes/ui'
 A `div` at least 64 high, a row that wraps, for a header or a toolbar. `asChild` puts its class on the child instead, such as a `header`.
 
 ```tsx
-import { Bar, Button, Icon } from '@soujvnunes/ui'
+import { Bar, Button } from '@soujvnunes/ui'
 
-<Bar asChild>
-  <header>
-    <h1>Lots</h1>
-    <Button kind="icon" aria-label="Search">
-      <Icon iconNode={SEARCH} size="control" />
-    </Button>
-  </header>
-</Bar>
+export const Header = () => (
+  <Bar asChild>
+    <header>
+      <h1>Lots</h1>
+      <Button tone="main">Sell a car</Button>
+    </header>
+  </Bar>
+)
 ```
 
 ### Field
@@ -156,9 +157,11 @@ A labelled row around a control. `label` is required, `hint` is the help text, a
 ```tsx
 import { Field, Input } from '@soujvnunes/ui'
 
-<Field label="Max bid" hint="At least R$ 51.000" error={error}>
-  {(control) => <Input {...control} name="bid" kind="fullWidth" inputMode="numeric" />}
-</Field>
+export const MaxBid = ({ error }: { error?: string }) => (
+  <Field label="Max bid" hint="At least R$ 51.000" error={error}>
+    {(control) => <Input {...control} name="bid" kind="fullWidth" inputMode="numeric" />}
+  </Field>
+)
 ```
 
 ### ButtonGroup
@@ -168,10 +171,12 @@ A `div` with `role="group"` that joins the Buttons inside it into one capsule. `
 ```tsx
 import { Button, ButtonGroup } from '@soujvnunes/ui'
 
-<ButtonGroup>
-  <Button>Day</Button>
-  <Button>Week</Button>
-</ButtonGroup>
+export const Range = () => (
+  <ButtonGroup>
+    <Button>Day</Button>
+    <Button>Week</Button>
+  </ButtonGroup>
+)
 ```
 
 ### Card
@@ -181,20 +186,24 @@ An `article` named by its `CardTitle` and described by its `CardDescription`, wh
 ```tsx
 import { Button, Card, CardDescription, CardTitle } from '@soujvnunes/ui'
 
-<Card>
-  <CardTitle className="text-title">Lot 12, Fusca 1973</CardTitle>
-  <CardDescription className="text-body">Open until 20h, with 14 bids so far.</CardDescription>
-  <Button tone="main">Place a bid</Button>
-</Card>
+export const Lot = () => (
+  <Card>
+    <CardTitle className="text-title">Lot 12, Fusca 1973</CardTitle>
+    <CardDescription className="text-body">Open until 20h, with 14 bids so far.</CardDescription>
+    <Button tone="main">Place a bid</Button>
+  </Card>
+)
 
-<Card>
-  {(props) => (
-    <section {...props}>
-      <CardTitle>{(title) => <h3 {...title}>Lot 13, Opala 1979</h3>}</CardTitle>
-      <CardDescription>Opens tomorrow at 9h.</CardDescription>
-    </section>
-  )}
-</Card>
+export const UpcomingLot = () => (
+  <Card>
+    {(props) => (
+      <section {...props}>
+        <CardTitle>{(title) => <h3 {...title}>Lot 13, Opala 1979</h3>}</CardTitle>
+        <CardDescription>Opens tomorrow at 9h.</CardDescription>
+      </section>
+    )}
+  </Card>
+)
 ```
 
 ### Typography
@@ -204,9 +213,11 @@ A `p` set in one of the eight type variants, `footnote`, `label`, `legend`, `bod
 ```tsx
 import { Typography } from '@soujvnunes/ui'
 
-<Typography variant="heading" asChild>
-  <h1>Classic cars closing this week</h1>
-</Typography>
+export const Title = () => (
+  <Typography variant="heading" asChild>
+    <h1>Classic cars closing this week</h1>
+  </Typography>
+)
 ```
 
 ## Storybook
