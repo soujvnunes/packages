@@ -416,6 +416,18 @@ describe('Button', () => {
     expect(classes).toContain('px-8')
     expect(classes).not.toContain('px-(--button-px)')
   })
+  it('lets a class on the child of asChild replace its own of the same group, as a className prop does', () => {
+    render(
+      <Button asChild>
+        <a href="#lot-12" className="px-8">
+          Lot 12
+        </a>
+      </Button>,
+    )
+    const classes = classesOf(screen.getByRole('link', { name: 'Lot 12' }))
+    expect(classes).toContain('px-8')
+    expect(classes).not.toContain('px-(--button-px)')
+  })
   it('passes the remaining button props through to the root', () => {
     render(
       <Button name="intent" value="bid" aria-describedby="hint">

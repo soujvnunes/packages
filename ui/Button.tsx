@@ -135,6 +135,8 @@ const isFocusTag = (tag: unknown): tag is keyof typeof TAKES_FOCUS =>
   typeof tag === 'string' && Object.hasOwn(TAKES_FOCUS, tag)
 const takesFocus = (child: React.ReactNode) =>
   isValidElement<FocusProps>(child) && isFocusTag(child.type) && TAKES_FOCUS[child.type](child.props)
+const classNameOf = (child: React.ReactNode) =>
+  isValidElement<{ className?: string }>(child) ? child.props.className : undefined
 const ButtonSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Button')
 const ButtonSlottable = createSlottable('Button')
 const ItemSlot = createSlot('ButtonItem')
@@ -190,27 +192,22 @@ export const Button = ({
   ...rest
 }: ButtonProps) => {
   const { hasItems, leading, trailing } = itemsOf(kind, startItem, endItem)
-  const rootProps = {
-    'data-slot': dataSlot,
-    className: cn(
-      buttonVariants({
-        size,
-        kind,
-        inset: INSETS[kind][hasItems ? 'items' : 'bare'],
-        tone: tone ?? 'none',
-        interactive,
-        stateful,
-      }),
-      className,
-    ),
-  }
+  const variantClasses = buttonVariants({
+    size,
+    kind,
+    inset: INSETS[kind][hasItems ? 'items' : 'bare'],
+    tone: tone ?? 'none',
+    interactive,
+    stateful,
+  })
   if (asChild) {
     return (
       <ButtonSlot
         type={type}
         tabIndex={!interactive && takesFocus(children) ? -1 : undefined}
         {...rest}
-        {...rootProps}>
+        data-slot={dataSlot}
+        className={cn(variantClasses, className, classNameOf(children))}>
         {leading}
         <ButtonSlottable>{children}</ButtonSlottable>
         {trailing}
@@ -218,7 +215,12 @@ export const Button = ({
     )
   }
   return (
-    <button type={type ?? 'button'} tabIndex={interactive ? undefined : -1} {...rest} {...rootProps}>
+    <button
+      type={type ?? 'button'}
+      tabIndex={interactive ? undefined : -1}
+      {...rest}
+      data-slot={dataSlot}
+      className={cn(variantClasses, className)}>
       {leading}
       {children}
       {trailing}
