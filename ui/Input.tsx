@@ -16,7 +16,7 @@ type InputProps = Omit<React.ComponentProps<'input'>, 'size' | 'className' | 'ch
   children?: never
 }
 const rootVariants = cva(
-  'cursor-text tracking-normal normal-case border-(--input-border-color) hover:border-(--input-border-color--hover) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current has-[:disabled]:pointer-events-none',
+  'cursor-text tracking-normal normal-case border-(--input-border-color) hover:border-(--input-border-color--hover) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current has-[:disabled]:pointer-events-none has-[:disabled]:text-(--color-neutral-60) has-[:disabled]:border-(--color-neutral-40)',
   { variants: { toned: { true: '', false: 'text-(--input-text-color)' } } },
 )
 export const Input = ({

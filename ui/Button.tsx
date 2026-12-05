@@ -39,6 +39,14 @@ const PRESSED_CLASSES = {
   error:
     'aria-pressed:bg-(--button-error-background-color--hover) aria-selected:bg-(--button-error-background-color--hover) data-[state=active]:bg-(--button-error-background-color--hover)',
 } satisfies Record<ButtonTone, string>
+const DISABLED_CLASSES = {
+  none: 'disabled:text-(--color-neutral-60) aria-disabled:text-(--color-neutral-60)',
+  main: 'disabled:text-(--color-main-text-60) aria-disabled:text-(--color-main-text-60)',
+  accent: 'disabled:text-(--color-accent-text-60) aria-disabled:text-(--color-accent-text-60)',
+  success: 'disabled:text-(--color-success-text-60) aria-disabled:text-(--color-success-text-60)',
+  warning: 'disabled:text-(--color-warning-text-60) aria-disabled:text-(--color-warning-text-60)',
+  error: 'disabled:text-(--color-error-text-60) aria-disabled:text-(--color-error-text-60)',
+} satisfies Record<ButtonTone | 'none', string>
 const buttonVariants = cva('box-border gap-(--button-gap) border text-label uppercase', {
   variants: {
     size: { sm: 'button-size-sm', md: 'button-size-md', lg: 'button-size-lg' },
@@ -69,6 +77,11 @@ const buttonVariants = cva('box-border gap-(--button-gap) border text-label uppe
     stateful: { true: '', false: '' },
   },
   compoundVariants: [
+    ...(['none', ...BUTTON_TONES] as const).map((tone) => ({
+      interactive: true,
+      tone,
+      className: DISABLED_CLASSES[tone],
+    })),
     ...BUTTON_TONES.map((tone) => ({ interactive: true, tone, className: HOVER_CLASSES[tone] })),
     ...BUTTON_TONES.map((tone) => ({
       interactive: true,

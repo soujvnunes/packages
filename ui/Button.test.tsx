@@ -276,6 +276,31 @@ describe('Button', () => {
       expect.arrayContaining(['disabled:pointer-events-none', 'aria-disabled:pointer-events-none']),
     )
   })
+  it.each(BUTTON_TONES)(
+    'dims the text of a disabled %s button to the 60 step of its role text, so a person sees it will not respond',
+    (tone) => {
+      render(
+        <Button tone={tone} disabled>
+          Bid
+        </Button>,
+      )
+      expect(classesOf(screen.getByRole('button'))).toEqual(
+        expect.arrayContaining([
+          `disabled:text-(--color-${tone}-text-60)`,
+          `aria-disabled:text-(--color-${tone}-text-60)`,
+        ]),
+      )
+    },
+  )
+  it('dims the text of a disabled button with no tone to the 60 step of neutral', () => {
+    render(<Button disabled>Bid</Button>)
+    expect(classesOf(screen.getByRole('button'))).toEqual(
+      expect.arrayContaining([
+        'disabled:text-(--color-neutral-60)',
+        'aria-disabled:text-(--color-neutral-60)',
+      ]),
+    )
+  })
   it('renders the child element with asChild, carrying its classes, its slot and the items', () => {
     render(
       <Button asChild tone="main" startItem="A" className="col-span-full">

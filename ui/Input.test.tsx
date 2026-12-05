@@ -11,6 +11,11 @@ const rootOf = (input: HTMLElement) => {
   if (!root) throw new Error('The input root is missing.')
   return root
 }
+const DISABLED_ROOT_CLASSES = [
+  'has-[:disabled]:pointer-events-none',
+  'has-[:disabled]:text-(--color-neutral-60)',
+  'has-[:disabled]:border-(--color-neutral-40)',
+]
 afterEach(cleanup)
 describe('Input', () => {
   it('renders a label with the input slot around a text field named by its aria-label', () => {
@@ -100,7 +105,7 @@ describe('Input', () => {
     render(<Input aria-label="Plate" disabled />)
     const input = screen.getByRole('textbox')
     expect(input.matches(':disabled')).toBe(true)
-    expect(classesOf(rootOf(input))).toContain('has-[:disabled]:pointer-events-none')
+    expect(classesOf(rootOf(input))).toEqual(expect.arrayContaining(DISABLED_ROOT_CLASSES))
     expect(rootOf(input).querySelector(':disabled')).toBe(input)
   })
   it('reflects a disabling fieldset on its root, since the input inside it matches :disabled too', () => {
@@ -112,7 +117,7 @@ describe('Input', () => {
     const input = screen.getByRole('textbox')
     expect(input.hasAttribute('disabled')).toBe(false)
     expect(input.matches(':disabled')).toBe(true)
-    expect(classesOf(rootOf(input))).toContain('has-[:disabled]:pointer-events-none')
+    expect(classesOf(rootOf(input))).toEqual(expect.arrayContaining(DISABLED_ROOT_CLASSES))
     expect(rootOf(input).querySelector(':disabled')).toBe(input)
   })
   it('renders the items around the input, with a unit read by assistive technology', () => {
