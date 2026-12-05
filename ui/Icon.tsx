@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { createSlot } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
-import { cn } from './cn'
+import { cn } from './cn.js'
 type IconElementName = 'circle' | 'ellipse' | 'g' | 'line' | 'path' | 'polygon' | 'polyline' | 'rect'
 export type IconNode = [elementName: IconElementName, attrs: Record<string, string>][]
 export const ICON_SIZES = [
