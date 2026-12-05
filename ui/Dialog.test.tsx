@@ -55,4 +55,19 @@ describe('Dialog', () => {
     expect(screen.getByTestId('overlay')).toBeTruthy()
     expect(screen.getByRole('dialog')).toBeTruthy()
   })
+  it('refuses a Dialog with no onOpenChange at the type level, since the always-open root has no other way out', () => {
+    render(
+      // @ts-expect-error the root is always open, so it needs onOpenChange
+      <Dialog>
+        <Portal>
+          <Overlay>
+            <Content>
+              <Title>Place a bid</Title>
+            </Content>
+          </Overlay>
+        </Portal>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
 })
