@@ -73,7 +73,7 @@ export const States: Story = {
 export const InFieldset: Story = {
   render: (args) => (
     <fieldset disabled className="flex flex-col items-start gap-16">
-      <legend className="text-legend">A disabled fieldset</legend>
+      <legend className="mb-16 text-legend">A disabled fieldset</legend>
       <Input {...args} aria-label="Plate in a disabled fieldset" />
     </fieldset>
   ),
