@@ -134,7 +134,8 @@ const TAKES_FOCUS = {
 const isFocusTag = (tag: unknown): tag is keyof typeof TAKES_FOCUS =>
   typeof tag === 'string' && Object.hasOwn(TAKES_FOCUS, tag)
 const takesFocus = (child: React.ReactNode) =>
-  isValidElement<FocusProps>(child) && isFocusTag(child.type) && TAKES_FOCUS[child.type](child.props)
+  isValidElement<FocusProps>(child) &&
+  (child.props.href !== undefined || (isFocusTag(child.type) && TAKES_FOCUS[child.type](child.props)))
 const classNameOf = (child: React.ReactNode) =>
   isValidElement<{ className?: string }>(child) ? child.props.className : undefined
 const ButtonSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Button')

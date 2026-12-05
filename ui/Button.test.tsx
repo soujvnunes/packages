@@ -268,6 +268,15 @@ describe('Button', () => {
     expect(link.tabIndex).toBe(-1)
     expect(classesOf(link).filter((name) => name.startsWith('focus-visible:'))).toEqual([])
   })
+  it('takes a router link component it wraps out of the tab order when not interactive, since its type is no tag', () => {
+    const RouterLink = ({ href, ...props }: React.ComponentProps<'a'>) => <a href={href} {...props} />
+    render(
+      <Button asChild interactive={false}>
+        <RouterLink href="/lots">Lots</RouterLink>
+      </Button>,
+    )
+    expect(screen.getByRole('link', { name: 'Lots' }).tabIndex).toBe(-1)
+  })
   it('leaves a wrapped link in the tab order when interactive, and sets no tabindex on a span it wraps', () => {
     const { rerender } = render(
       <Button asChild>
