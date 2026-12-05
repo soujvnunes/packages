@@ -3,6 +3,7 @@ import { createSlot, createSlottable } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
 import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
+import { rendersNothing } from './rendersNothing.js'
 export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 export const BUTTON_KINDS = ['text', 'icon', 'card', 'fullWidth'] as const
 export const BUTTON_TONES = ['main', 'accent', 'success', 'warning', 'error'] as const
@@ -140,8 +141,6 @@ const takesFocus = (child: React.ReactNode) =>
 const ButtonSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Button')
 const ButtonSlottable = createSlottable('Button')
 const ItemSlot = createSlot('ButtonItem')
-const rendersNothing = (item: React.ReactNode) =>
-  item === undefined || item === null || typeof item === 'boolean' || item === ''
 const isSlottable = (item: React.ReactNode): item is React.ReactElement<object> =>
   isValidElement(item) && item.type !== Fragment
 type ItemProps = { side: ItemSide; kind: ButtonKind; twin: boolean; item: React.ReactNode }
