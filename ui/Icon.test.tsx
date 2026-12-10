@@ -1,7 +1,7 @@
 import { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import { type MockInstance, afterEach, describe, expect, it, vi } from 'vitest'
-import { ICON_SIZES, Icon, type IconNode } from './Icon'
+import { ICON_SIZES, Icon, type IconNode, type IconSize } from './Icon'
 const NODES = {
   check: [['path', { d: 'M20 6 9 17l-5-5', key: 'check' }]],
   plus: [
@@ -11,8 +11,9 @@ const NODES = {
 } satisfies Record<string, IconNode>
 type ProductIconProps = Omit<React.ComponentProps<'svg'>, 'children'> & {
   name: keyof typeof NODES
-  size?: (typeof ICON_SIZES)[number]
+  size?: IconSize
 }
+const UNITS = ICON_SIZES.filter((size): size is Exclude<IconSize, 'control'> => size !== 'control')
 const ProductIcon = ({ name, ...props }: ProductIconProps) => <Icon iconNode={NODES[name]} {...props} />
 const rootOf = (container: HTMLElement) => {
   const root = container.querySelector('[data-slot="icon"]')
@@ -35,17 +36,34 @@ describe('Icon', () => {
       'M12 5v14',
     ])
   })
-  it('defaults to the md size', () => {
+  it('defaults to a 24 box', () => {
     const { container } = render(<ProductIcon name="check" />)
-    expect(rootOf(container).getAttribute('data-size')).toBe('md')
+    expect(rootOf(container).getAttribute('class')).toBe('size-24')
   })
-  it.each(ICON_SIZES)(
-    'carries the %s size as its data-size attribute, for the stylesheet to read',
-    (size) => {
-      const { container } = render(<ProductIcon name="check" size={size} />)
-      expect(rootOf(container).getAttribute('data-size')).toBe(size)
-    },
-  )
+  it('takes every general unit from 4 to 96 in steps of 4, and the icon box of a control', () => {
+    expect(UNITS).toEqual(Array.from({ length: 24 }, (_, index) => (index + 1) * 4))
+    expect(ICON_SIZES).toContain('control')
+  })
+  it.each(UNITS)('sizes its box to the %s unit with a class, since no stylesheet ships', (size) => {
+    const { container } = render(<ProductIcon name="check" size={size} />)
+    expect(rootOf(container).getAttribute('class')).toBe(`size-${size}`)
+  })
+  it('reads the icon box of the control around it at the control size', () => {
+    const { container } = render(<ProductIcon name="check" size="control" />)
+    expect(rootOf(container).getAttribute('class')).toBe('size-(--button-icon-size)')
+  })
+  it('lets a product size class replace its own, so className wins over the size', () => {
+    const { container } = render(<ProductIcon name="check" size={20} className="size-32" />)
+    expect(rootOf(container).getAttribute('class')).toBe('size-32')
+  })
+  it('keeps its stroke at its own width whatever its size, so a large icon draws no heavier line', () => {
+    const { container } = render(<ProductIcon name="plus" size={96} />)
+    const shapes = [...rootOf(container).querySelectorAll('path')]
+    expect(shapes.map((shape) => shape.getAttribute('vector-effect'))).toEqual([
+      'non-scaling-stroke',
+      'non-scaling-stroke',
+    ])
+  })
   it('stays hidden from assistive technology when it has no label, since it only decorates', () => {
     const { container } = render(<ProductIcon name="check" />)
     expect(rootOf(container).getAttribute('aria-hidden')).toBe('true')
@@ -90,7 +108,7 @@ describe('Icon', () => {
   it('passes className and the remaining svg props through to the root', () => {
     const { container } = render(<ProductIcon name="check" className="text-main" strokeWidth={1.5} />)
     const root = rootOf(container)
-    expect(root.getAttribute('class')).toBe('text-main')
+    expect(root.getAttribute('class')).toBe('size-24 text-main')
     expect(root.getAttribute('stroke-width')).toBe('1.5')
   })
   it('hands its ref to the svg root, so a ref or a trigger wrapping the icon gets the element', () => {
@@ -140,9 +158,9 @@ describe('Icon', () => {
     rerender(<Icon iconNode={[line, circle]} />)
     expect(root.querySelector('circle')).toBe(circleElement)
   })
-  it('gives the slot, size and accessibility attributes to a product svg passed with asChild', () => {
+  it('gives the slot, size class and accessibility attributes to a product svg passed with asChild', () => {
     render(
-      <Icon asChild size="lg" aria-label="Logo" className="text-main">
+      <Icon asChild size={40} aria-label="Logo" className="text-main">
         <svg viewBox="0 0 10 10" className="fill-current">
           <circle cx="5" cy="5" r="4" />
         </svg>
@@ -150,9 +168,13 @@ describe('Icon', () => {
     )
     const root = screen.getByRole('img', { name: 'Logo' })
     expect(root.getAttribute('data-slot')).toBe('icon')
-    expect(root.getAttribute('data-size')).toBe('lg')
+    expect(root.getAttribute('data-size')).toBeNull()
     expect(root.getAttribute('viewBox')).toBe('0 0 10 10')
-    expect(root.getAttribute('class')?.split(' ').sort()).toEqual(['fill-current', 'text-main'])
+    expect(root.getAttribute('class')?.split(' ').sort()).toEqual([
+      'fill-current',
+      'size-40',
+      'text-main',
+    ])
     expect(root.querySelector('circle')).not.toBeNull()
   })
 })

@@ -98,8 +98,10 @@ describe('createBaseConfig', () => {
     expect(plugins).not.toHaveProperty('@next/next')
     expect(plugins).not.toHaveProperty('jsx-a11y')
   })
-  it('stays on the built-in resolver, so a library needs no resolver wiring', () => {
-    expect(mainBlock(createBaseConfig()).settings).toEqual({})
+  it('wires the import-x node resolver as an object, so a package whose types import other packages never loads a resolver by bare name', () => {
+    expect(mainBlock(createBaseConfig()).settings).toEqual({
+      'import-x/resolver-next': [expect.objectContaining({ name: 'eslint-plugin-import-x:node' })],
+    })
   })
   it('skips the Next file-convention exemption, which only applies to an app', () => {
     const override = createBaseConfig().find((entry) =>
@@ -883,7 +885,7 @@ describe('base config with an entry point and no Next.js', () => {
     expect(
       Object.keys(block.rules ?? {}).filter((name) => name.startsWith('better-tailwindcss/')),
     ).toEqual([])
-    expect(block.settings).toEqual({})
+    expect(block.settings).not.toHaveProperty('better-tailwindcss')
     expect(selectorsOf(block)).not.toEqual(
       expect.arrayContaining([expect.stringContaining("callee.name='cn'")]),
     )

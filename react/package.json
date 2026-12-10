@@ -54,9 +54,9 @@
     }
   },
   "devDependencies": {
-    "@types/react": "^19.2.0",
+    "@types/react": "^19.3.3",
     "motion": "^11.18.0",
-    "react": "^19.2.0"
+    "react": "^19.3.1"
   },
   "publishConfig": {
     "access": "public"

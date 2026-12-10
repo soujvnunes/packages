@@ -24,3 +24,32 @@ export default createConfig({ ignoreFiles: ['app/tailwind.config.css'] })
 ```
 
 `rules` you pass merge onto the base; any other [Stylelint option](https://stylelint.io/user-guide/configure) (e.g. `ignoreFiles`) replaces. Peer: `stylelint >=16`, which needs Node 20.19 or newer.
+
+The base also lets a nested rule and an `@supports` block sit inside `@utility`, where the standard config would report a missing scoping root and a declaration out of place.
+
+## Keep looks out of the stylesheet
+
+`refuseLooks`, in the second argument, turns on `soujvnunes/no-stylesheet-look`. A look belongs in a utility class on the element, so under a selector that holds an attribute or a class, inside an `@scope` whose prelude holds one, and anywhere inside `@utility`, the rule allows custom properties only, and it refuses `@apply` everywhere. `:root`, element selectors, `@theme`, `@custom-variant`, `@source` and `@property` pass, and so do `@media` and `@supports` around them.
+
+```js
+// stylelint.config.mjs
+import { createConfig } from '@soujvnunes/stylelint-config'
+
+export default createConfig({}, { refuseLooks: true })
+```
+
+This passes, since it sets theme values:
+
+```css
+[data-tone='main'] {
+  --color-neutral: var(--palette-main-on);
+}
+```
+
+This is refused with `Unexpected "color: red" under an attribute or class selector or inside @utility. Write a look as a utility class on the element.`:
+
+```css
+[data-tone='main'] {
+  color: red;
+}
+```

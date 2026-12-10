@@ -20,15 +20,13 @@
   },
   "type": "module",
   "sideEffects": [
-    "*.css",
-    "./.storybook/stylesheets.ts"
+    "*.css"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./*": {
       "types": "./dist/*.d.ts",
@@ -45,10 +43,13 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "^1.5.0"
+    "@radix-ui/react-slot": "^1.5.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=19.3"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.7",
@@ -57,10 +58,9 @@
     "@storybook/react-vite": "^10.6.7",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20.19.0",
-    "@types/react": "^19.2.0",
-    "class-variance-authority": "^0.7.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "storybook": "^10.6.7",
     "tailwindcss": "^4.3.5",
     "vite": "^8.0.0"
