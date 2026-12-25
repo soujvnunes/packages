@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Icon, type IconNode } from './Icon'
 import { Palette } from './Palette'
@@ -178,18 +178,68 @@ describe('Structure', () => {
     expect(classesOf(twin)).toEqual(['invisible'])
     expect(twin?.firstElementChild?.tagName).toBe('svg')
   })
-  it('keeps a twin of a lone right slot on the left, hidden from assistive technology', () => {
+  it('sets the twin of a lone right slot after the content and draws it first, hidden from assistive technology', () => {
     render(
-      <Structure shape="wide" size="medium" rightSlot="km">
-        Distance
+      <Structure shape="wide" size="medium" align="center" rightSlot="km">
+        <span data-slot="label">Distance</span>
       </Structure>,
     )
     const button = screen.getByRole('button', { name: /^Distance\s*km$/ })
-    const twin = button.firstElementChild
-    expect(twin?.getAttribute('data-slot')).toBe('left-slot')
+    expect(childSlotsOf(button)).toEqual(['label', 'left-slot', 'right-slot'])
+    const twin = button.children[1]
+    expect(classesOf(twin ?? null).sort()).toEqual(['invisible', 'me-auto', 'order-first', 'shrink-0'])
     expect(twin?.getAttribute('aria-hidden')).toBe('true')
     expect(twin?.textContent).toBe('km')
+    expect(classesOf(button).filter((name) => name.startsWith('*:first:'))).toEqual([])
   })
+  it('gives a label around an input to the input, so neither the twin of a button names it nor a press reaches the button', () => {
+    const clear = vi.fn()
+    const { container } = render(
+      <Structure
+        asChild
+        shape="wide"
+        size="medium"
+        align="center"
+        rightSlot={
+          <button type="button" onClick={clear}>
+            Clear
+          </button>
+        }>
+        <label>
+          <input />
+        </label>
+      </Structure>,
+    )
+    const label = container.querySelector('label')
+    if (!label) throw new Error('The label is missing.')
+    expect(label.control).toBe(screen.getByRole('textbox'))
+    fireEvent.click(label)
+    expect(clear).not.toHaveBeenCalled()
+    for (const button of container.querySelectorAll('button')) button.click()
+    expect(clear).toHaveBeenCalledTimes(1)
+  })
+  it.each(['leftSlot', 'rightSlot'] as const)(
+    'submits a field in the %s once, with the value the person picked',
+    (slot) => {
+      const currency = (
+        <select name="currency" aria-label="Currency">
+          <option>BRL</option>
+          <option>USD</option>
+        </select>
+      )
+      const { container } = render(
+        <form>
+          <Structure asChild shape="wide" size="medium" align="center" {...{ [slot]: currency }}>
+            <div>Bid</div>
+          </Structure>
+        </form>,
+      )
+      fireEvent.change(screen.getByRole('combobox', { name: 'Currency' }), { target: { value: 'USD' } })
+      const form = container.querySelector('form')
+      if (!form) throw new Error('The form is missing.')
+      expect(new FormData(form).getAll('currency')).toEqual(['USD'])
+    },
+  )
   it('keeps the id and the ref of a slot on the visible one alone, so the twin puts no second id in the document', () => {
     const ref = createRef<HTMLSpanElement>()
     render(

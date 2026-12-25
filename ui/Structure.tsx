@@ -21,6 +21,8 @@ type StructureProps = React.ComponentProps<'button'> & {
 }
 const EVERY_SHAPE: StructureShape[] = [...STRUCTURE_SHAPES]
 const EVERY_SIZE: StructureSize[] = [...STRUCTURE_SIZES]
+type Filled = 'none' | 'left' | 'right' | 'both'
+const SLOTTED: Filled[] = ['left', 'right', 'both']
 const structureVariants = cva('', {
   variants: {
     shape: {
@@ -34,7 +36,7 @@ const structureVariants = cva('', {
       large: 'structure-size-large',
     },
     align: { left: '', center: '', right: '' },
-    slotted: { true: '', false: '' },
+    filled: { none: '', left: '', right: '', both: '' },
   },
   compoundVariants: [
     { shape: EVERY_SHAPE, className: 'inline-flex' },
@@ -46,18 +48,31 @@ const structureVariants = cva('', {
     },
     { shape: 'square', size: EVERY_SIZE, className: 'size-(--structure-height)' },
     { shape: 'wide', size: EVERY_SIZE, className: 'min-h-(--structure-height)' },
-    { shape: 'wide', size: EVERY_SIZE, slotted: false, className: 'px-(--structure-px)' },
-    { shape: 'wide', size: EVERY_SIZE, slotted: true, className: 'px-(--structure-slot-px)' },
+    { shape: 'wide', size: EVERY_SIZE, filled: 'none', className: 'px-(--structure-px)' },
+    { shape: 'wide', size: EVERY_SIZE, filled: SLOTTED, className: 'px-(--structure-slot-px)' },
     { shape: 'standard', size: EVERY_SIZE, className: 'p-(--structure-p)' },
     { shape: ['square', 'wide'], align: 'left', className: 'justify-start' },
     { shape: ['square', 'wide'], align: 'center', className: 'justify-center' },
     { shape: ['square', 'wide'], align: 'right', className: 'justify-end' },
     { shape: 'standard', align: 'center', className: 'items-center text-center' },
     { shape: 'standard', align: 'right', className: 'items-end text-end' },
-    { shape: 'wide', slotted: true, className: '*:first:shrink-0 *:last:ms-auto *:last:shrink-0' },
-    { shape: 'wide', slotted: true, align: ['center', 'right'], className: '*:first:me-auto' },
-    { shape: 'wide', slotted: true, align: 'right', className: '*:last:ms-0' },
+    { shape: 'wide', filled: ['left', 'both'], className: '*:first:shrink-0' },
+    { shape: 'wide', filled: SLOTTED, className: '*:last:ms-auto *:last:shrink-0' },
+    {
+      shape: 'wide',
+      filled: ['left', 'both'],
+      align: ['center', 'right'],
+      className: '*:first:me-auto',
+    },
+    { shape: 'wide', filled: SLOTTED, align: 'right', className: '*:last:ms-0' },
   ],
+})
+const twinVariants = cva('invisible', {
+  variants: {
+    side: { left: 'order-first shrink-0', right: '' },
+    align: { left: '', center: '', right: '' },
+  },
+  compoundVariants: [{ side: 'left', align: ['center', 'right'], className: 'me-auto' }],
 })
 const StructureSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Structure')
 const StructureSlottable = createSlottable('Structure')
@@ -68,27 +83,35 @@ const copyOf = (node: React.ReactNode) =>
 type SideProps = { side: 'left' | 'right'; node: React.ReactNode }
 const Side = ({ side, node }: SideProps) =>
   isElement(node) ? node : <span data-slot={`${side}-slot`}>{node}</span>
-const Twin = ({ side, node }: SideProps) => (
-  <span data-slot={`${side}-slot`} aria-hidden className="invisible">
+const Twin = ({ side, align, node }: SideProps & Pick<StructureProps, 'align'>) => (
+  <fieldset data-slot={`${side}-slot`} disabled aria-hidden className={twinVariants({ side, align })}>
     {copyOf(node)}
-  </span>
+  </fieldset>
 )
-const sidesOf = (
-  shape: StructureProps['shape'],
-  leftSlot: React.ReactNode,
-  rightSlot: React.ReactNode,
-) => {
+const filledOf = (left: React.ReactNode, right: React.ReactNode): Filled => {
+  if (left === null) return right === null ? 'none' : 'right'
+  return right === null ? 'left' : 'both'
+}
+const sidesOf = ({
+  shape,
+  align,
+  leftSlot,
+  rightSlot,
+}: Pick<StructureProps, 'shape' | 'align' | 'leftSlot' | 'rightSlot'>) => {
   const left = rendersNothing(leftSlot) ? null : <Side side="left" node={leftSlot} />
   const right = rendersNothing(rightSlot) ? null : <Side side="right" node={rightSlot} />
-  if (left === null && right === null) return { slotted: false, leading: null, trailing: null }
+  const filled = filledOf(left, right)
+  if (filled === 'none') return { filled, leading: null, trailing: null }
   if (shape === 'wide') {
-    return {
-      slotted: true,
-      leading: left ?? <Twin side="left" node={rightSlot} />,
-      trailing: right ?? <Twin side="right" node={leftSlot} />,
-    }
+    const trailing = (
+      <>
+        {left === null && <Twin side="left" align={align} node={rightSlot} />}
+        {right ?? <Twin side="right" align={align} node={leftSlot} />}
+      </>
+    )
+    return { filled, leading: left, trailing }
   }
-  if (shape !== 'standard') return { slotted: true, leading: left, trailing: right }
+  if (shape !== 'standard') return { filled, leading: left, trailing: right }
   const row = (
     <span
       data-slot="slots"
@@ -100,7 +123,7 @@ const sidesOf = (
       {right}
     </span>
   )
-  return { slotted: true, leading: row, trailing: null }
+  return { filled, leading: row, trailing: null }
 }
 type NestedProps = { asChild?: boolean; children?: React.ReactNode }
 const placeSides = (
@@ -129,8 +152,8 @@ export const Structure = ({
   children,
   ...rest
 }: StructureProps) => {
-  const { slotted, leading, trailing } = sidesOf(shape, leftSlot, rightSlot)
-  const structure = structureVariants({ shape, size, align, slotted })
+  const { filled, leading, trailing } = sidesOf({ shape, align, leftSlot, rightSlot })
+  const structure = structureVariants({ shape, size, align, filled })
   if (asChild) {
     const slotProps = {
       type,
@@ -139,7 +162,9 @@ export const Structure = ({
       className: cn(structure, className, classNameOf(children)) || undefined,
     }
     const placed =
-      slotted || isValidElement(children) ? placeSides(children, leading, trailing) : [children]
+      filled !== 'none' || isValidElement(children)
+        ? placeSides(children, leading, trailing)
+        : [children]
     return createElement(StructureSlot, slotProps, ...placed)
   }
   return (
