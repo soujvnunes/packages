@@ -25,6 +25,10 @@ const rootOf = (container: HTMLElement) => {
 }
 const childSlotsOf = (root: Element) =>
   [...root.children].map((child) => child.getAttribute('data-slot'))
+type NavProps = Omit<React.ComponentProps<'a'>, 'children'> & {
+  children: (state: { isActive: boolean }) => React.ReactNode
+}
+const Nav = ({ children, ...rest }: NavProps) => <a {...rest}>{children({ isActive: true })}</a>
 afterEach(cleanup)
 describe('Structure', () => {
   it('sets no class with no prop, nor with every prop null or undefined', () => {
@@ -522,10 +526,6 @@ describe('Structure with asChild', () => {
     expect(console.error).not.toHaveBeenCalled()
   })
   it('leaves a function child to the element that calls it when both slots are empty, so a navigation link keeps its text', () => {
-    type NavProps = Omit<React.ComponentProps<'a'>, 'children'> & {
-      children: (state: { isActive: boolean }) => React.ReactNode
-    }
-    const Nav = ({ children, ...rest }: NavProps) => <a {...rest}>{children({ isActive: true })}</a>
     render(
       <Structure asChild shape="wide" size="medium">
         <Nav href="/bids">{({ isActive }) => (isActive ? 'Bids, current' : 'Bids')}</Nav>
@@ -535,6 +535,22 @@ describe('Structure with asChild', () => {
     expect(classesOf(link)).toContain('structure-size-medium')
     expect(console.error).not.toHaveBeenCalled()
   })
+  it.each([
+    ['a left slot', { leftSlot: 'A' }, /^A\s*Bids, current$/],
+    ['a right slot', { rightSlot: 'B' }, /^Bids, current\s*B$/],
+    ['both slots', { leftSlot: 'A', rightSlot: 'B' }, /^A\s*Bids, current\s*B$/],
+  ] as const)(
+    'draws %s around what a function child returns, so a navigation link keeps its text',
+    (_, slots, name) => {
+      render(
+        <Structure asChild shape="wide" size="medium" {...slots}>
+          <Nav href="/bids">{({ isActive }) => (isActive ? 'Bids, current' : 'Bids')}</Nav>
+        </Structure>,
+      )
+      expect(childSlotsOf(screen.getByRole('link', { name }))).toEqual(['left-slot', 'right-slot'])
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
   it('hands its ref and the ref of the child to the one element', () => {
     const outer = createRef<HTMLButtonElement>()
     const inner = createRef<HTMLAnchorElement>()

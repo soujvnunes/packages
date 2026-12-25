@@ -139,7 +139,10 @@ const sidesOf = ({
   )
   return { filled, leading: row, trailing: null }
 }
-type NestedProps = { asChild?: boolean; children?: React.ReactNode }
+type NestedProps = {
+  asChild?: boolean
+  children?: React.ReactNode | ((...args: unknown[]) => React.ReactNode)
+}
 const placeSides = (
   node: React.ReactNode,
   leading: React.ReactNode,
@@ -149,13 +152,15 @@ const placeSides = (
     return [leading, <StructureSlottable key="content">{node}</StructureSlottable>, trailing]
   }
   const { asChild, children } = node.props
-  if (
-    leading === null &&
-    trailing === null &&
-    (rendersNothing(children) || typeof children === 'function')
-  ) {
-    return [node]
+  if (typeof children === 'function') {
+    if (leading === null && trailing === null) return [node]
+    const withSides = (...args: unknown[]) =>
+      createElement(Fragment, null, leading, children(...args), trailing)
+    return [
+      createElement(node.type, { ...node.props, key: node.key ?? undefined, children: withSides }),
+    ]
   }
+  if (leading === null && trailing === null && rendersNothing(children)) return [node]
   const inner = asChild ? placeSides(children, leading, trailing) : [leading, children, trailing]
   return [createElement(node.type, { ...node.props, key: node.key ?? undefined }, ...inner)]
 }
