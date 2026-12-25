@@ -1,9 +1,8 @@
 name: Chromatic
 
 on:
-  pull_request:
-    branches: [main]
-    types: [ready_for_review, synchronize]
+  push:
+    branches: [sandbox]
 
 permissions:
   contents: read
@@ -14,14 +13,12 @@ concurrency:
 
 jobs:
   chromatic:
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -31,9 +28,6 @@ jobs:
       - uses: chromaui/action@2b75e3340bcec86b4ae38c6a10f14831114e8137 # v18.14.3
         env:
           STORYBOOK_VERIFY_TIMEOUT: 1200000
-          CHROMATIC_BRANCH: ${{ github.event.pull_request.head.ref }}
-          CHROMATIC_SHA: ${{ github.event.pull_request.head.sha }}
-          CHROMATIC_SLUG: ${{ github.repository }}
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           workingDir: ui
