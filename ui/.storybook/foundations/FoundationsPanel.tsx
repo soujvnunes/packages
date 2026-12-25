@@ -3,14 +3,8 @@ const foundationsPanelVariants = cva(
   'sb-unstyled overflow-x-auto rounded-16 bg-surface p-16 text-body text-neutral',
   {
     variants: {
-      gap: {
-        none: '',
-        12: 'flex flex-col gap-12',
-        16: 'flex flex-col gap-16',
-        24: 'flex flex-col gap-24',
-      },
+      gap: { 12: 'flex flex-col gap-12', 16: 'flex flex-col gap-16', 24: 'flex flex-col gap-24' },
     },
-    defaultVariants: { gap: 'none' },
   },
 )
 type FoundationsPanelProps = Omit<
