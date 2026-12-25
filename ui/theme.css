@@ -390,6 +390,8 @@
 
 @source './*.js';
 
+@custom-variant light (@media (prefers-color-scheme: light));
+
 @layer base {
   :root {
     --button-main-color: var(--color-main);

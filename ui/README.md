@@ -218,6 +218,49 @@ export const Title = () => (
 )
 ```
 
+### Palette
+
+A `div` that paints. `color` names a role, `main`, `accent`, `success`, `warning` or `error` (`PALETTE_COLORS`), and `variant` says where the role paints (`PALETTE_VARIANTS`). Each cell below is a tone of the role, in the light scheme first and in the dark scheme second:
+
+| `variant`   | Background        | Text              | Border           |
+| ----------- | ----------------- | ----------------- | ---------------- |
+| `layered`   | lightest, darkest | darkest, lightest | none             |
+| `elevated`  | white, darker     | darkest, lightest | none             |
+| `filled`    | light, dark       | darkest, lightest | none             |
+| `tinted`    | lighter, darker   | darker, lighter   | none             |
+| `flattened` | none              | dark, light       | none             |
+| `outlined`  | none              | dark, light       | the base in both |
+
+No prop has a default, and an absent, `null` or `undefined` one sets no class, so a Palette paints once it has both a `color` and a `variant`. With `asChild` the child takes the paint, so the page itself is a Palette:
+
+```tsx
+import { Palette } from '@soujvnunes/ui'
+
+export const Page = ({ children }: { children: React.ReactNode }) => (
+  <Palette asChild color="main" variant="layered">
+    <body>{children}</body>
+  </Palette>
+)
+```
+
+`responsive` turns on the pointer and focus states. Each one lays an alpha step of the role over the variant's own paint: 10 on hover and 20 while pressed. A focused element takes an outline at 60, and a disabled one, `disabled` or `aria-disabled`, dims to 40 and takes no pointer. The hover step applies on hover-capable pointers alone, since Tailwind wraps its `hover:` variant in `@media (hover: hover)`.
+
+`stateful` names one attribute pair the element answers to, `{ data: { state: true } }` for `data-state="true"` or `{ aria: { selected: true } }` for `aria-selected="true"`. The list is closed: `data-state` with `true`, `active`, `on`, `open` or `checked`, and `aria-selected`, `aria-pressed`, `aria-current`, `aria-checked` and `aria-expanded`. While the element carries the pair, it takes the `filled` paint of its colour in place of the variant's, and the steps of `responsive` still lie over it. `aria-current` answers to every value but `false`, such as `page`. The Palette never sets the attribute: the caller does, or the library around it.
+
+```tsx
+import { Palette } from '@soujvnunes/ui'
+
+export const Watch = ({ watching }: { watching: boolean }) => (
+  <Palette asChild color="accent" variant="outlined" responsive stateful={{ aria: { pressed: true } }}>
+    <button type="button" aria-pressed={watching}>
+      Watch
+    </button>
+  </Palette>
+)
+```
+
+A class of your own on the same element replaces the dark value of the paint, and the light value sits under the theme's `light:` variant (`prefers-color-scheme: light`), so an override writes both: `className="bg-surface light:bg-surface"`.
+
 ### Dialog and Sheet
 
 Built on `@radix-ui/react-dialog`, a dependency of the package. The parts are `Dialog`, `DialogContent`, `SheetContent`, `DialogTitle`, `DialogDescription` and `DialogClose`. `Dialog` is the one root of both overlays. It is always open and takes no `open`, `defaultOpen` or `modal` prop, only `onOpenChange` and `children`, so a product opens an overlay by rendering it and closes it by leaving the route. `DialogContent` is a centred dialog and `SheetContent` is a side panel, and both draw their own backdrop.

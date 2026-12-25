@@ -21,6 +21,14 @@ export { DialogTitle } from './DialogTitle.js'
 export { Field } from './Field.js'
 export { ICON_SIZES, Icon, type IconNode } from './Icon.js'
 export { INPUT_KINDS, INPUT_SIZES, Input } from './Input.js'
+export {
+  PALETTE_COLORS,
+  PALETTE_VARIANTS,
+  Palette,
+  type PaletteColor,
+  type PaletteStateful,
+  type PaletteVariant,
+} from './Palette.js'
 export { SHEET_SIDES, SheetContent, type SheetSide } from './SheetContent.js'
 export { SIDEBAR_STATES, Sidebar, type SidebarState } from './Sidebar.js'
 export { SidebarContent } from './SidebarContent.js'

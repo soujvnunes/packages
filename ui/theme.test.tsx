@@ -132,7 +132,7 @@ describe('the default theme', () => {
     expect(named('--radius-')).toEqual(['--radius-*', ...RADII.map((radius) => `--radius-${radius}`)])
   })
   it('sets the light values under the light scheme, so dark stays the default', () => {
-    const light = declaredIn(blockAfter('@media (prefers-color-scheme: light)'))
+    const light = declaredIn(blockAfter('@media (prefers-color-scheme: light) {'))
     const expected = [
       ...ROLES.flatMap((role) => [
         `--color-${role}-text`,
@@ -145,6 +145,9 @@ describe('the default theme', () => {
     ]
     expect([...light].sort()).toEqual(expected.sort())
     expect(THEME).not.toContain('prefers-color-scheme: dark')
+  })
+  it('declares the light variant, which the Palette writes the light value of a class under', () => {
+    expect(THEME).toMatch(/^@custom-variant light \(@media \(prefers-color-scheme: light\)\);$/m)
   })
   it.each(ROLES)('re-declares neutral and its steps from the on colour on a %s tone', (role) => {
     const block = blockAfter(`[data-tone='${role}']`)
