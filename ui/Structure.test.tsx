@@ -370,6 +370,40 @@ describe('Structure with asChild', () => {
     expect(classesOf(link())).toEqual(expect.arrayContaining(composed))
     expect(console.error).not.toHaveBeenCalled()
   })
+  it.each(['leftSlot', 'rightSlot'] as const)(
+    'keeps the content mounted when a %s appears or goes, so a field keeps its focus and its text',
+    (slot) => {
+      const fieldWith = (node: React.ReactNode) => (
+        <Structure asChild shape="wide" size="medium" {...{ [slot]: node }}>
+          <Palette asChild color="main" variant="outlined">
+            <label>
+              <input aria-label="Plate" />
+            </label>
+          </Palette>
+        </Structure>
+      )
+      const { rerender } = render(fieldWith(null))
+      const input = screen.getByRole<HTMLInputElement>('textbox')
+      input.focus()
+      input.value = 'ABC1D23'
+      for (const node of [<span key="clear">x</span>, null]) {
+        rerender(fieldWith(node))
+        expect(screen.getByRole('textbox')).toBe(input)
+        expect(document.activeElement).toBe(input)
+        expect(input.value).toBe('ABC1D23')
+      }
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
+  it('shapes a child that takes no children, an input for instance, when both slots are empty', () => {
+    render(
+      <Structure asChild shape="wide" size="medium">
+        <input aria-label="Plate" />
+      </Structure>,
+    )
+    expect(classesOf(screen.getByRole('textbox'))).toContain('structure-size-medium')
+    expect(console.error).not.toHaveBeenCalled()
+  })
   it('hands its ref and the ref of the child to the one element', () => {
     const outer = createRef<HTMLButtonElement>()
     const inner = createRef<HTMLAnchorElement>()

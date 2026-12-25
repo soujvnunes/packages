@@ -112,6 +112,7 @@ const placeSides = (
     return [leading, <StructureSlottable key="content">{node}</StructureSlottable>, trailing]
   }
   const { asChild, children } = node.props
+  if (leading === null && trailing === null && rendersNothing(children)) return [node]
   const inner = asChild ? placeSides(children, leading, trailing) : [leading, children, trailing]
   return [createElement(node.type, { ...node.props, key: node.key ?? undefined }, ...inner)]
 }
@@ -137,7 +138,8 @@ export const Structure = ({
       'data-slot': dataSlot,
       className: cn(structure, className, classNameOf(children)) || undefined,
     }
-    const placed = slotted ? placeSides(children, leading, trailing) : [children]
+    const placed =
+      slotted || isValidElement(children) ? placeSides(children, leading, trailing) : [children]
     return createElement(StructureSlot, slotProps, ...placed)
   }
   return (
