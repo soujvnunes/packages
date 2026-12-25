@@ -143,18 +143,13 @@ describe('the default theme', () => {
     )
   })
   it.each(ROLES)(
-    'reads the %s text at 4.5 to 1 or more on the page and on a surface in both schemes, and its on colour on its base',
+    'reads the %s text of every variant that paints a background at 4.5 to 1 or more in both schemes',
     (role) => {
-      const { dark, light, on } = CONTRAST[role]
-      const ratios = {
-        darkPage: dark.page,
-        darkSurface: dark.surface,
-        lightPage: light.page,
-        lightSurface: light.surface,
-        on,
-      }
-      const failing = Object.entries(ratios).filter(([, ratio]) => ratio < TEXT_FLOOR)
-      expect(failing).toEqual([])
+      const pairs = Object.entries(CONTRAST[role]).flatMap(([scheme, variants]) =>
+        Object.entries(variants).map(([variant, ratio]) => [`${variant}, ${scheme}`, ratio] as const),
+      )
+      expect(pairs).toHaveLength(8)
+      expect(pairs.filter(([, ratio]) => ratio < TEXT_FLOOR)).toEqual([])
     },
   )
   it('declares no colour variable of a component, since the Palette names the paint', () => {

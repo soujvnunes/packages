@@ -61,7 +61,7 @@ No part has a colour variable of its own: a product changes a colour through the
 
 ### Contrast
 
-A role's text has to read at 4.5 to 1 on the page and on a surface in both schemes, and the text on a fill of its base (`--palette-<role>-on`) on that base. CSS cannot pick a tone, so the pick is a declaration: a role whose text fails moves the tone further out with its own fraction (`--palette-<role>-mix-dark: 45.45%`). `themeContrast` measures every ratio from the text of a stylesheet, so a product runs it in a test on the package theme followed by its own entry:
+The text of a Palette has to read at 4.5 to 1 on its background, for every role in both schemes. CSS cannot pick a tone, so the pick is a declaration: a role whose pair fails moves the tone further out with its own fraction (`--palette-<role>-mix-dark: 45.45%`). `themeContrast` measures every pair from the text of a stylesheet, so a product runs it in a test on the package theme followed by its own entry:
 
 ```ts
 import { readFile } from 'node:fs/promises'
@@ -72,7 +72,7 @@ const entry = await readFile('app/globals.css', 'utf8')
 const ratios = themeContrast(theme + entry)
 ```
 
-`ratios.main.light.surface` is the main text on a surface in the light scheme, and `ratios.main.on` is the main `-on` colour on its base. It reads hex colours, `black`, `white` and an achromatic `oklch()`, and throws with the declaration's name on any other colour form.
+`ratios.main.light.tinted` is the text of a `tinted` main Palette on its background in the light scheme. Each role and scheme holds the four variants that paint a background, `layered`, `elevated`, `filled` and `tinted`. The text of a `flattened` or an `outlined` Palette sits on whatever is behind it, so a product checks that ground itself. It reads hex colours, `black`, `white` and an achromatic `oklch()`, and throws with the declaration's name on any other colour form.
 
 ## Components
 

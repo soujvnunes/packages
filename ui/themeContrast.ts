@@ -8,6 +8,25 @@ const ROLE_KEYS = {
   error: 'error',
 } as const
 type Role = keyof typeof ROLE_KEYS
+export const PALETTE_PAIRS = {
+  layered: {
+    dark: { background: 'darkest', text: 'lightest' },
+    light: { background: 'lightest', text: 'darkest' },
+  },
+  elevated: {
+    dark: { background: 'darker', text: 'lightest' },
+    light: { background: 'white', text: 'darkest' },
+  },
+  filled: {
+    dark: { background: 'dark', text: 'lightest' },
+    light: { background: 'light', text: 'darkest' },
+  },
+  tinted: {
+    dark: { background: 'darker', text: 'lighter' },
+    light: { background: 'lighter', text: 'darker' },
+  },
+} as const
+type Scheme = keyof (typeof PALETTE_PAIRS)[keyof typeof PALETTE_PAIRS]
 const NAMED_COLOURS: Record<string, Rgb> = { black: [0, 0, 0], white: [1, 1, 1] }
 const BASE_PRELUDES = new Set(['@theme', '@layer base', ':root'])
 const LIGHT_SCHEME = /prefers-color-scheme:\s*light/
@@ -151,22 +170,29 @@ const ratioOf = (foreground: Rgb, background: Rgb) => {
   const [lighter, darker] = [luminanceOf(foreground), luminanceOf(background)].sort((a, b) => b - a)
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05)
 }
-const declared = (lookup: Lookup, name: string) => colourOf(lookup, `var(${name})`, name)
-const groundsOf = (lookup: Lookup, role: string) => {
-  const text = declared(lookup, `--color-${role}-text`)
-  return {
-    page: ratioOf(text, declared(lookup, '--color-background')),
-    surface: ratioOf(text, declared(lookup, '--color-surface')),
+const toneOf = (lookup: Lookup, role: Role, tone: string) => {
+  const name = tone === 'white' ? '--palette-white' : `--palette-${role}-${tone}`
+  return colourOf(lookup, `var(${name})`, name)
+}
+const variantsOf = (lookup: Lookup, role: Role, scheme: Scheme) => {
+  const ratioIn = (variant: keyof typeof PALETTE_PAIRS) => {
+    const { background, text } = PALETTE_PAIRS[variant][scheme]
+    return ratioOf(toneOf(lookup, role, text), toneOf(lookup, role, background))
   }
+  return {
+    layered: ratioIn('layered'),
+    elevated: ratioIn('elevated'),
+    filled: ratioIn('filled'),
+    tinted: ratioIn('tinted'),
+  } satisfies Record<keyof typeof PALETTE_PAIRS, number>
 }
 export const themeContrast = (stylesheet: string) => {
   const { dark, light } = scopesOf(stylesheet)
   const inDark: Lookup = (name) => dark.get(name)
   const inLight: Lookup = (name) => light.get(name) ?? dark.get(name)
   const roleOf = (role: Role) => ({
-    dark: groundsOf(inDark, role),
-    light: groundsOf(inLight, role),
-    on: ratioOf(declared(inDark, `--palette-${role}-on`), declared(inDark, `--palette-${role}`)),
+    dark: variantsOf(inDark, role, 'dark'),
+    light: variantsOf(inLight, role, 'light'),
   })
   return {
     [ROLE_KEYS.main]: roleOf(ROLE_KEYS.main),

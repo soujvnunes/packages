@@ -2,6 +2,7 @@ import { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PALETTE_COLORS, PALETTE_VARIANTS, Palette, type PaletteStateful } from './Palette'
+import { PALETTE_PAIRS } from './themeContrast'
 const TABLE = {
   layered: { dark: ['darkest', 'lightest'], light: ['lightest', 'darkest'] },
   elevated: { dark: ['darker', 'lightest'], light: ['white', 'darkest'] },
@@ -155,6 +156,14 @@ describe('Palette', () => {
       expect(classesOf(rootOf(container))).toContain(`${prefix}border-transparent`)
     },
   )
+  it('paints the pairs the contrast check measures, so the classes and the check cannot drift apart', () => {
+    const measured = Object.entries(PALETTE_PAIRS).map(([variant, { dark, light }]) => [
+      variant,
+      { dark: [dark.background, dark.text], light: [light.background, light.text] },
+    ])
+    const painted = Object.entries(TABLE).filter(([, { dark }]) => dark[0] !== null)
+    expect(measured).toEqual(painted)
+  })
   it('paints only the state of a Palette that names a colour and no variant', () => {
     const { container } = render(
       <Palette color="error" stateful={{ aria: { pressed: true } }}>
