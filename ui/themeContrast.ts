@@ -30,7 +30,7 @@ type Scheme = keyof (typeof PALETTE_PAIRS)[keyof typeof PALETTE_PAIRS]
 const NAMED_COLOURS: Record<string, Rgb> = { black: [0, 0, 0], white: [1, 1, 1] }
 const BASE_PRELUDES = new Set(['@theme', '@layer base', ':root'])
 const LIGHT_SCHEME = /prefers-color-scheme:\s*light/
-const COMMENT = /\/\*[\s\S]*?\*\//g
+const STRING_OR_COMMENT = /'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\/\*[\s\S]*?\*\//g
 const HEX_DIGITS = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
 const splitTopLevel = (text: string, isSeparator: (char: string) => boolean) => {
   const parts: string[] = []
@@ -55,6 +55,8 @@ const argumentsOf = (expression: string, fn: string) =>
   expression.startsWith(`${fn}(`) && expression.endsWith(')')
     ? splitTopLevel(expression.slice(fn.length + 1, -1), isComma)
     : undefined
+const withoutComments = (stylesheet: string) =>
+  stylesheet.replace(STRING_OR_COMMENT, (match) => (match.startsWith('/*') ? '' : match))
 const scopesOf = (stylesheet: string) => {
   const dark = new Map<string, string>()
   const light = new Map<string, string>()
@@ -71,7 +73,7 @@ const scopesOf = (stylesheet: string) => {
     if (colon > 0 && name.startsWith('--')) scopeOf()?.set(name, buffer.slice(colon + 1).trim())
     buffer = ''
   }
-  for (const char of stylesheet.replace(COMMENT, '')) {
+  for (const char of withoutComments(stylesheet)) {
     if (char === '{') {
       preludes.push(buffer.replace(/\s+/g, ' ').trim())
       buffer = ''

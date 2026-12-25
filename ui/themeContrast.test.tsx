@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { themeContrast } from './themeContrast'
+const THEME = readFileSync(join(import.meta.dirname, 'theme.css'), 'utf8')
 const ROLES = ['main', 'accent', 'success', 'warning', 'error'] as const
 const TONES = {
   light: 'white',
@@ -130,6 +133,20 @@ describe('themeContrast', () => {
     expect(scoped.main.dark.layered).toBeGreaterThan(15)
     expect(onTheRoot.main.dark.layered).toBeLessThan(2)
   })
+  it.each([
+    '/* the brand */',
+    "/* the product's brand */",
+    '@source "./*.tsx"; /* the brand */',
+    '.lot::before { content: "\\""; } /* the brand */',
+  ])(
+    'reads the bases of an entry that opens with %s after the package theme, whose source line holds the opening of a comment',
+    (opening) => {
+      const entry = ':root { --palette-main: #ffffff; }'
+      const plain = themeContrast(`${THEME}${entry}`)
+      expect(plain.main.dark.filled).toBeLessThan(4.5)
+      expect(themeContrast(`${THEME}${opening}\n${entry}`)).toEqual(plain)
+    },
+  )
   it('names the declaration whose colour form it cannot read', () => {
     expect(() => themeContrast(stylesheetOf({ base: 'rgb(212 175 55)' }))).toThrow(
       /--palette-main holds rgb/,
