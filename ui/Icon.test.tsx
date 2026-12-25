@@ -48,9 +48,9 @@ describe('Icon', () => {
     const { container } = render(<ProductIcon name="check" size={size} />)
     expect(rootOf(container).getAttribute('class')).toBe(`size-${size}`)
   })
-  it('reads the icon box of the control around it at the control size', () => {
+  it('reads the icon box of the Structure around it at the control size', () => {
     const { container } = render(<ProductIcon name="check" size="control" />)
-    expect(rootOf(container).getAttribute('class')).toBe('size-(--button-icon-size)')
+    expect(rootOf(container).getAttribute('class')).toBe('size-(--structure-icon-size)')
   })
   it('lets a product size class replace its own, so className wins over the size', () => {
     const { container } = render(<ProductIcon name="check" size={20} className="size-32" />)

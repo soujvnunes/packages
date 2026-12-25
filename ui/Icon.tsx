@@ -57,9 +57,9 @@ const SIZE_CLASSES = {
   88: 'size-88',
   92: 'size-92',
   96: 'size-96',
-  control: 'size-(--button-icon-size)',
+  control: 'size-(--structure-icon-size)',
 } satisfies Record<IconSize, string>
-const iconVariants = cva('', { variants: { size: SIZE_CLASSES }, defaultVariants: { size: 24 } })
+const iconVariants = cva('', { variants: { size: SIZE_CLASSES } })
 type SvgProps = Omit<React.ComponentProps<'svg'>, 'children'>
 type AccessibleName = Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby'>
 type IconProps = SvgProps & { size?: IconSize } & (
@@ -76,7 +76,7 @@ const renderNode = ([elementName, { key, ...attrs }]: IconNode[number]) =>
     vectorEffect: 'non-scaling-stroke',
     ...attrs,
   })
-export const Icon = ({ size, asChild, iconNode, children, className, ...rest }: IconProps) => {
+export const Icon = ({ size = 24, asChild, iconNode, children, className, ...rest }: IconProps) => {
   const name = [nameOf(rest), asChild ? nameOf(children.props) : undefined].find(Boolean)
   const rootProps = {
     ...accessibilityOf(name),

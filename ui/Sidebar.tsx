@@ -10,7 +10,7 @@ type SidebarProps = React.ComponentProps<'aside'> & {
   'data-slot'?: string
 }
 const sidebarVariants = cva(
-  'group/sidebar flex flex-col overflow-hidden border-r border-(--sidebar-border-color) bg-(--sidebar-background-color) text-(--sidebar-text-color) max-lg:hidden lg:w-304 lg:shrink-0 lg:data-[state=collapsed]:w-84',
+  'group/sidebar flex flex-col overflow-hidden border-r border-neutral-20 bg-surface text-neutral max-lg:hidden lg:w-304 lg:shrink-0 lg:data-[state=collapsed]:w-84',
 )
 const SidebarSlot = createSlot<HTMLElement, React.ComponentProps<'aside'>>('Sidebar')
 export const Sidebar = ({

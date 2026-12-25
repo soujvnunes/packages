@@ -1,16 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent } from 'storybook/test'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogContent } from './DialogContent'
 import { DialogDescription } from './DialogDescription'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
+import { Palette } from './Palette'
+import { Structure } from './Structure'
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
-  <Button kind="icon" aria-label="Close">
+  <Structure
+    shape="square"
+    size="medium"
+    aria-label="Close"
+    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
     <Icon iconNode={CROSS} size="control" />
-  </Button>
+  </Structure>
 )
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const LOT_NOTES = Array.from(
@@ -36,11 +41,18 @@ export const Default: Story = {
       <DialogContent close={CLOSE}>
         <DialogTitle>Place a bid on lot 12</DialogTitle>
         <DialogDescription>Bids on the Fusca 1973 close at 20h.</DialogDescription>
-        <Button size="sm" tone="main">
-          Confirm
-        </Button>
+        <Palette asChild responsive color="main" variant="filled">
+          <Structure shape="wide" size="small" align="center" className="text-label uppercase">
+            Confirm
+          </Structure>
+        </Palette>
         <div>
-          <Button size="sm">Watch the lot</Button>
+          <Structure
+            shape="wide"
+            size="small"
+            className="cursor-pointer text-label uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+            Watch the lot
+          </Structure>
         </div>
       </DialogContent>
     </Dialog>

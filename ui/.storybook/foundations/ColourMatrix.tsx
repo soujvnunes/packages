@@ -7,9 +7,9 @@ const ROLES = Object.keys(PALETTE.tones) as readonly Role[]
 const TONES = Object.keys(PALETTE.tones.main) as readonly Tone[]
 const TEXT_STATES = ['disabled', 'default', 'focused'] as const
 const DOT_CLASSES: Record<(typeof TEXT_STATES)[number], string> = {
-  disabled: 'size-8 rounded-full bg-neutral-60',
-  default: 'size-8 rounded-full bg-neutral',
-  focused: 'size-8 rounded-full bg-neutral outline-2 outline-offset-2 outline-neutral',
+  disabled: 'size-8 rounded-full bg-current opacity-40',
+  default: 'size-8 rounded-full bg-current',
+  focused: 'size-8 rounded-full bg-current outline-2 outline-offset-2 outline-current',
 }
 export const ColourMatrix = () => (
   <FoundationsPanel gap={12} label="Each role's base and six tones">
@@ -33,9 +33,8 @@ export const ColourMatrix = () => (
                 <div
                   aria-label={`${role} ${tone}`}
                   className="flex h-40 items-center justify-center gap-8 rounded-8 border border-neutral-20 px-12"
-                  data-tone={tone === 'base' ? role : undefined}
                   role="img"
-                  style={{ background: PALETTE.tones[role][tone] }}>
+                  style={{ background: PALETTE.tones[role][tone], color: PALETTE.tones[role].darkest }}>
                   {tone === 'base' &&
                     TEXT_STATES.map((state) => <span key={state} className={DOT_CLASSES[state]} />)}
                 </div>
@@ -46,8 +45,8 @@ export const ColourMatrix = () => (
       </tbody>
     </table>
     <p className="text-footnote text-neutral-60" id="colour-matrix-note">
-      The base swatch carries the role as its tone, and its three dots are neutral text in the disabled,
-      default and focused state, so they read the role&apos;s on colour.
+      The three dots on the base swatch are the role&apos;s darkest tone in the disabled, default and
+      focused state.
     </p>
   </FoundationsPanel>
 )

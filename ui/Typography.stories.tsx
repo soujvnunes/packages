@@ -17,7 +17,7 @@ type TypographyMeta = Meta<typeof Typography>
 const meta = {
   title: 'Components/Typography',
   component: Typography,
-  args: { children: 'Classic cars closing this week' },
+  args: { children: 'Classic cars closing this week', variant: 'body' },
   argTypes: { variant: { control: 'select', options: VARIANTS } },
 } satisfies TypographyMeta
 export default meta

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, within } from 'storybook/test'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
@@ -16,6 +15,7 @@ import { SidebarMenuButton } from './SidebarMenuButton'
 import { SidebarMenuItem } from './SidebarMenuItem'
 import { SidebarMenuLabel } from './SidebarMenuLabel'
 import { SidebarTrigger } from './SidebarTrigger'
+import { Structure } from './Structure'
 const DOT: IconNode = [['circle', { cx: '12', cy: '12', r: '4', key: 'dot' }]]
 const PANEL: IconNode = [
   ['rect', { x: '3', y: '4', width: '18', height: '16', rx: '2', key: 'frame' }],
@@ -25,9 +25,13 @@ const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE_NAME = 'Close'
 const MIN_TARGET = 24
 const CLOSE = (
-  <Button kind="icon" aria-label={CLOSE_NAME}>
+  <Structure
+    shape="square"
+    size="medium"
+    aria-label={CLOSE_NAME}
+    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
     <Icon iconNode={CROSS} size="control" />
-  </Button>
+  </Structure>
 )
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const DESKTOP = 1024
@@ -55,7 +59,7 @@ const SidebarMenus = () =>
           <SidebarMenuItem key={page}>
             <SidebarMenuButton
               isActive={page === CURRENT_PAGE}
-              startItem={<Icon iconNode={DOT} size="control" />}>
+              leftSlot={<Icon iconNode={DOT} size="control" />}>
               <SidebarMenuLabel>{page}</SidebarMenuLabel>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -67,9 +71,9 @@ const isShown = (element: Element) => getComputedStyle(element).display !== 'non
 const menuButtonsOf = (root: HTMLElement) => [
   ...root.querySelectorAll<HTMLElement>('[data-slot="sidebar-menu-button"]'),
 ]
-const startItemOf = (button: HTMLElement) => {
+const leftSlotOf = (button: HTMLElement) => {
   const item = button.querySelector('[data-slot="icon"]')
-  if (!item) throw new Error('The menu button has no start item.')
+  if (!item) throw new Error('The menu button has no left slot.')
   return item
 }
 const labelOf = (button: HTMLElement) => {
@@ -104,7 +108,7 @@ const railStory = (state: SidebarState): Story => ({
           <SidebarTrigger
             aria-label={TRIGGER_NAMES[state]}
             onClick={fn()}
-            startItem={<Icon iconNode={PANEL} size="control" />}
+            leftSlot={<Icon iconNode={PANEL} size="control" />}
           />
         </SidebarHeader>
         <SidebarContent>
@@ -113,7 +117,7 @@ const railStory = (state: SidebarState): Story => ({
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton startItem={<Icon iconNode={DOT} size="control" />}>
+              <SidebarMenuButton leftSlot={<Icon iconNode={DOT} size="control" />}>
                 <SidebarMenuLabel>Sign out</SidebarMenuLabel>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -143,7 +147,7 @@ const railStory = (state: SidebarState): Story => ({
     await expect(current?.textContent).toBe(CURRENT_PAGE)
     if (state === 'expanded') {
       for (const button of menuButtonsOf(rail)) {
-        const item = startItemOf(button).getBoundingClientRect()
+        const item = leftSlotOf(button).getBoundingClientRect()
         const label = labelOf(button).getBoundingClientRect()
         await expect(label.left - item.right).toBe(parseFloat(getComputedStyle(button).columnGap))
       }
@@ -155,7 +159,7 @@ const railStory = (state: SidebarState): Story => ({
       .getBoundingClientRect()
     await expect(trigger.left + trigger.width / 2 - railLeft).toBe(rail.clientWidth / 2)
     for (const button of menuButtonsOf(rail)) {
-      const item = startItemOf(button).getBoundingClientRect()
+      const item = leftSlotOf(button).getBoundingClientRect()
       await expect(item.left + item.width / 2 - railLeft).toBe(rail.clientWidth / 2)
       await expect(button.scrollWidth).toBe(button.clientWidth)
       const label = labelOf(button)

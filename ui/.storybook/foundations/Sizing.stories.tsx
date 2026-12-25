@@ -4,9 +4,14 @@ import { type Size, Sized } from './Sized'
 const meta = { title: 'Foundations/Sizing' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
-const SIZES = ['sm', 'md', 'lg'] as const satisfies readonly Size[]
-const BASE_48: React.CSSProperties & Record<'--button-base', string> = { '--button-base': '3rem' }
-const HEIGHTS = { default: { sm: 24, md: 40, lg: 64 }, base48: { sm: 28, md: 48, lg: 76 } }
+const SIZES = ['small', 'medium', 'large'] as const satisfies readonly Size[]
+const BASE_48: React.CSSProperties & Record<'--structure-height-base', string> = {
+  '--structure-height-base': '3rem',
+}
+const HEIGHTS = {
+  default: { small: 24, medium: 40, large: 64 },
+  base48: { small: 28, medium: 48, large: 76 },
+}
 const pixels = (value: number) => `${value}px`
 const SizeRow = ({ base }: { base: keyof typeof HEIGHTS }) => (
   <div className="flex flex-wrap items-end gap-16" style={base === 'base48' ? BASE_48 : undefined}>
@@ -17,7 +22,7 @@ const SizeRow = ({ base }: { base: keyof typeof HEIGHTS }) => (
     ))}
   </div>
 )
-export const ButtonSizes: Story = {
+export const StructureSizes: Story = {
   tags: ['!dev'],
   render: () => (
     <div className="flex flex-col gap-24 p-16">

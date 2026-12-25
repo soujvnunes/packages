@@ -8,7 +8,15 @@ const CONTRAST = themeContrast(THEME)
 const TEXT_FLOOR = 4.5
 const TONES = ['light', 'lighter', 'lightest', 'dark', 'darker', 'darkest']
 const ALPHAS = [80, 60, 40, 20, 10]
-const TEXT_ALPHAS = [80, 60, 40]
+const COLOURS = [
+  '--color-*',
+  ...[...ROLES, 'neutral'].flatMap((name) => [
+    `--color-${name}`,
+    ...ALPHAS.map((alpha) => `--color-${name}-${alpha}`),
+  ]),
+  '--color-surface',
+  '--color-backdrop',
+]
 const RADII = Array.from({ length: 12 }, (_, index) => (index + 1) * 4)
 const TYPE_GROUPS = [12, 16, 20, 28, 32, 44, 52, 72]
 const VARIANTS = ['footnote', 'label', 'legend', 'body', 'title', 'heading', 'headline', 'display']
@@ -42,20 +50,11 @@ const EXPECTED = [
   ...ROLES.flatMap((role) => [
     `--palette-${role}`,
     ...TONES.map((tone) => `--palette-${role}-${tone}`),
-    `--palette-${role}-on`,
-    `--color-${role}`,
-    ...ALPHAS.map((alpha) => `--color-${role}-${alpha}`),
-    `--color-${role}-text`,
-    ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
   ]),
+  ...COLOURS,
   ...TYPE_GROUPS.flatMap((group) => [`--type-${group}-size`, `--type-${group}-line`]),
-  '--button-base',
-  '--color-*',
-  '--color-surface',
-  '--color-background',
-  '--color-neutral',
-  ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
-  '--color-backdrop',
+  '--structure-height-base',
+  '--structure-radius-base',
   '--text-*',
   ...VARIANTS.flatMap((variant) => [
     `--text-${variant}`,
@@ -64,37 +63,19 @@ const EXPECTED = [
   ]),
   '--text-label--letter-spacing',
 ]
-const CONTAINERS = ['bar', 'button-group', 'card', 'dialog', 'sheet', 'sidebar']
-const PAINTED = ['text', 'background', 'border']
-const COMPONENT_COLOURS = [
-  ...ROLES.flatMap((role) => [`--button-${role}-color`, `--badge-${role}-color`]),
-  '--button-text-color',
-  '--badge-text-color',
-  '--input-text-color',
-  '--input-border-color',
-  '--input-border-color--hover',
-  '--icon-color',
-  '--field-text-color',
-  '--sidebar-menu-button-background-color--current',
-  ...CONTAINERS.flatMap((container) => PAINTED.map((property) => `--${container}-${property}-color`)),
-]
-const BUTTON_SIZES = ['sm', 'md', 'lg']
-const PUBLISHERS = ['button-group', 'card', 'dialog']
-const UTILITIES = [
-  ...BUTTON_SIZES.map((size) => `button-size-${size}`),
-  ...PUBLISHERS.map((container) => `${container}-parent`),
-]
-const BUTTON_OVERRIDES = {
+const COMPONENT_COLOUR = /-(?:text|background|border)-color/
+const STRUCTURE_SIZES = ['small', 'medium', 'large']
+const STRUCTURE_OVERRIDES = {
   height: 'height',
   px: 'px',
-  'icon-size': 'icon-size',
-  'pill-radius': 'radius',
+  'slot-px': 'slot-px',
+  p: 'p',
   gap: 'gap',
-  'item-px': 'item-px',
-  'card-p': 'card-p',
-  'card-inner-radius': 'card-inner-radius',
-  'card-radius': 'card-radius',
+  'icon-size': 'icon-size',
+  'own-radius': 'radius',
 }
+const STRUCTURE_PUBLISHERS = ['structure', 'standard', 'slots', 'dialog']
+const SIZE_RECEIVED = ['--ui-size-radius', '--ui-size-height', '--ui-size-p']
 const RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
 const NOT_SHIPPED = new Set(['node_modules', 'dist', 'storybook-static', '.storybook'])
@@ -107,13 +88,6 @@ const stylesheetsUnder = (directory: string): string[] =>
     return entry.name.endsWith('.css') ? [entry.name] : []
   })
 const flat = (css: string) => css.replaceAll(/\(\s+/g, '(').replaceAll(/\s+/g, ' ')
-const REST_STEPS = { 'text-color': 'text', 'background-color': '10', 'border-color': '20' }
-const TONE_STEPS = { ...REST_STEPS, 'background-color--hover': '20' }
-const MAPPED = new Map(
-  [...THEME.matchAll(/^\s*(--[\w-]+): var\((--color-[\w-]+)\);$/gm)].flatMap(([, name, alias]) =>
-    name && alias ? [[name, alias] as const] : [],
-  ),
-)
 describe('the default theme', () => {
   it.each(EXPECTED)('declares %s, since the variable names are the contract a product sets', (name) => {
     expect(DECLARED.has(name)).toBe(true)
@@ -132,28 +106,34 @@ describe('the default theme', () => {
     expect(named('--radius-')).toEqual(['--radius-*', ...RADII.map((radius) => `--radius-${radius}`)])
   })
   it('sets the light values under the light scheme, so dark stays the default', () => {
-    const light = declaredIn(blockAfter('@media (prefers-color-scheme: light)'))
+    const light = declaredIn(blockAfter('@media (prefers-color-scheme: light) {'))
     const expected = [
-      ...ROLES.flatMap((role) => [
-        `--color-${role}-text`,
-        ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
-      ]),
       '--color-surface',
-      '--color-background',
       '--color-neutral',
       ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
     ]
     expect([...light].sort()).toEqual(expected.sort())
     expect(THEME).not.toContain('prefers-color-scheme: dark')
   })
-  it.each(ROLES)('re-declares neutral and its steps from the on colour on a %s tone', (role) => {
-    const block = blockAfter(`[data-tone='${role}']`)
-    expect(block).toContain(`--color-neutral: var(--palette-${role}-on);`)
-    for (const alpha of ALPHAS) {
-      expect(block).toContain(
-        `--color-neutral-${alpha}: color-mix(in oklab, var(--palette-${role}-on) ${alpha}%, transparent);`,
-      )
-    }
+  it('declares the light variant, which the Palette writes the light value of a class under', () => {
+    expect(THEME).toMatch(/^@custom-variant light \(@media \(prefers-color-scheme: light\)\);$/m)
+  })
+  it('names the five roles, neutral, surface and the backdrop as colours, and no other', () => {
+    const colours = [...DECLARED].filter((name) => name.startsWith('--color-'))
+    expect(colours.sort()).toEqual([...COLOURS].sort())
+  })
+  it('gives a role its base, its six tones and its own fractions, and no colour for the text on it', () => {
+    const tones = ROLES.flatMap((role) => [
+      `--palette-${role}`,
+      ...TONES.map((tone) => `--palette-${role}-${tone}`),
+    ])
+    const named = [...DECLARED].filter(
+      (name) => ROLES.some((role) => name.startsWith(`--palette-${role}`)) && !name.includes('-mix-'),
+    )
+    expect(named.sort()).toEqual(tones.sort())
+  })
+  it('declares nothing under an attribute selector, since the Palette carries every paint', () => {
+    expect(THEME).not.toMatch(/\[[\w-]+/)
   })
   it('grows the heading, the headline and the display at the switch, and no other variant', () => {
     const switched = declaredIn(blockAfter('@variant lg'))
@@ -164,78 +144,55 @@ describe('the default theme', () => {
     )
   })
   it.each(ROLES)(
-    'reads the %s text at 4.5 to 1 or more on the page and on a surface in both schemes, and its on colour on its base',
+    'reads the %s text of every variant that paints a background at 4.5 to 1 or more in both schemes',
     (role) => {
-      const { dark, light, on } = CONTRAST[role]
-      const ratios = {
-        darkPage: dark.page,
-        darkSurface: dark.surface,
-        lightPage: light.page,
-        lightSurface: light.surface,
-        on,
-      }
-      const failing = Object.entries(ratios).filter(([, ratio]) => ratio < TEXT_FLOOR)
-      expect(failing).toEqual([])
+      const pairs = Object.entries(CONTRAST[role]).flatMap(([scheme, variants]) =>
+        Object.entries(variants).map(([variant, ratio]) => [`${variant}, ${scheme}`, ratio] as const),
+      )
+      expect(pairs).toHaveLength(8)
+      expect(pairs.filter(([, ratio]) => ratio < TEXT_FLOOR)).toEqual([])
     },
   )
-  it.each(COMPONENT_COLOURS)(
-    'maps %s from a colour alias, since the default theme is the mapping the skeletons read',
-    (name) => {
-      expect(MAPPED.has(name)).toBe(true)
-    },
-  )
-  it.each(ROLES)(
-    'maps the %s tone of a button to its text alias, its 10 fill hovering to 20, and a 20 border',
-    (role) => {
-      for (const [property, step] of Object.entries(TONE_STEPS)) {
-        expect(MAPPED.get(`--button-${role}-${property}`)).toBe(`--color-${role}-${step}`)
-      }
-    },
-  )
-  it.each(ROLES)('maps the %s tone of a badge as the button maps it at rest, with no hover', (role) => {
-    for (const [property, step] of Object.entries(REST_STEPS)) {
-      expect(MAPPED.get(`--badge-${role}-${property}`)).toBe(`--color-${role}-${step}`)
-    }
-    expect(DECLARED.has(`--badge-${role}-background-color--hover`)).toBe(false)
+  it('declares no colour variable of a component, since the Palette names the paint', () => {
+    expect([...DECLARED].filter((name) => COMPONENT_COLOUR.test(name))).toEqual([])
   })
-  it.each(PAINTED)(
-    'maps the %s colour of the sidebar to the alias the sheet reads, so a rail and its phone form paint alike',
-    (property) => {
-      expect(MAPPED.get(`--sidebar-${property}-color`)).toBe(MAPPED.get(`--sheet-${property}-color`))
-    },
-  )
-  it('paints the current page of a sidebar menu at the 10 step of neutral', () => {
-    expect(MAPPED.get('--sidebar-menu-button-background-color--current')).toBe('--color-neutral-10')
+  it('gives the height and the radius of a Structure a base each, the two values a product sets', () => {
+    expect(THEME).toContain('--structure-height-base: 2.5rem;')
+    expect(THEME).toContain('--structure-radius-base: 1.25rem;')
   })
-  it.each(UTILITIES)('defines the %s utility, which the skeletons apply by name', (name) => {
-    expect(THEME).toContain(`@utility ${name} {`)
+  it('names a utility for the Structure and the dialog alone, since a composition is the work of a product', () => {
+    const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
+    expect(utilities).toEqual([
+      ...STRUCTURE_SIZES.map((size) => `structure-size-${size}`),
+      ...STRUCTURE_PUBLISHERS.map((container) => `${container}-parent`),
+    ])
   })
-  it.each(BUTTON_SIZES)(
-    'declares in button-size-%s the height and each derived value, static first and derived where round() is supported',
+  it.each(STRUCTURE_SIZES)(
+    'declares in structure-size-%s the height and each derived value, static first and derived where round() is supported',
     (size) => {
-      const utility = blockAfter(`@utility button-size-${size} {`)
+      const utility = blockAfter(`@utility structure-size-${size} {`)
       const derived = blockAfter(ROUND_SUPPORT, utility)
       const staticPart = utility.slice(0, utility.indexOf(ROUND_SUPPORT))
-      for (const [value, override] of Object.entries(BUTTON_OVERRIDES)) {
-        const declaration = `--button-${value}: var(--button-${size}-${override},`
+      for (const [value, override] of Object.entries(STRUCTURE_OVERRIDES)) {
+        const declaration = `--structure-${value}: var(--structure-${size}-${override},`
         expect(flat(staticPart)).toContain(declaration)
         expect(flat(derived)).toContain(declaration)
       }
-      expect(declaredIn(staticPart).has('--button-radius')).toBe(true)
+      expect(declaredIn(staticPart).has('--structure-radius')).toBe(true)
     },
   )
-  it.each(BUTTON_SIZES)(
-    'publishes from button-size-%s its own pill and height to its children, never a value the child declares',
+  it.each(STRUCTURE_SIZES)(
+    'publishes from structure-size-%s its own radius, height and padding to its children, never a value the child declares',
     (size) => {
-      const utility = blockAfter(`@utility button-size-${size} {`)
+      const utility = blockAfter(`@utility structure-size-${size} {`)
       for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
         const publishing = blockAfter('& > * {', css)
-        expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
-        expect(publishing).not.toMatch(/var\(--button-(height|radius|pill-radius)\b/)
+        expect([...declaredIn(publishing)].sort()).toEqual([...SIZE_RECEIVED].sort())
+        expect(publishing).not.toMatch(/var\(--structure-(?:height|radius|own-radius|p|gap)\s*[,)]/)
       }
     },
   )
-  it.each(PUBLISHERS)(
+  it.each(STRUCTURE_PUBLISHERS)(
     'publishes from %s-parent a radius and a height to its children alone',
     (container) => {
       const publishing = blockAfter(`@utility ${container}-parent {`)
@@ -243,15 +200,21 @@ describe('the default theme', () => {
       expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
     },
   )
-  it.each(RECEIVED)(
-    'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own pill',
+  it('takes the padding of a standard Structure off the radius it publishes, since it has no height', () => {
+    const publishing = flat(blockAfter('@utility standard-parent {'))
+    expect(publishing).toContain(
+      '--ui-parent-radius: calc(var(--ui-size-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
+    )
+  })
+  it.each([...RECEIVED, ...SIZE_RECEIVED])(
+    'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own radius',
     (name) => {
       const registration = blockAfter(`@property ${name} {`)
       expect(registration).toContain("syntax: '*';")
       expect(registration).toContain('inherits: false;')
     },
   )
-  it('is the one stylesheet the package holds, since every skeleton is Tailwind classes alone', () => {
+  it('is the one stylesheet the package holds, since every part is Tailwind classes alone', () => {
     expect(stylesheetsUnder(import.meta.dirname)).toEqual(['theme.css'])
   })
   it('names the built modules beside it as a source, so a product compiles the classes they use', () => {

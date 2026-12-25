@@ -25,11 +25,25 @@ describe('ContrastTable', () => {
       'error',
     ])
   })
+  it('names a column per variant that paints a background, in each scheme', () => {
+    render(<ContrastTable />)
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Role',
+      'layered, dark',
+      'elevated, dark',
+      'filled, dark',
+      'tinted, dark',
+      'layered, light',
+      'elevated, light',
+      'filled, light',
+      'tinted, light',
+    ])
+  })
   it('shows each ratio to two decimals beside its verdict, so the default theme reads as passing', () => {
     render(<ContrastTable />)
     for (const role of ['main', 'accent', 'success', 'warning', 'error']) {
       const cells = cellsOf(role)
-      expect(cells).toHaveLength(5)
+      expect(cells).toHaveLength(8)
       for (const cell of cells) expect(cell).toMatch(/^\d+\.\d{2} to 1, passes$/)
     }
   })

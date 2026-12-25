@@ -1,11 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogDescription } from './DialogDescription'
 import { DialogTitle } from './DialogTitle'
 import { SheetContent } from './SheetContent'
+import { Structure } from './Structure'
 afterEach(() => {
   cleanup()
 })
@@ -17,7 +17,9 @@ const renderSheet = (props: Partial<React.ComponentProps<typeof SheetContent>> =
       <SheetContent {...props}>
         <DialogTitle>Menu</DialogTitle>
         <DialogDescription>Pages of your account</DialogDescription>
-        <Button>Purchases</Button>
+        <Structure shape="wide" size="medium">
+          Purchases
+        </Structure>
       </SheetContent>
     </Dialog>,
   )
@@ -65,9 +67,9 @@ describe('SheetContent', () => {
       'gap-12',
       'overflow-y-auto',
       'p-12',
-      'bg-(--sheet-background-color)',
-      'text-(--sheet-text-color)',
-      'border-(--sheet-border-color)',
+      'bg-surface',
+      'text-neutral',
+      'border-neutral-20',
     ]) {
       expect(classes).toContain(name)
     }
@@ -81,17 +83,13 @@ describe('SheetContent', () => {
     expect(dialog.classList.contains('max-w-304')).toBe(false)
   })
   it('renders the given close after the children with the placement classes and the sheet paint, and nothing with none', async () => {
-    const onOpenChange = renderSheet({ close: <Button kind="icon" aria-label="Close" /> })
+    const onOpenChange = renderSheet({
+      close: <Structure shape="square" size="medium" aria-label="Close" />,
+    })
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })
     expect(dialog.lastElementChild).toBe(close)
-    for (const name of [
-      'sticky',
-      'top-0',
-      'order-first',
-      'self-end',
-      'bg-(--sheet-background-color)',
-    ]) {
+    for (const name of ['sticky', 'top-0', 'order-first', 'self-end', 'bg-surface']) {
       expect(close.classList.contains(name)).toBe(true)
     }
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Purchases' }))

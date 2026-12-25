@@ -13,9 +13,9 @@ const RAIL_CLASSES = [
   'lg:w-304',
   'lg:shrink-0',
   'lg:data-[state=collapsed]:w-84',
-  'border-(--sidebar-border-color)',
-  'bg-(--sidebar-background-color)',
-  'text-(--sidebar-text-color)',
+  'border-neutral-20',
+  'bg-surface',
+  'text-neutral',
 ]
 describe('Sidebar', () => {
   it('renders an aside named as the complementary landmark, carrying the sidebar slot', () => {
@@ -49,7 +49,7 @@ describe('Sidebar', () => {
     expect(container.firstElementChild).toBe(rail)
     expect(screen.getByRole('navigation').parentElement).toBe(rail)
   })
-  it('is hidden below the switch, 304 wide from it and 84 when collapsed, and paints from its own variables', () => {
+  it('is hidden below the switch, 304 wide from it and 84 when collapsed, and paints the surface the sheet paints', () => {
     render(<Sidebar aria-label="Account" />)
     const classes = [...screen.getByRole('complementary').classList]
     expect(classes).toEqual(expect.arrayContaining(RAIL_CLASSES))

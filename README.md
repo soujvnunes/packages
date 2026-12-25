@@ -15,7 +15,7 @@ Monorepo for the shared `@soujvnunes/*` packages.
 | [`@soujvnunes/lib`](./lib) | Stateful modules (subpath exports): a Mongoose client and Typegoose bases |
 | [`@soujvnunes/react`](./react) | React utilities (subpath exports): hooked-context, error-boundary, motion |
 | [`@soujvnunes/nextjs`](./nextjs) | Next.js utilities (subpath exports): server-seeded, cookie-persisted state (`createPersistedToggle`) |
-| [`@soujvnunes/ui`](./ui) | Unstyled React component skeletons (`Icon`), themed through CSS custom properties, with a [Storybook](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) |
+| [`@soujvnunes/ui`](./ui) | React parts that compose with `asChild` (`Typography`, `Palette`, `Structure`, `Icon`) and three overlays, on one Tailwind theme, with a [Storybook](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) |
 
 Separate packages when deps are bundled (the configs); subpaths in one package when deps are peer or zero (`util`, `lib`, `react`, `nextjs`). `ui` is one package too, with a module per component and an index that re-exports them all, since its components share one stylesheet and one variable grammar.
 
