@@ -154,9 +154,14 @@ const placeSides = (
   }
   const { asChild, children } = node.props
   if (typeof children === 'function') {
-    const withSides = (...args: unknown[]) => (
-      <SidedContent leading={leading} trailing={trailing} returned={children(...args)} />
-    )
+    const withSides = (...args: unknown[]) => {
+      const returned = children(...args)
+      return createElement(
+        SidedContent,
+        { leading, trailing, returned },
+        isValidElement<React.PropsWithChildren>(returned) ? returned.props.children : undefined,
+      )
+    }
     return [
       createElement(node.type, { ...node.props, key: node.key ?? undefined, children: withSides }),
     ]
@@ -167,16 +172,21 @@ const placeSides = (
 }
 type SidedContentProps = React.ComponentProps<'button'> &
   Record<'leading' | 'trailing' | 'returned', React.ReactNode>
-const SidedContent = ({ leading, trailing, returned, ...merged }: SidedContentProps) =>
-  Object.keys(merged).length === 0 ? (
+const SidedContent = ({ leading, trailing, returned, children, ...merged }: SidedContentProps) => {
+  const content =
+    isValidElement<object>(returned) && children !== undefined
+      ? createElement(returned.type, { ...returned.props, key: returned.key ?? undefined }, children)
+      : returned
+  return Object.keys(merged).length === 0 ? (
     <>
       {leading}
-      {returned}
+      {content}
       {trailing}
     </>
   ) : (
-    createElement(StructureSlot, merged, ...placeSides(returned, leading, trailing))
+    createElement(StructureSlot, merged, ...placeSides(content, leading, trailing))
   )
+}
 export const Structure = ({
   shape,
   size,

@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { Slot } from '@radix-ui/react-slot'
+import { Slot, Slottable } from '@radix-ui/react-slot'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Icon, type IconNode } from './Icon'
@@ -32,6 +32,12 @@ type NavProps = Omit<React.ComponentProps<'a'>, 'children'> & {
 const Nav = ({ children, ...rest }: NavProps) => <a {...rest}>{children({ isActive: true })}</a>
 const SlotNav = ({ children, ...rest }: NavProps) => (
   <Slot {...rest}>{children({ isActive: true })}</Slot>
+)
+const IconNav = ({ children, ...rest }: NavProps) => (
+  <Slot {...rest}>
+    <Slottable>{children({ isActive: true })}</Slottable>
+    <i>ICON</i>
+  </Slot>
 )
 type FieldProps = Omit<React.ComponentProps<'label'>, 'children'> & { children: () => React.ReactNode }
 const Field = ({ children, ...rest }: FieldProps) => <label {...rest}>{children()}</label>
@@ -643,6 +649,23 @@ describe('Structure with asChild', () => {
         expect(screen.getByRole('textbox')).toBe(input)
         expect(document.activeElement).toBe(input)
       }
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
+  it.each([
+    ['no slot', {}, /^Bids\s*ICON$/, [null]],
+    ['a left slot', { leftSlot: 'A' }, /^A\s*Bids\s*ICON$/, ['left-slot', null, 'right-slot']],
+  ] as const)(
+    'keeps what a component draws beside the result of its function child, an icon for instance, with %s',
+    (_, slots, name, childSlots) => {
+      render(
+        <Structure asChild shape="wide" size="medium" {...slots}>
+          <IconNav>{() => <a href="/bids">Bids</a>}</IconNav>
+        </Structure>,
+      )
+      const link = screen.getByRole('link', { name })
+      expect(classesOf(link)).toContain('structure-size-medium')
+      expect(childSlotsOf(link)).toEqual(childSlots)
       expect(console.error).not.toHaveBeenCalled()
     },
   )
