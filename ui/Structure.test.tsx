@@ -1,4 +1,5 @@
 import { createRef } from 'react'
+import { Slot } from '@radix-ui/react-slot'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Icon, type IconNode } from './Icon'
@@ -29,6 +30,9 @@ type NavProps = Omit<React.ComponentProps<'a'>, 'children'> & {
   children: (state: { isActive: boolean }) => React.ReactNode
 }
 const Nav = ({ children, ...rest }: NavProps) => <a {...rest}>{children({ isActive: true })}</a>
+const SlotNav = ({ children, ...rest }: NavProps) => (
+  <Slot {...rest}>{children({ isActive: true })}</Slot>
+)
 type FieldProps = Omit<React.ComponentProps<'label'>, 'children'> & { children: () => React.ReactNode }
 const Field = ({ children, ...rest }: FieldProps) => <label {...rest}>{children()}</label>
 afterEach(cleanup)
@@ -574,6 +578,83 @@ describe('Structure with asChild', () => {
       expect(console.error).not.toHaveBeenCalled()
     },
   )
+  it.each([
+    ['no slot', {}, 'Bids', []],
+    ['a left slot', { leftSlot: 'A' }, /^A\s*Bids$/, ['left-slot', 'right-slot']],
+  ] as const)(
+    'shapes the element a function child returns when a component merges its props into it, with %s',
+    (_, slots, name, childSlots) => {
+      render(
+        <Structure asChild shape="wide" size="medium" {...slots}>
+          <SlotNav>{() => <a href="/bids">Bids</a>}</SlotNav>
+        </Structure>,
+      )
+      const link = screen.getByRole('link', { name })
+      expect(classesOf(link)).toContain('structure-size-medium')
+      expect(link.getAttribute('data-slot')).toBe('structure')
+      expect(childSlotsOf(link)).toEqual(childSlots)
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
+  it.each([
+    ['no slot', {}, 'Bids', []],
+    ['a left slot', { leftSlot: 'A' }, /^A\s*Bids$/, ['left-slot', 'right-slot']],
+  ] as const)(
+    'shapes the innermost element when a function child returns a part with asChild, with %s',
+    (_, slots, name, childSlots) => {
+      render(
+        <Structure asChild shape="wide" size="medium" {...slots}>
+          <SlotNav>
+            {() => (
+              <Palette asChild color="main" variant="tinted">
+                <a href="/bids">Bids</a>
+              </Palette>
+            )}
+          </SlotNav>
+        </Structure>,
+      )
+      const link = screen.getByRole('link', { name })
+      expect(classesOf(link)).toEqual(
+        expect.arrayContaining(['structure-size-medium', 'bg-(--palette-main-darker)']),
+      )
+      expect(childSlotsOf(link)).toEqual(childSlots)
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
+  it.each(['leftSlot', 'rightSlot'] as const)(
+    'keeps the element a function child returns mounted when a component merges its props into it and a %s appears or goes',
+    (slot) => {
+      const fieldWith = (node: React.ReactNode) => (
+        <Structure asChild shape="wide" size="medium" {...{ [slot]: node }}>
+          <SlotNav>
+            {() => (
+              <label>
+                <input aria-label="Plate" />
+              </label>
+            )}
+          </SlotNav>
+        </Structure>
+      )
+      const { rerender } = render(fieldWith(null))
+      const input = screen.getByRole('textbox')
+      input.focus()
+      for (const node of [<span key="clear">x</span>, null]) {
+        rerender(fieldWith(node))
+        expect(screen.getByRole('textbox')).toBe(input)
+        expect(document.activeElement).toBe(input)
+      }
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
+  it('draws nothing when a function child returns nothing to a component that merges its props into it', () => {
+    const { container } = render(
+      <Structure asChild shape="wide" size="medium">
+        <SlotNav>{() => null}</SlotNav>
+      </Structure>,
+    )
+    expect(container.childElementCount).toBe(0)
+    expect(console.error).not.toHaveBeenCalled()
+  })
   it('hands its ref and the ref of the child to the one element', () => {
     const outer = createRef<HTMLButtonElement>()
     const inner = createRef<HTMLAnchorElement>()

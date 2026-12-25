@@ -149,12 +149,14 @@ const placeSides = (
   trailing: React.ReactNode,
 ): React.ReactNode[] => {
   if (!isValidElement<NestedProps>(node)) {
+    if (leading === null && trailing === null) return [node]
     return [leading, <StructureSlottable key="content">{node}</StructureSlottable>, trailing]
   }
   const { asChild, children } = node.props
   if (typeof children === 'function') {
-    const withSides = (...args: unknown[]) =>
-      createElement(Fragment, null, leading, children(...args), trailing)
+    const withSides = (...args: unknown[]) => (
+      <SidedContent leading={leading} trailing={trailing} returned={children(...args)} />
+    )
     return [
       createElement(node.type, { ...node.props, key: node.key ?? undefined, children: withSides }),
     ]
@@ -163,6 +165,18 @@ const placeSides = (
   const inner = asChild ? placeSides(children, leading, trailing) : [leading, children, trailing]
   return [createElement(node.type, { ...node.props, key: node.key ?? undefined }, ...inner)]
 }
+type SidedContentProps = React.ComponentProps<'button'> &
+  Record<'leading' | 'trailing' | 'returned', React.ReactNode>
+const SidedContent = ({ leading, trailing, returned, ...merged }: SidedContentProps) =>
+  Object.keys(merged).length === 0 ? (
+    <>
+      {leading}
+      {returned}
+      {trailing}
+    </>
+  ) : (
+    createElement(StructureSlot, merged, ...placeSides(returned, leading, trailing))
+  )
 export const Structure = ({
   shape,
   size,
@@ -186,11 +200,7 @@ export const Structure = ({
       'data-slot': dataSlot,
       className: cn(structure, className, classNameOf(children)) || undefined,
     }
-    const placed =
-      filled !== 'none' || isValidElement(children)
-        ? placeSides(children, leading, trailing)
-        : [children]
-    return createElement(StructureSlot, slotProps, ...placed)
+    return createElement(StructureSlot, slotProps, ...placeSides(children, leading, trailing))
   }
   return (
     <button
