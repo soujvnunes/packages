@@ -76,7 +76,7 @@ const ratios = themeContrast(theme + entry)
 
 ## Components
 
-Every root carries `data-slot="<name>"`, and `className` merges after the component's own classes, so a utility class passed there wins. `ref` is a plain prop. `cn` is the merger the components share, and the entry exports it.
+Every root carries `data-slot="<name>"`, and `className` merges after the component's own classes, so a utility class passed there wins. The Palette paints the overlays, so a colour passed to one of them writes its light value too, as the end of the Palette section shows. `ref` is a plain prop. `cn` is the merger the components share, and the entry exports it.
 
 ### Icon
 
