@@ -2,10 +2,10 @@ import { Content, Overlay, Portal } from '@radix-ui/react-dialog'
 import { cleanup, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogClose } from './DialogClose'
 import { DialogTitle } from './DialogTitle'
+import { Structure } from './Structure'
 afterEach(() => {
   cleanup()
 })
@@ -37,11 +37,13 @@ describe('DialogClose', () => {
     inDialog(
       onOpenChange,
       <DialogClose asChild>
-        <Button>Cancel</Button>
+        <Structure shape="wide" size="medium">
+          Cancel
+        </Structure>
       </DialogClose>,
     )
     const close = screen.getByRole('button', { name: 'Cancel' })
-    expect(close.classList.contains('button-size-md')).toBe(true)
+    expect(close.classList.contains('structure-size-medium')).toBe(true)
     await userEvent.click(close)
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })

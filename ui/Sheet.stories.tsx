@@ -1,15 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent } from 'storybook/test'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
 import { SheetContent } from './SheetContent'
+import { Structure } from './Structure'
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
-  <Button kind="icon" aria-label="Close">
+  <Structure
+    shape="square"
+    size="medium"
+    aria-label="Close"
+    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
     <Icon iconNode={CROSS} size="control" />
-  </Button>
+  </Structure>
 )
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const PAGES = ['Purchases', 'Bids', 'Watched lots', 'Settings']
@@ -35,9 +39,14 @@ const sideStory = (side: Side): Story => ({
       <SheetContent side={side} close={CLOSE}>
         <DialogTitle className="sr-only">Account menu</DialogTitle>
         {PAGES.map((page) => (
-          <Button key={page} kind="fullWidth">
+          <Structure
+            key={page}
+            shape="wide"
+            size="medium"
+            align="center"
+            className="w-full cursor-pointer text-label uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
             {page}
-          </Button>
+          </Structure>
         ))}
       </SheetContent>
     </Dialog>

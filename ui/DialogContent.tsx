@@ -6,7 +6,7 @@ type DialogContentProps = React.ComponentProps<typeof Content> & {
   'data-slot'?: string
 }
 const dialogContentVariants = cva(
-  'dialog-parent relative flex max-h-full w-full max-w-488 flex-col gap-12 overflow-y-auto rounded-32 bg-(--dialog-background-color) p-12 text-(--dialog-text-color) inset-ring inset-ring-(--dialog-border-color)',
+  'dialog-parent relative flex max-h-full w-full max-w-488 flex-col gap-12 overflow-y-auto rounded-32 bg-surface p-12 text-neutral inset-ring inset-ring-neutral-20',
 )
 export const DialogContent = ({
   close,
@@ -21,7 +21,7 @@ export const DialogContent = ({
         <Content {...rest} data-slot={dataSlot} className={cn(dialogContentVariants(), className)}>
           {children}
           {close === undefined ? null : (
-            <Close asChild className="sticky top-0 order-first self-end bg-(--dialog-background-color)">
+            <Close asChild className="sticky top-0 order-first self-end bg-surface">
               {close}
             </Close>
           )}

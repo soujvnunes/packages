@@ -1,17 +1,17 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DialogContent } from './DialogContent'
 import { DialogDescription } from './DialogDescription'
 import { DialogTitle } from './DialogTitle'
+import { Structure } from './Structure'
 afterEach(() => {
   cleanup()
 })
-const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end', 'bg-(--dialog-background-color)']
+const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end', 'bg-surface']
 const CLOSE_PROPERTIES = /^(static|relative|absolute|fixed|sticky|top-.+|order-.+|self-.+|bg-.+)$/
-const closeButton = <Button kind="icon" aria-label="Close" />
+const closeButton = <Structure shape="square" size="medium" aria-label="Close" />
 const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>> = {}) => {
   const onOpenChange = vi.fn()
   render(
@@ -19,7 +19,9 @@ const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>
       <DialogContent {...props}>
         <DialogTitle>Place a bid</DialogTitle>
         <DialogDescription>Bids close at 20h.</DialogDescription>
-        <Button>Confirm</Button>
+        <Structure shape="wide" size="medium">
+          Confirm
+        </Structure>
       </DialogContent>
     </Dialog>,
   )
@@ -60,9 +62,9 @@ describe('DialogContent', () => {
       'overflow-y-auto',
       'rounded-32',
       'p-12',
-      'bg-(--dialog-background-color)',
-      'text-(--dialog-text-color)',
-      'inset-ring-(--dialog-border-color)',
+      'bg-surface',
+      'text-neutral',
+      'inset-ring-neutral-20',
     ]) {
       expect(classes.contains(name)).toBe(true)
     }
@@ -95,8 +97,8 @@ describe('DialogContent', () => {
     renderContent({ close: closeButton })
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Confirm' }))
   })
-  it('places the close on a Button whose root sets no position, inset, order, self alignment or background of its own', () => {
-    render(<Button kind="icon" aria-label="Close" />)
+  it('places the close on a Structure whose root sets no position, inset, order, self alignment or background of its own', () => {
+    render(closeButton)
     const own = [...screen.getByRole('button', { name: 'Close' }).classList].filter((name) =>
       CLOSE_PROPERTIES.test(name),
     )

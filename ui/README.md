@@ -361,19 +361,23 @@ It imports `Dialog` by its own path, so the client file pulls in one module. A p
 `DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It becomes the Radix close part itself, so it is a button, or a component that passes the props and the ref it receives on to one, and it carries its own label and icon, since the package holds neither:
 
 ```tsx
-import { Button, DialogContent, DialogTitle, Icon, type IconNode } from '@soujvnunes/ui'
+import { DialogContent, DialogTitle, Icon, Structure, type IconNode } from '@soujvnunes/ui'
 
 const X: IconNode = [['path', { d: 'M18 6 6 18M6 6l12 12', key: 'x' }]]
 
 export const Lot = () => (
   <DialogContent
-    close={<Button kind="icon" aria-label="Close" startItem={<Icon iconNode={X} size="control" />} />}>
+    close={
+      <Structure shape="square" size="medium" aria-label="Close">
+        <Icon iconNode={X} size="control" />
+      </Structure>
+    }>
     <DialogTitle>Lot 12, Fusca 1973</DialogTitle>
   </DialogContent>
 )
 ```
 
-`DialogClose` is the close part itself, an unstyled `button`. With `asChild` it hands the close to a button of your own, as in `<DialogClose asChild><Button>Cancel</Button></DialogClose>`. Every part but the `Dialog` root, which renders no element, takes a `data-slot`, and the one the caller passes wins.
+`DialogClose` is the close part itself, an unstyled `button`. With `asChild` it hands the close to a button of your own, as in `<DialogClose asChild><button type="button">Cancel</button></DialogClose>`. Every part but the `Dialog` root, which renders no element, takes a `data-slot`, and the one the caller passes wins.
 
 A `DialogContent` is `w-full max-w-488`, so a wide dialog takes `className="max-w-792"`. A tall one scrolls inside its padding. `SheetContent` is a full-height panel up to 304 wide, on the `left` side by default, or on the `right` with `side="right"` (`SHEET_SIDES`):
 
@@ -394,9 +398,9 @@ A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when 
 
 A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed. The product stores the state, in a cookie for instance, and renders the attribute.
 
-`SidebarMenuButton` is a Button with the `fullWidth` kind, and `isActive` sets `aria-current="page"`, painted from `--sidebar-menu-button-background-color--current`. `SidebarTrigger` is a Button with the `icon` kind, so it takes the Button props. Every part takes `asChild`, and a `data-slot` the caller passes wins.
+`SidebarMenuButton` is the `wide` Structure across its row, and `isActive` sets `aria-current="page"`, painted with `neutral` at 10. `SidebarTrigger` is the `square` Structure. Both take the props of the Structure but its `shape`, and the `medium` size when the caller names none. Every part takes `asChild`, and a `data-slot` the caller passes wins.
 
-A `SidebarGroupLabel` hides when the rail is collapsed. A menu button keeps its text in a `SidebarMenuLabel`, and on a collapsed rail that label stays as the button's accessible name, read by a screen reader and not drawn, so the button shows its start item alone, centred.
+A `SidebarGroupLabel` hides when the rail is collapsed. A menu button keeps its text in a `SidebarMenuLabel`, and on a collapsed rail that label stays as the button's accessible name, read by a screen reader and not drawn, so the button shows its left slot alone, centred.
 
 ```tsx
 import {
@@ -422,7 +426,7 @@ export const Rail = ({ state }: { state: SidebarState }) => (
         <SidebarGroupLabel>Auctions</SidebarGroupLabel>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton isActive startItem={<Icon iconNode={DOT} size="control" />}>
+            <SidebarMenuButton isActive leftSlot={<Icon iconNode={DOT} size="control" />}>
               <SidebarMenuLabel>Open lots</SidebarMenuLabel>
             </SidebarMenuButton>
           </SidebarMenuItem>

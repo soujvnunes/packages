@@ -12,7 +12,7 @@ const sheetOverlayVariants = cva('fixed inset-0 flex bg-backdrop', {
   variants: { side: { left: '', right: 'justify-end' } satisfies Record<SheetSide, string> },
 })
 const sheetContentVariants = cva(
-  'relative flex h-full w-full max-w-304 flex-col gap-12 overflow-y-auto border-(--sheet-border-color) bg-(--sheet-background-color) p-12 text-(--sheet-text-color)',
+  'relative flex h-full w-full max-w-304 flex-col gap-12 overflow-y-auto border-neutral-20 bg-surface p-12 text-neutral',
   { variants: { side: { left: 'border-r', right: 'border-l' } satisfies Record<SheetSide, string> } },
 )
 export const SheetContent = ({
@@ -32,7 +32,7 @@ export const SheetContent = ({
         className={cn(sheetContentVariants({ side }), className)}>
         {children}
         {close === undefined ? null : (
-          <Close asChild className="sticky top-0 order-first self-end bg-(--sheet-background-color)">
+          <Close asChild className="sticky top-0 order-first self-end bg-surface">
             {close}
           </Close>
         )}

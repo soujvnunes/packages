@@ -13,7 +13,7 @@ const COLLAPSED_CLASSES = [
   'group-data-[state=collapsed]/sidebar:*:last:hidden',
 ]
 describe('SidebarMenuButton', () => {
-  it('renders the Button itself as a full-width button that carries the sidebar-menu-button slot', () => {
+  it('renders the wide Structure across its row, which carries the sidebar-menu-button slot', () => {
     render(
       <SidebarMenuButton>
         <SidebarMenuLabel>Purchases</SidebarMenuLabel>
@@ -22,7 +22,14 @@ describe('SidebarMenuButton', () => {
     const button = screen.getByRole('button', { name: 'Purchases' })
     expect(button.tagName).toBe('BUTTON')
     expect(button.getAttribute('data-slot')).toBe('sidebar-menu-button')
-    expect([...button.classList]).toEqual(expect.arrayContaining(['flex', 'w-full', 'button-size-md']))
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining(['flex', 'w-full', 'min-h-(--structure-height)', 'px-(--structure-px)']),
+    )
+    expect(button.classList.contains('inline-flex')).toBe(false)
+  })
+  it.each([undefined, null])('takes the medium size when the caller names %s', (size) => {
+    render(<SidebarMenuButton size={size}>Purchases</SidebarMenuButton>)
+    expect(screen.getByRole('button').classList.contains('structure-size-medium')).toBe(true)
   })
   it('lets a data-slot the caller passes win over its own', () => {
     render(<SidebarMenuButton data-slot="purchases">Purchases</SidebarMenuButton>)
@@ -42,61 +49,68 @@ describe('SidebarMenuButton', () => {
     render(<SidebarMenuButton aria-current="step">Purchases</SidebarMenuButton>)
     expect(screen.getByRole('button').getAttribute('aria-current')).toBe('step')
   })
-  it('paints the current page from its own variable, and centres its start item alone on a collapsed rail', () => {
+  it('paints the current page at the 10 step of neutral, and centres its left slot alone on a collapsed rail', () => {
+    render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
+    expect([...screen.getByRole('button').classList]).toEqual(
+      expect.arrayContaining(['aria-[current=page]:bg-neutral-10', ...COLLAPSED_CLASSES]),
+    )
+  })
+  it('carries the label type, the pointer, the focus outline and the disabled state, which the Structure does not', () => {
     render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
     expect([...screen.getByRole('button').classList]).toEqual(
       expect.arrayContaining([
-        'aria-[current=page]:bg-(--sidebar-menu-button-background-color--current)',
-        ...COLLAPSED_CLASSES,
+        'text-label',
+        'uppercase',
+        'cursor-pointer',
+        'focus-visible:outline-2',
+        'disabled:pointer-events-none',
+        'disabled:text-neutral-60',
       ]),
     )
   })
-  it('sets its label beside its start item, never centred between the start item and the end slot', () => {
-    render(<SidebarMenuButton startItem={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
+  it('sets its label beside its left slot, never centred between the two slots', () => {
+    render(<SidebarMenuButton leftSlot={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
     const classes = [...screen.getByRole('button').classList]
-    expect(classes).toEqual(expect.arrayContaining(['justify-start', '*:me-0']))
     expect(classes).not.toContain('justify-center')
+    expect(classes).not.toContain('*:first:me-auto')
   })
-  it('hides the invisible start twin of an end item, so a label with only an end item starts at the edge', () => {
-    render(<SidebarMenuButton endItem={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
+  it('hides the invisible left twin of a right slot, so a label with only a right slot starts at the edge', () => {
+    render(<SidebarMenuButton rightSlot={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
     const button = screen.getByRole('button')
-    expect([...button.classList]).toContain('*:data-[slot=button-start-item]:aria-hidden:hidden')
+    expect([...button.classList]).toContain('*:data-[slot=left-slot]:aria-hidden:hidden')
     const first = button.firstElementChild
-    expect(first?.getAttribute('data-slot')).toBe('button-start-item')
+    expect(first?.getAttribute('data-slot')).toBe('left-slot')
     expect(first?.getAttribute('aria-hidden')).toBe('true')
   })
-  it('passes the size, the tone and the items on to the Button', () => {
+  it('passes the size and the slots on to the Structure', () => {
     render(
       <SidebarMenuButton
-        size="lg"
-        tone="main"
-        startItem={<Icon iconNode={DOT} aria-label="Start" />}
-        endItem={<Icon iconNode={DOT} aria-label="End" />}>
+        size="large"
+        leftSlot={<Icon iconNode={DOT} aria-label="Left" />}
+        rightSlot={<Icon iconNode={DOT} aria-label="Right" />}>
         <SidebarMenuLabel>Purchases</SidebarMenuLabel>
       </SidebarMenuButton>,
     )
     const button = screen.getByRole('button')
-    expect([...button.classList]).toEqual(
-      expect.arrayContaining(['button-size-lg', 'bg-(--button-main-background-color)']),
-    )
+    expect(button.classList.contains('structure-size-large')).toBe(true)
     expect([...button.children].map((child) => child.getAttribute('data-slot'))).toEqual([
       'icon',
       'sidebar-menu-label',
       'icon',
     ])
   })
-  it('declares no structural variable and applies no size utility beside the one of its Button', () => {
+  it('declares no structural variable and applies no size utility beside the one of its Structure', () => {
     render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
     const button = screen.getByRole('button')
     expect(button.getAttribute('style')).toBeNull()
     const sizes = [...button.classList].filter((name) =>
-      /^(button-size-|(min-)?[hw]-\d|size-\d)/.test(name),
+      /^(structure-size-|(min-)?[hw]-\d|size-\d)/.test(name),
     )
-    expect(sizes).toEqual(['button-size-md'])
+    expect(sizes).toEqual(['structure-size-medium'])
   })
   it('renders its child as the root under asChild, a link to the page for instance', () => {
     render(
-      <SidebarMenuButton asChild isActive startItem={<Icon iconNode={DOT} />}>
+      <SidebarMenuButton asChild isActive leftSlot={<Icon iconNode={DOT} />}>
         <a href="/purchases">
           <SidebarMenuLabel>Purchases</SidebarMenuLabel>
         </a>
