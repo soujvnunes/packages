@@ -29,6 +29,8 @@ type NavProps = Omit<React.ComponentProps<'a'>, 'children'> & {
   children: (state: { isActive: boolean }) => React.ReactNode
 }
 const Nav = ({ children, ...rest }: NavProps) => <a {...rest}>{children({ isActive: true })}</a>
+type FieldProps = Omit<React.ComponentProps<'label'>, 'children'> & { children: () => React.ReactNode }
+const Field = ({ children, ...rest }: FieldProps) => <label {...rest}>{children()}</label>
 afterEach(cleanup)
 describe('Structure', () => {
   it('sets no class with no prop, nor with every prop null or undefined', () => {
@@ -501,6 +503,27 @@ describe('Structure with asChild', () => {
               <input aria-label="Plate" />
             </label>
           </Palette>
+        </Structure>
+      )
+      const { rerender } = render(fieldWith(null))
+      const input = screen.getByRole<HTMLInputElement>('textbox')
+      input.focus()
+      input.value = 'ABC1D23'
+      for (const node of [<span key="clear">x</span>, null]) {
+        rerender(fieldWith(node))
+        expect(screen.getByRole('textbox')).toBe(input)
+        expect(document.activeElement).toBe(input)
+        expect(input.value).toBe('ABC1D23')
+      }
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
+  it.each(['leftSlot', 'rightSlot'] as const)(
+    'keeps what a function child returns mounted when a %s appears or goes, so a field keeps its focus and its text',
+    (slot) => {
+      const fieldWith = (node: React.ReactNode) => (
+        <Structure asChild shape="wide" size="medium" {...{ [slot]: node }}>
+          <Field>{() => <input aria-label="Plate" />}</Field>
         </Structure>
       )
       const { rerender } = render(fieldWith(null))

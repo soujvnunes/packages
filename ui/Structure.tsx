@@ -153,7 +153,6 @@ const placeSides = (
   }
   const { asChild, children } = node.props
   if (typeof children === 'function') {
-    if (leading === null && trailing === null) return [node]
     const withSides = (...args: unknown[]) =>
       createElement(Fragment, null, leading, children(...args), trailing)
     return [
