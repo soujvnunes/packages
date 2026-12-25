@@ -49,7 +49,8 @@ const EXPECTED = [
     ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
   ]),
   ...TYPE_GROUPS.flatMap((group) => [`--type-${group}-size`, `--type-${group}-line`]),
-  '--button-base',
+  '--structure-height-base',
+  '--structure-radius-base',
   '--color-*',
   '--color-surface',
   '--color-background',
@@ -64,35 +65,7 @@ const EXPECTED = [
   ]),
   '--text-label--letter-spacing',
 ]
-const CONTAINERS = ['bar', 'button-group', 'card']
-const PAINTED = ['text', 'background', 'border']
-const COMPONENT_COLOURS = [
-  ...ROLES.flatMap((role) => [`--button-${role}-color`, `--badge-${role}-color`]),
-  '--button-text-color',
-  '--badge-text-color',
-  '--input-text-color',
-  '--input-border-color',
-  '--input-border-color--hover',
-  '--field-text-color',
-  ...CONTAINERS.flatMap((container) => PAINTED.map((property) => `--${container}-${property}-color`)),
-]
-const BUTTON_SIZES = ['sm', 'md', 'lg']
-const PUBLISHERS = ['button-group', 'card', 'dialog']
-const UTILITIES = [
-  ...BUTTON_SIZES.map((size) => `button-size-${size}`),
-  ...PUBLISHERS.map((container) => `${container}-parent`),
-]
-const BUTTON_OVERRIDES = {
-  height: 'height',
-  px: 'px',
-  'icon-size': 'icon-size',
-  'pill-radius': 'radius',
-  gap: 'gap',
-  'item-px': 'item-px',
-  'card-p': 'card-p',
-  'card-inner-radius': 'card-inner-radius',
-  'card-radius': 'card-radius',
-}
+const COMPONENT_COLOUR = /-(?:text|background|border)-color/
 const STRUCTURE_SIZES = ['small', 'medium', 'large']
 const STRUCTURE_OVERRIDES = {
   height: 'height',
@@ -117,13 +90,6 @@ const stylesheetsUnder = (directory: string): string[] =>
     return entry.name.endsWith('.css') ? [entry.name] : []
   })
 const flat = (css: string) => css.replaceAll(/\(\s+/g, '(').replaceAll(/\s+/g, ' ')
-const REST_STEPS = { 'text-color': 'text', 'background-color': '10', 'border-color': '20' }
-const TONE_STEPS = { ...REST_STEPS, 'background-color--hover': '20' }
-const MAPPED = new Map(
-  [...THEME.matchAll(/^\s*(--[\w-]+): var\((--color-[\w-]+)\);$/gm)].flatMap(([, name, alias]) =>
-    name && alias ? [[name, alias] as const] : [],
-  ),
-)
 describe('the default theme', () => {
   it.each(EXPECTED)('declares %s, since the variable names are the contract a product sets', (name) => {
     expect(DECLARED.has(name)).toBe(true)
@@ -191,65 +157,19 @@ describe('the default theme', () => {
       expect(failing).toEqual([])
     },
   )
-  it.each(COMPONENT_COLOURS)(
-    'maps %s from a colour alias, since the default theme is the mapping the skeletons read',
-    (name) => {
-      expect(MAPPED.has(name)).toBe(true)
-    },
-  )
-  it.each(ROLES)(
-    'maps the %s tone of a button to its text alias, its 10 fill hovering to 20, and a 20 border',
-    (role) => {
-      for (const [property, step] of Object.entries(TONE_STEPS)) {
-        expect(MAPPED.get(`--button-${role}-${property}`)).toBe(`--color-${role}-${step}`)
-      }
-    },
-  )
-  it.each(ROLES)('maps the %s tone of a badge as the button maps it at rest, with no hover', (role) => {
-    for (const [property, step] of Object.entries(REST_STEPS)) {
-      expect(MAPPED.get(`--badge-${role}-${property}`)).toBe(`--color-${role}-${step}`)
-    }
-    expect(DECLARED.has(`--badge-${role}-background-color--hover`)).toBe(false)
+  it('declares no colour variable of a component, since the Palette names the paint', () => {
+    expect([...DECLARED].filter((name) => COMPONENT_COLOUR.test(name))).toEqual([])
   })
-  it.each(UTILITIES)('defines the %s utility, which the skeletons apply by name', (name) => {
-    expect(THEME).toContain(`@utility ${name} {`)
-  })
-  it.each(BUTTON_SIZES)(
-    'declares in button-size-%s the height and each derived value, static first and derived where round() is supported',
-    (size) => {
-      const utility = blockAfter(`@utility button-size-${size} {`)
-      const derived = blockAfter(ROUND_SUPPORT, utility)
-      const staticPart = utility.slice(0, utility.indexOf(ROUND_SUPPORT))
-      for (const [value, override] of Object.entries(BUTTON_OVERRIDES)) {
-        const declaration = `--button-${value}: var(--button-${size}-${override},`
-        expect(flat(staticPart)).toContain(declaration)
-        expect(flat(derived)).toContain(declaration)
-      }
-      expect(declaredIn(staticPart).has('--button-radius')).toBe(true)
-    },
-  )
-  it.each(BUTTON_SIZES)(
-    'publishes from button-size-%s its own pill and height to its children, never a value the child declares',
-    (size) => {
-      const utility = blockAfter(`@utility button-size-${size} {`)
-      for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
-        const publishing = blockAfter('& > * {', css)
-        expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
-        expect(publishing).not.toMatch(/var\(--button-(height|radius|pill-radius)\b/)
-      }
-    },
-  )
-  it.each(PUBLISHERS)(
-    'publishes from %s-parent a radius and a height to its children alone',
-    (container) => {
-      const publishing = blockAfter(`@utility ${container}-parent {`)
-      expect(publishing).toContain('& > * {')
-      expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
-    },
-  )
   it('gives the height and the radius of a Structure a base each, the two values a product sets', () => {
     expect(THEME).toContain('--structure-height-base: 2.5rem;')
     expect(THEME).toContain('--structure-radius-base: 1.25rem;')
+  })
+  it('names a utility for the Structure and the dialog alone, since a composition is the work of a product', () => {
+    const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
+    expect(utilities).toEqual([
+      ...STRUCTURE_SIZES.map((size) => `structure-size-${size}`),
+      ...STRUCTURE_PUBLISHERS.map((container) => `${container}-parent`),
+    ])
   })
   it.each(STRUCTURE_SIZES)(
     'declares in structure-size-%s the height and each derived value, static first and derived where round() is supported',
@@ -291,14 +211,14 @@ describe('the default theme', () => {
     )
   })
   it.each([...RECEIVED, ...SIZE_RECEIVED])(
-    'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own pill',
+    'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own radius',
     (name) => {
       const registration = blockAfter(`@property ${name} {`)
       expect(registration).toContain("syntax: '*';")
       expect(registration).toContain('inherits: false;')
     },
   )
-  it('is the one stylesheet the package holds, since every skeleton is Tailwind classes alone', () => {
+  it('is the one stylesheet the package holds, since every part is Tailwind classes alone', () => {
     expect(stylesheetsUnder(import.meta.dirname)).toEqual(['theme.css'])
   })
   it('names the built modules beside it as a source, so a product compiles the classes they use', () => {
