@@ -147,6 +147,17 @@ describe('themeContrast', () => {
       expect(themeContrast(`${THEME}${opening}\n${entry}`)).toEqual(plain)
     },
   )
+  it.each([':root, :host', ':root,:host', 'html', '@theme static', '@theme inline', '@layer theme'])(
+    'reads a base a product sets under %s, rather than keeping the ratio of the default theme',
+    (opening) => {
+      const block = opening.startsWith('@layer')
+        ? `${opening} { :root { --palette-main: #ffffff; } }`
+        : `${opening} { --palette-main: #ffffff; }`
+      expect(themeContrast(`${THEME}${block}`)).toEqual(
+        themeContrast(`${THEME}:root { --palette-main: #ffffff; }`),
+      )
+    },
+  )
   it('names the declaration whose colour form it cannot read', () => {
     expect(() => themeContrast(stylesheetOf({ base: 'rgb(212 175 55)' }))).toThrow(
       /--palette-main holds rgb/,

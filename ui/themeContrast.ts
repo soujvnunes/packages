@@ -28,7 +28,8 @@ export const PALETTE_PAIRS = {
 } as const
 type Scheme = keyof (typeof PALETTE_PAIRS)[keyof typeof PALETTE_PAIRS]
 const NAMED_COLOURS: Record<string, Rgb> = { black: [0, 0, 0], white: [1, 1, 1] }
-const BASE_PRELUDES = new Set(['@theme', '@layer base', ':root'])
+const BASE_AT_RULE = /^@(?:theme|layer)\b/
+const ROOT_SELECTORS = new Set([':root', 'html'])
 const LIGHT_SCHEME = /prefers-color-scheme:\s*light/
 const STRING_OR_COMMENT = /'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\/\*[\s\S]*?\*\//g
 const HEX_DIGITS = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
@@ -57,13 +58,16 @@ const argumentsOf = (expression: string, fn: string) =>
     : undefined
 const withoutComments = (stylesheet: string) =>
   stylesheet.replace(STRING_OR_COMMENT, (match) => (match.startsWith('/*') ? '' : match))
+const isBase = (prelude: string) =>
+  BASE_AT_RULE.test(prelude) ||
+  prelude.split(',').some((selector) => ROOT_SELECTORS.has(selector.trim()))
 const scopesOf = (stylesheet: string) => {
   const dark = new Map<string, string>()
   const light = new Map<string, string>()
   const preludes: string[] = []
   let buffer = ''
   const scopeOf = () => {
-    const others = preludes.filter((prelude) => !BASE_PRELUDES.has(prelude))
+    const others = preludes.filter((prelude) => !isBase(prelude))
     if (others.length === 0) return dark
     return others.length === 1 && LIGHT_SCHEME.test(others[0] ?? '') ? light : undefined
   }
