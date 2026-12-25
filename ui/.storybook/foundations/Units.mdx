@@ -29,7 +29,7 @@ export const SETS = [
 
 # Units
 
-Every number of the design belongs to one of three sets, and each set sits on its own utilities. A number is named by itself: no alias stands for one unit, and an alias belongs to a component, where it names a group of styles (a Button's `sm` size, the `text-title` variant).
+Every number of the design belongs to one of three sets, and each set sits on its own utilities. A number is named by itself: no alias stands for one unit, and an alias belongs to a component, where it names a group of styles (a Structure's `small` size, the `text-title` variant).
 
 <FoundationsPanel label="The three unit sets">
   <table className="border-separate border-spacing-8 text-start">
@@ -59,7 +59,7 @@ The type and the layout sets are two golden chains whole, twenty units: a step i
 ## How the sets meet
 
 - **A block never takes a general unit as its size.** 84 on a block is the layout 84, and 88, 92 and 96 size a control alone. On a spacing utility 84 is the general 84, since a layout unit is never spacing.
-- **A control is a skeleton with a height:** Button, Input, Badge, Bar, Field, ButtonGroup, Icon. A Card has none, so it is a block.
+- **A control is a part with a height:** the Icon, and a Structure in its `square` or `wide` shape. The `standard` shape hugs its content, so it is a block.
 - **A height is set by a height.** `h-<n>` or `min-h-<n>` sets it, and vertical padding is never a way to reach one. An element with no height hugs its content.
 - **A block's width hugs its content, fills what its container gives it, or takes a layout unit.** It never takes a general unit, a fraction or a count of columns.
 - **A cap is a layout unit written by its number:** `max-w-1280`, `max-w-488`. A block the screen may be narrower than fills under its cap, `w-full max-w-488`.
