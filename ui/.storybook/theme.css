@@ -2,3 +2,4 @@
 @import '../theme.css';
 @source '../*.tsx';
 @source './foundations';
+@source './preview.ts';

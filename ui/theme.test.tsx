@@ -8,7 +8,15 @@ const CONTRAST = themeContrast(THEME)
 const TEXT_FLOOR = 4.5
 const TONES = ['light', 'lighter', 'lightest', 'dark', 'darker', 'darkest']
 const ALPHAS = [80, 60, 40, 20, 10]
-const TEXT_ALPHAS = [80, 60, 40]
+const COLOURS = [
+  '--color-*',
+  ...[...ROLES, 'neutral'].flatMap((name) => [
+    `--color-${name}`,
+    ...ALPHAS.map((alpha) => `--color-${name}-${alpha}`),
+  ]),
+  '--color-surface',
+  '--color-backdrop',
+]
 const RADII = Array.from({ length: 12 }, (_, index) => (index + 1) * 4)
 const TYPE_GROUPS = [12, 16, 20, 28, 32, 44, 52, 72]
 const VARIANTS = ['footnote', 'label', 'legend', 'body', 'title', 'heading', 'headline', 'display']
@@ -42,21 +50,11 @@ const EXPECTED = [
   ...ROLES.flatMap((role) => [
     `--palette-${role}`,
     ...TONES.map((tone) => `--palette-${role}-${tone}`),
-    `--palette-${role}-on`,
-    `--color-${role}`,
-    ...ALPHAS.map((alpha) => `--color-${role}-${alpha}`),
-    `--color-${role}-text`,
-    ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
   ]),
+  ...COLOURS,
   ...TYPE_GROUPS.flatMap((group) => [`--type-${group}-size`, `--type-${group}-line`]),
   '--structure-height-base',
   '--structure-radius-base',
-  '--color-*',
-  '--color-surface',
-  '--color-background',
-  '--color-neutral',
-  ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
-  '--color-backdrop',
   '--text-*',
   ...VARIANTS.flatMap((variant) => [
     `--text-${variant}`,
@@ -110,12 +108,7 @@ describe('the default theme', () => {
   it('sets the light values under the light scheme, so dark stays the default', () => {
     const light = declaredIn(blockAfter('@media (prefers-color-scheme: light) {'))
     const expected = [
-      ...ROLES.flatMap((role) => [
-        `--color-${role}-text`,
-        ...TEXT_ALPHAS.map((alpha) => `--color-${role}-text-${alpha}`),
-      ]),
       '--color-surface',
-      '--color-background',
       '--color-neutral',
       ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
     ]
@@ -125,14 +118,22 @@ describe('the default theme', () => {
   it('declares the light variant, which the Palette writes the light value of a class under', () => {
     expect(THEME).toMatch(/^@custom-variant light \(@media \(prefers-color-scheme: light\)\);$/m)
   })
-  it.each(ROLES)('re-declares neutral and its steps from the on colour on a %s tone', (role) => {
-    const block = blockAfter(`[data-tone='${role}']`)
-    expect(block).toContain(`--color-neutral: var(--palette-${role}-on);`)
-    for (const alpha of ALPHAS) {
-      expect(block).toContain(
-        `--color-neutral-${alpha}: color-mix(in oklab, var(--palette-${role}-on) ${alpha}%, transparent);`,
-      )
-    }
+  it('names the five roles, neutral, surface and the backdrop as colours, and no other', () => {
+    const colours = [...DECLARED].filter((name) => name.startsWith('--color-'))
+    expect(colours.sort()).toEqual([...COLOURS].sort())
+  })
+  it('gives a role its base, its six tones and its own fractions, and no colour for the text on it', () => {
+    const tones = ROLES.flatMap((role) => [
+      `--palette-${role}`,
+      ...TONES.map((tone) => `--palette-${role}-${tone}`),
+    ])
+    const named = [...DECLARED].filter(
+      (name) => ROLES.some((role) => name.startsWith(`--palette-${role}`)) && !name.includes('-mix-'),
+    )
+    expect(named.sort()).toEqual(tones.sort())
+  })
+  it('declares nothing under an attribute selector, since the Palette carries every paint', () => {
+    expect(THEME).not.toMatch(/\[[\w-]+/)
   })
   it('grows the heading, the headline and the display at the switch, and no other variant', () => {
     const switched = declaredIn(blockAfter('@variant lg'))

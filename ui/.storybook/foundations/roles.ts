@@ -96,36 +96,4 @@ export const PALETTE = {
       10: 'var(--color-neutral-10)',
     },
   },
-  text: {
-    main: {
-      100: 'var(--color-main-text)',
-      80: 'var(--color-main-text-80)',
-      60: 'var(--color-main-text-60)',
-      40: 'var(--color-main-text-40)',
-    },
-    accent: {
-      100: 'var(--color-accent-text)',
-      80: 'var(--color-accent-text-80)',
-      60: 'var(--color-accent-text-60)',
-      40: 'var(--color-accent-text-40)',
-    },
-    success: {
-      100: 'var(--color-success-text)',
-      80: 'var(--color-success-text-80)',
-      60: 'var(--color-success-text-60)',
-      40: 'var(--color-success-text-40)',
-    },
-    warning: {
-      100: 'var(--color-warning-text)',
-      80: 'var(--color-warning-text-80)',
-      60: 'var(--color-warning-text-60)',
-      40: 'var(--color-warning-text-40)',
-    },
-    error: {
-      100: 'var(--color-error-text)',
-      80: 'var(--color-error-text-80)',
-      60: 'var(--color-error-text-60)',
-      40: 'var(--color-error-text-40)',
-    },
-  },
 } as const

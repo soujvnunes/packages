@@ -3,10 +3,12 @@ import { DocsContainer } from '@storybook/addon-docs/blocks'
 import type { Preview } from '@storybook/react-vite'
 import { themes } from 'storybook/theming'
 import './theme.css'
-Object.assign(document.body.style, {
-  backgroundColor: 'var(--color-background)',
-  color: 'var(--color-neutral)',
-})
+document.body.classList.add(
+  'bg-(--palette-main-darkest)',
+  'text-(--palette-main-lightest)',
+  'light:bg-(--palette-main-lightest)',
+  'light:text-(--palette-main-darkest)',
+)
 const LIGHT_SCHEME = window.matchMedia('(prefers-color-scheme: light)')
 const subscribe = (onChange: () => void) => {
   LIGHT_SCHEME.addEventListener('change', onChange)

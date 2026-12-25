@@ -23,6 +23,6 @@ The designs are drawn at 320 and at 1024, in each scheme the product ships. A pr
 ## Rules
 
 - **Write the 320 class first, then the `lg:` override.** A block fills the row on the phone and holds a layout unit from the switch: `w-full lg:w-488`.
-- **A scheme is a role, not a variant.** Role tokens change value with the scheme, so `bg-surface` is right in a light and a dark frame with no `dark:` beside it.
+- **A scheme is the Palette's, not the page's.** The Palette holds the value of each scheme, and `surface` and `neutral` change with it, so a page writes no `dark:` and no `light:` class.
 - **Motion waits for `motion-safe:`,** so a reader who asked for reduced motion never gets it.
 - **Render both variants and let CSS pick one** (`lg:hidden`, `max-lg:hidden`). Never branch on a viewport measured in JavaScript.
