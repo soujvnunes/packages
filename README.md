@@ -15,7 +15,7 @@ Monorepo for the shared `@soujvnunes/*` packages.
 | [`@soujvnunes/lib`](./lib) | Stateful modules (subpath exports): a Mongoose client and Typegoose bases |
 | [`@soujvnunes/react`](./react) | React utilities (subpath exports): hooked-context, error-boundary, motion |
 | [`@soujvnunes/nextjs`](./nextjs) | Next.js utilities (subpath exports): server-seeded, cookie-persisted state (`createPersistedToggle`) |
-| [`@soujvnunes/ui`](./ui) | Unstyled React component skeletons (`Icon`), themed through CSS custom properties, with a [Storybook](https://main--6af4b1d8205ec2517800544d.chromatic.com) |
+| [`@soujvnunes/ui`](./ui) | Unstyled React component skeletons (`Icon`), themed through CSS custom properties, with a [Storybook](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) |
 
 Separate packages when deps are bundled (the configs); subpaths in one package when deps are peer or zero (`util`, `lib`, `react`, `nextjs`). `ui` is one package too, with a module per component and an index that re-exports them all, since its components share one stylesheet and one variable grammar.
 
@@ -56,10 +56,10 @@ CI runs on the release pull request from `sandbox` into `main`, when it is marke
 - `Verify` runs `build`, `typecheck`, `test` and `lint` when the release changes any file beyond Markdown, `.changeset/`, `.gitignore`, `.prettierignore` and the release workflow.
 - `Secret scan` runs gitleaks over the release's commits, with the `.gitleaks.toml` of `main`.
 - `format` runs `pnpm format` on every ready release.
-- `chromatic` builds the ui Storybook and publishes it to Chromatic.
+- `chromatic` builds the ui Storybook of `sandbox` on every ready release and publishes it to Chromatic.
 - `release` publishes to npm on a push to `main`.
 
-The Chromatic workflow builds the ui Storybook on every branch push and publishes it to Chromatic, snapshotting only the stories a change reaches; changes on `main` become the new baseline. The Storybook of `main` is at [main--6af4b1d8205ec2517800544d.chromatic.com](https://main--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`.
+The Chromatic workflow builds the ui Storybook when the release pull request is marked ready and on each push to it while it is ready, and publishes it to Chromatic, snapshotting only the stories a change reaches. Each build is a build of `sandbox`, the release's branch, and no branch is accepted automatically, so every visual change is accepted by hand in Chromatic. The published Storybook is at [sandbox--6af4b1d8205ec2517800544d.chromatic.com](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`. The `main--` address no longer updates.
 
 ## Release
 
