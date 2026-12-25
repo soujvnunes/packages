@@ -46,7 +46,7 @@ The rest, border and hover colours of a component, and the sizes of a Button, re
 }
 ```
 
-A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card, a Field and a ButtonGroup included. The disabled text, the disabled Input border, the pressed fill of a Button with no tone and the message of a refused Field read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`, `--color-error-text`), and Bar, Field, ButtonGroup and Card use the theme's spacing and radius steps, so a product changes those through the palette and the theme, not through a component variable.
+A component variable no theme maps leaves its declaration invalid, so the property falls back to its initial or inherited value: no fill for a background, and the text colour for a border, the ring around a Card and a ButtonGroup included. The disabled text, the disabled Input border, the pressed fill of a Button with no tone and the message of a refused Field read the colour aliases directly (`--color-neutral-60`, `--color-<role>-text-60`, `--color-neutral-40`, `--color-neutral-10`, `--color-error-text`), the Bar's structure derives from `--button-base` as the `lg` Button's does, and Field, ButtonGroup and Card use the theme's spacing and radius steps (the Field draws no frame: it spaces its label, its row and its message, and its row spaces the control and its items), so a product changes those through the palette and the theme, not through a component variable.
 
 ### Contrast
 
@@ -115,7 +115,7 @@ export const PlaceBid = () => (
 
 ### Input
 
-A `label` around an `input`, built from the Button, so it takes the same `size` (`md` and `lg`, `INPUT_SIZES`), `kind` (`text` and `fullWidth`, `INPUT_KINDS`), `tone`, `startItem` and `endItem`. Every other prop goes to the `input`, except `stateful`, which the Input passes to the Button around its `label` and which paints nothing there, because a pressed attribute lands on the `input`. `className` is an object, `{ root, input }`. The root answers focus, hover and a disabled input, a disabling `fieldset` included. The `fullWidth` kind fills its container's width, and the `text` kind is as wide as its input, which takes the width of the browser's default text field.
+A `label` around an `input`, built from the Button, so it takes the same `size` (`md` and `lg`, `INPUT_SIZES`), `kind` (`text` and `fullWidth`, `INPUT_KINDS`), `tone`, `startItem` and `endItem`. Every other prop goes to the `input`, except `stateful`, which the Input passes to the Button around its `label` and which paints nothing there, because a pressed attribute lands on the `input`. `className` is an object, `{ root, input }`. The root answers focus, hover and a disabled input, a disabling `fieldset` included, and inside a Field it takes its hover border while the pointer is anywhere over the Field. The `fullWidth` kind fills its container's width, and the `text` kind is as wide as its input, which takes the width of the browser's default text field.
 
 ```tsx
 import { Input } from '@soujvnunes/ui'
@@ -135,24 +135,22 @@ export const Status = () => <Badge tone="success">Open</Badge>
 
 ### Bar
 
-A `div` at least 64 high, a row that wraps, for a header or a toolbar. `asChild` puts its class on the child instead, such as a `header`.
+A `div` that is the `lg` Button of the `fullWidth` kind with `interactive={false}`, as the Badge is the `sm` one, so its height (at least 64), inline padding (32) and gap (12) derive from `--button-base`. It is a row that starts at the inline start and wraps, draws square corners and a bottom border, and reads its text as written, with no uppercase. The root takes no pointer events and its direct children take them back, so a Button in it answers a click, hover and focus. Its direct children read the radius and the height of the `lg` Button, as the children of any `lg` Button do. Every `div` prop goes to the root, so a toolbar takes `role="toolbar"` and its `aria-label` on the Bar itself.
 
 ```tsx
 import { Bar, Button } from '@soujvnunes/ui'
 
-export const Header = () => (
-  <Bar asChild>
-    <header>
-      <h1>Lots</h1>
-      <Button tone="main">Sell a car</Button>
-    </header>
+export const Actions = () => (
+  <Bar role="toolbar" aria-label="Lot actions">
+    <Button tone="main">Place a bid</Button>
+    <Button>Watch</Button>
   </Bar>
 )
 ```
 
 ### Field
 
-A labelled row around a control. `label` is required, `hint` is the help text, and `error` replaces the hint, is drawn in the error text colour and sets `data-invalid` on the root and `aria-invalid` in the control props. `startItem` and `endItem` sit on either side of the control. `children` is a function that receives the props that tie the control to the label and the message, `id`, `aria-describedby` and `aria-invalid`, to spread on it. The message sits in a polite live region.
+A label, a row and a message around a control. The Field draws no frame (no fill, border, radius or padding of its own), so each control in its row keeps the radius of its own height. Its root is the `group/field` group: while the pointer is over any part of it, the label and the message included, an Input inside takes its hover border, on hover-capable pointers and while the input is enabled. `label` is required, `hint` is the help text, and `error` replaces the hint, is drawn in the error text colour and sets `data-invalid` on the root and `aria-invalid` in the control props. `startItem` and `endItem` sit on either side of the control. `children` is a function that receives the props that tie the control to the label and the message, `id`, `aria-describedby` and `aria-invalid`, to spread on it. The message sits in a polite live region.
 
 ```tsx
 import { Field, Input } from '@soujvnunes/ui'
@@ -364,4 +362,4 @@ pnpm build-storybook    # the static build, in ui/storybook-static
 
 It serves on port 6006, or on the port `PORT` names, and opens no browser tab: open `http://localhost:<port>` by hand, with that port. It answers component docs to agents at `http://localhost:<port>/mcp`. It renders the package theme through `.storybook/theme.css`. The theme and the docs pages follow the system colour scheme while a page is open, dark by default.
 
-The Storybook of `main` is published at [main--6af4b1d8205ec2517800544d.chromatic.com](https://main--6af4b1d8205ec2517800544d.chromatic.com), and it serves the component docs to agents at `/mcp` there too. The Chromatic workflow publishes a build on every push, with `chromatic.config.json` as its CLI config.
+The Storybook of `sandbox` is published at [sandbox--6af4b1d8205ec2517800544d.chromatic.com](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com), and it serves the component docs to agents at `/mcp` there too. The Chromatic workflow publishes a build when the release pull request from `sandbox` into `main` is marked ready and on each push to it while it is ready, with `chromatic.config.json` as its CLI config.

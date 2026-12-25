@@ -64,7 +64,7 @@ const EXPECTED = [
   ]),
   '--text-label--letter-spacing',
 ]
-const CONTAINERS = ['bar', 'field', 'button-group', 'card', 'dialog', 'sheet', 'sidebar']
+const CONTAINERS = ['bar', 'button-group', 'card', 'dialog', 'sheet', 'sidebar']
 const PAINTED = ['text', 'background', 'border']
 const COMPONENT_COLOURS = [
   ...ROLES.flatMap((role) => [`--button-${role}-color`, `--badge-${role}-color`]),
@@ -74,11 +74,12 @@ const COMPONENT_COLOURS = [
   '--input-border-color',
   '--input-border-color--hover',
   '--icon-color',
+  '--field-text-color',
   '--sidebar-menu-button-background-color--current',
   ...CONTAINERS.flatMap((container) => PAINTED.map((property) => `--${container}-${property}-color`)),
 ]
 const BUTTON_SIZES = ['sm', 'md', 'lg']
-const PUBLISHERS = ['field', 'button-group', 'bar', 'card', 'dialog']
+const PUBLISHERS = ['button-group', 'card', 'dialog']
 const UTILITIES = [
   ...BUTTON_SIZES.map((size) => `button-size-${size}`),
   ...PUBLISHERS.map((container) => `${container}-parent`),

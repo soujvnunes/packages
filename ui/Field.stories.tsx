@@ -75,7 +75,7 @@ export const Grown: Story = {
           <textarea
             {...control}
             rows={4}
-            className="w-full px-20 text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            className="w-full rounded-20 border border-(--input-border-color) px-20 py-8 text-body group-hover/field:border-(--input-border-color--hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
           />
         )}
       </Field>

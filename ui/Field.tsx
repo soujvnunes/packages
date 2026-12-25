@@ -16,11 +16,9 @@ type FieldProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   children: (control: FieldControl) => React.ReactNode
 }
 type FieldItemProps = { side: 'start' | 'end'; item: React.ReactNode }
-const fieldVariants = cva('flex flex-col gap-4 text-(--field-text-color)')
-const rowVariants = cva(
-  'field-parent flex min-h-64 items-center gap-12 rounded-32 bg-(--field-background-color) p-12 inset-ring inset-ring-(--field-border-color)',
-)
-const messageVariants = cva('px-12 text-footnote', {
+const fieldVariants = cva('group/field flex flex-col gap-4 text-(--field-text-color)')
+const rowVariants = cva('flex items-center gap-12')
+const messageVariants = cva('text-footnote', {
   variants: { invalid: { true: 'text-error-text', false: '' } },
   defaultVariants: { invalid: false },
 })
@@ -58,7 +56,7 @@ export const Field = ({
       data-slot="field"
       data-invalid={invalid || undefined}
       className={cn(fieldVariants(), className)}>
-      <label data-slot="field-label" htmlFor={control.id} className="px-12 text-legend">
+      <label data-slot="field-label" htmlFor={control.id} className="text-legend">
         {label}
       </label>
       <div data-slot="field-row" className={rowVariants()}>

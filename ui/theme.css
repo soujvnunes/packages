@@ -446,8 +446,6 @@
     --bar-background-color: var(--color-neutral-10);
     --bar-border-color: var(--color-neutral-20);
     --field-text-color: var(--color-neutral);
-    --field-background-color: var(--color-surface);
-    --field-border-color: var(--color-neutral-20);
     --button-group-text-color: var(--color-neutral);
     --button-group-background-color: var(--color-neutral-10);
     --button-group-border-color: var(--color-neutral-20);
@@ -672,24 +670,10 @@
   }
 }
 
-@utility field-parent {
-  & > * {
-    --ui-parent-radius: calc(var(--spacing) * 32);
-    --ui-parent-height: calc(var(--spacing) * 64);
-  }
-}
-
 @utility button-group-parent {
   & > * {
     --ui-parent-radius: calc(var(--spacing) * 32);
     --ui-parent-height: calc(var(--spacing) * 64);
-  }
-}
-
-@utility bar-parent {
-  & > * {
-    --ui-parent-radius: initial;
-    --ui-parent-height: initial;
   }
 }
 
