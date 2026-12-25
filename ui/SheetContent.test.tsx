@@ -4,11 +4,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Dialog } from './Dialog'
 import { DialogDescription } from './DialogDescription'
 import { DialogTitle } from './DialogTitle'
-import { SheetContent } from './SheetContent'
+import { SHEET_SIDES, SheetContent } from './SheetContent'
 import { Structure } from './Structure'
 afterEach(() => {
   cleanup()
 })
+const ELEVATED_PAINT = [
+  'bg-(--palette-main-darker)',
+  'text-(--palette-main-lightest)',
+  'light:bg-(--palette-white)',
+  'light:text-(--palette-main-darkest)',
+]
 const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0))
 const renderSheet = (props: Partial<React.ComponentProps<typeof SheetContent>> = {}) => {
   const onOpenChange = vi.fn()
@@ -36,25 +42,30 @@ describe('SheetContent', () => {
     const dialog = screen.getByRole('dialog', { name: 'Menu', description: 'Pages of your account' })
     expect(dialog.getAttribute('data-slot')).toBe('sheet-content')
   })
-  it('sits on the left by default, its border on the inner edge and the overlay packing it to the start', () => {
+  it('sits on the left by default, with the overlay packing it to the start', () => {
     renderSheet()
     const dialog = screen.getByRole('dialog')
     const overlay = overlayOf(dialog)
     expect(dialog.getAttribute('data-side')).toBe('left')
-    expect(dialog.classList.contains('border-r')).toBe(true)
-    expect(dialog.classList.contains('border-l')).toBe(false)
     expect(overlay.getAttribute('data-slot')).toBe('sheet-overlay')
     expect(overlay.className).toBe('fixed inset-0 flex bg-backdrop')
     expect(overlay.parentElement).toBe(document.body)
   })
-  it('sits on the right when asked, with the border on its left edge and the overlay packing it to the end', () => {
+  it('sits on the right when asked, with the overlay packing it to the end', () => {
     renderSheet({ side: 'right' })
     const dialog = screen.getByRole('dialog')
     expect(dialog.getAttribute('data-side')).toBe('right')
-    expect(dialog.classList.contains('border-l')).toBe(true)
-    expect(dialog.classList.contains('border-r')).toBe(false)
     expect(overlayOf(dialog).className).toBe('fixed inset-0 flex bg-backdrop justify-end')
   })
+  it.each(SHEET_SIDES)(
+    'paints the panel as an elevated main Palette, which draws no border on the %s side',
+    (side) => {
+      renderSheet({ side })
+      const classes = [...screen.getByRole('dialog').classList]
+      expect(classes).toEqual(expect.arrayContaining(ELEVATED_PAINT))
+      expect(classes.filter((name) => /^(border|inset-ring|cursor)/.test(name))).toEqual([])
+    },
+  )
   it('fills the height up to 304 wide in the flow of the overlay, with no radius and no published value', () => {
     renderSheet()
     const classes = [...screen.getByRole('dialog').classList]
@@ -67,9 +78,6 @@ describe('SheetContent', () => {
       'gap-12',
       'overflow-y-auto',
       'p-12',
-      'bg-surface',
-      'text-neutral',
-      'border-neutral-20',
     ]) {
       expect(classes).toContain(name)
     }
@@ -89,9 +97,19 @@ describe('SheetContent', () => {
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })
     expect(dialog.lastElementChild).toBe(close)
-    for (const name of ['sticky', 'top-0', 'order-first', 'self-end', 'bg-surface']) {
-      expect(close.classList.contains(name)).toBe(true)
-    }
+    expect([...close.classList]).toEqual(
+      expect.arrayContaining([
+        'sticky',
+        'top-0',
+        'order-first',
+        'self-end',
+        ...ELEVATED_PAINT,
+        'cursor-pointer',
+        'hover:from-main-10',
+        'focus-visible:outline-main-60',
+      ]),
+    )
+    expect(close.getAttribute('data-slot')).toBe('dialog-close')
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Purchases' }))
     await userEvent.click(close)
     expect(onOpenChange).toHaveBeenCalledWith(false)

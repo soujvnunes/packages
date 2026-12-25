@@ -189,7 +189,7 @@ A Structure hands its radius down to its direct children, so an inner corner fol
 
 ### Dialog and Sheet
 
-Built on `@radix-ui/react-dialog`, a dependency of the package. The parts are `Dialog`, `DialogContent`, `SheetContent`, `DialogTitle`, `DialogDescription` and `DialogClose`. `Dialog` is the one root of both overlays. It is always open and takes no `open`, `defaultOpen` or `modal` prop, only `onOpenChange` and `children`, so a product opens an overlay by rendering it and closes it by leaving the route. `DialogContent` is a centred dialog and `SheetContent` is a side panel, and both draw their own backdrop.
+Built on `@radix-ui/react-dialog`, a dependency of the package. The parts are `Dialog`, `DialogContent`, `SheetContent`, `DialogTitle`, `DialogDescription` and `DialogClose`. `Dialog` is the one root of both overlays. It is always open and takes no `open`, `defaultOpen` or `modal` prop, only `onOpenChange` and `children`, so a product opens an overlay by rendering it and closes it by leaving the route. `DialogContent` is a centred dialog and `SheetContent` is a side panel. Both draw their own backdrop, and each one is an `elevated` Palette of `main`, so neither draws a border.
 
 ```tsx
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@soujvnunes/ui'
@@ -244,7 +244,7 @@ export const CloseLeaf = ({
 
 It imports `Dialog` by its own path, so the client file pulls in one module. A page then renders `<CloseLeaf closeHref="/lots"><DialogContent>...</DialogContent></CloseLeaf>` from a server component.
 
-`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It becomes the Radix close part itself, so it is a button, or a component that passes the props and the ref it receives on to one, and it carries its own label and icon, since the package holds neither:
+`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It becomes the Radix close part itself, so it is a button, or a component that passes the props and the ref it receives on to one, and it carries its own label and icon, since the package holds neither. The content paints it as an `elevated`, `responsive` Palette of `main`, so it needs no paint, pointer or focus class of its own:
 
 ```tsx
 import { DialogContent, DialogTitle, Icon, Structure, type IconNode } from '@soujvnunes/ui'

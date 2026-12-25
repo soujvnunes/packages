@@ -1,6 +1,7 @@
 import { Close, Content, Overlay, Portal } from '@radix-ui/react-dialog'
 import { cva } from 'class-variance-authority'
 import { cn } from './cn.js'
+import { Palette } from './Palette.js'
 export const SHEET_SIDES = ['left', 'right'] as const
 export type SheetSide = (typeof SHEET_SIDES)[number]
 type SheetContentProps = React.ComponentProps<typeof Content> & {
@@ -12,8 +13,7 @@ const sheetOverlayVariants = cva('fixed inset-0 flex bg-backdrop', {
   variants: { side: { left: '', right: 'justify-end' } satisfies Record<SheetSide, string> },
 })
 const sheetContentVariants = cva(
-  'relative flex h-full w-full max-w-304 flex-col gap-12 overflow-y-auto border-neutral-20 bg-surface p-12 text-neutral',
-  { variants: { side: { left: 'border-r', right: 'border-l' } satisfies Record<SheetSide, string> } },
+  'relative flex h-full w-full max-w-304 flex-col gap-12 overflow-y-auto p-12',
 )
 export const SheetContent = ({
   side = 'left',
@@ -25,18 +25,27 @@ export const SheetContent = ({
 }: SheetContentProps) => (
   <Portal>
     <Overlay data-slot="sheet-overlay" className={sheetOverlayVariants({ side })}>
-      <Content
-        {...rest}
+      <Palette
+        asChild
+        color="main"
+        variant="elevated"
         data-slot={dataSlot}
-        data-side={side}
-        className={cn(sheetContentVariants({ side }), className)}>
-        {children}
-        {close === undefined ? null : (
-          <Close asChild className="sticky top-0 order-first self-end bg-surface">
-            {close}
-          </Close>
-        )}
-      </Content>
+        className={cn(sheetContentVariants(), className)}>
+        <Content {...rest} data-side={side}>
+          {children}
+          {close === undefined ? null : (
+            <Palette
+              asChild
+              responsive
+              color="main"
+              variant="elevated"
+              data-slot="dialog-close"
+              className="sticky top-0 order-first self-end">
+              <Close asChild>{close}</Close>
+            </Palette>
+          )}
+        </Content>
+      </Palette>
     </Overlay>
   </Portal>
 )
