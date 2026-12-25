@@ -15,7 +15,7 @@ Monorepo for the shared `@soujvnunes/*` packages.
 | [`@soujvnunes/lib`](./lib) | Stateful modules (subpath exports): a Mongoose client and Typegoose bases |
 | [`@soujvnunes/react`](./react) | React utilities (subpath exports): hooked-context, error-boundary, motion |
 | [`@soujvnunes/nextjs`](./nextjs) | Next.js utilities (subpath exports): server-seeded, cookie-persisted state (`createPersistedToggle`) |
-| [`@soujvnunes/ui`](./ui) | Unstyled React component skeletons (`Icon`), themed through CSS custom properties, with a [Storybook](https://main--6af4b1d8205ec2517800544d.chromatic.com) |
+| [`@soujvnunes/ui`](./ui) | Unstyled React component skeletons (`Icon`), themed through CSS custom properties, with a [Storybook](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) |
 
 Separate packages when deps are bundled (the configs); subpaths in one package when deps are peer or zero (`util`, `lib`, `react`, `nextjs`). `ui` is one package too, with a module per component and an index that re-exports them all, since its components share one stylesheet and one variable grammar.
 
@@ -46,10 +46,23 @@ pnpm format
 pnpm changeset   # record a change for release
 ```
 
-Tests run on Vitest, one project per package, and sit next to the module they cover (`util/ellipses.ts` and `util/ellipses.test.ts`). The `react`, `nextjs` and `ui` projects run in jsdom against React Testing Library; every other project runs in node. Nothing reaches a real database or network: `lib/mongoose` runs against a mocked driver, and `createApi` against a stubbed `fetch`. CI runs on pull requests into `main` alone, once a pull request is marked ready, and once a week on `main`; a draft runs only the secret scan, and a pull request into any other branch runs nothing. On a ready pull request it runs `format` and the secret scan every time, and `build`, `typecheck`, `test` and `lint` when the pull request changes any file beyond Markdown, `.changeset/`, `.gitignore`, `.prettierignore` and the release workflow.
+Tests run on Vitest, one project per package, and sit next to the module they cover (`util/ellipses.ts` and `util/ellipses.test.ts`). The `react`, `nextjs` and `ui` projects run in jsdom against React Testing Library; every other project runs in node. Nothing reaches a real database or network: `lib/mongoose` runs against a mocked driver, and `createApi` against a stubbed `fetch`.
 
-The Chromatic workflow builds the ui Storybook on every branch push and publishes it to Chromatic, snapshotting only the stories a change reaches; changes on `main` become the new baseline. The Storybook of `main` is at [main--6af4b1d8205ec2517800544d.chromatic.com](https://main--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`.
+## CI
+
+CI runs on the release pull request from `sandbox` into `main`, when it is marked ready and again on each push to it while it is ready. There is no weekly run, a draft starts no job, the secret scan included, and a pull request into any other branch runs nothing.
+
+- `Changed paths` reads the release's changed files through git and tells the jobs below which of them to run.
+- `Verify` runs `build`, `typecheck`, `test` and `lint` when the release changes any file beyond Markdown, `.changeset/`, `.gitignore`, `.prettierignore` and the release workflow.
+- `Secret scan` runs gitleaks over the release's commits, with the `.gitleaks.toml` of `main`.
+- `format` runs `pnpm format` on every ready release.
+- `chromatic` builds the ui Storybook of `sandbox` on every ready release and publishes it to Chromatic.
+- `release` publishes to npm on a push to `main`.
+
+The Chromatic workflow builds the ui Storybook when the release pull request is marked ready and on each push to it while it is ready, and publishes it to Chromatic, snapshotting only the stories a change reaches. Each build is a build of `sandbox`, the release's branch, and no branch is accepted automatically, so every visual change is accepted by hand in Chromatic. The published Storybook is at [sandbox--6af4b1d8205ec2517800544d.chromatic.com](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`. The `main--` address no longer updates.
 
 ## Release
 
-On every push to `main`, the release workflow opens or updates a "Version Packages" pull request from the pending changesets, and publishes to npm when that pull request merges. It calls `pnpm run version`, never `pnpm version`, which is pnpm's built-in command and would skip `changeset version`. It opens the pull request with the `RELEASE_PAT` secret, because a pull request opened with the default `GITHUB_TOKEN` starts no workflows, so under a required status check it could never merge; it falls back to `GITHUB_TOKEN` when the secret is unset.
+Each change merges into `sandbox`, and a release is the pull request from `sandbox` into `main`, opened as a draft and marked ready to run CI. Before the release is marked ready, the version bump is merged into `sandbox`: `pnpm run version` bumps the versions, writes the changelogs and deletes the consumed changesets. So the push to `main` that merges the release finds no pending changeset, and the release workflow publishes to npm. The script is `pnpm run version`, never `pnpm version`, which is pnpm's built-in command and would skip `changeset version`.
+
+A "Version Packages" pull request opens only when a changeset reaches `main` unconsumed, and it starts no check when it opens; the bump is still made on `sandbox`. The release workflow opens it with the `RELEASE_PAT` secret, because a pull request or a push made with the default `GITHUB_TOKEN` starts no workflows, and falls back to `GITHUB_TOKEN` when the secret is unset.
