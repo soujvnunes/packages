@@ -149,7 +149,13 @@ const placeSides = (
     return [leading, <StructureSlottable key="content">{node}</StructureSlottable>, trailing]
   }
   const { asChild, children } = node.props
-  if (leading === null && trailing === null && rendersNothing(children)) return [node]
+  if (
+    leading === null &&
+    trailing === null &&
+    (rendersNothing(children) || typeof children === 'function')
+  ) {
+    return [node]
+  }
   const inner = asChild ? placeSides(children, leading, trailing) : [leading, children, trailing]
   return [createElement(node.type, { ...node.props, key: node.key ?? undefined }, ...inner)]
 }
