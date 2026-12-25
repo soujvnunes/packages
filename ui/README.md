@@ -278,7 +278,7 @@ export const Filters = () => (
 )
 ```
 
-A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when the design shows none. A `DialogDescription` is rendered only where the design has one, and a dialog without one passes nothing.
+A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when the design shows none. A `DialogDescription` is rendered only where the design has one, and a dialog without one passes nothing. It takes the text of a `flattened` Palette of `main`, as a `SidebarGroupLabel` does.
 
 ### Sidebar
 
