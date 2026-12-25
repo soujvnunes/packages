@@ -7,7 +7,7 @@ import betterTailwind from 'eslint-plugin-better-tailwindcss'
 import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/api/defaults'
 import { MatcherType, SelectorKind } from 'eslint-plugin-better-tailwindcss/api/types'
 import importHelpers from 'eslint-plugin-import-helpers'
-import importXPlugin from 'eslint-plugin-import-x'
+import importXPlugin, { createNodeResolver } from 'eslint-plugin-import-x'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
@@ -330,7 +330,7 @@ const buildConfig = ({
     ...importOrderRule(importGroups),
   }
   const languageGlobals: Record<string, unknown> = { ...globals.node, ...globals.es2021 }
-  const settings: Record<string, unknown> = {}
+  const settings: Record<string, unknown> = { 'import-x/resolver-next': [createNodeResolver()] }
   if (next) {
     Object.assign(plugins, {
       '@next/next': nextPlugin,
