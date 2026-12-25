@@ -46,7 +46,18 @@ pnpm format
 pnpm changeset   # record a change for release
 ```
 
-Tests run on Vitest, one project per package, and sit next to the module they cover (`util/ellipses.ts` and `util/ellipses.test.ts`). The `react`, `nextjs` and `ui` projects run in jsdom against React Testing Library; every other project runs in node. Nothing reaches a real database or network: `lib/mongoose` runs against a mocked driver, and `createApi` against a stubbed `fetch`. CI runs on pull requests into `main` alone, once a pull request is marked ready, and once a week on `main`; a draft runs only the secret scan, and a pull request into any other branch runs nothing. On a ready pull request it runs `format` and the secret scan every time, and `build`, `typecheck`, `test` and `lint` when the pull request changes any file beyond Markdown, `.changeset/`, `.gitignore`, `.prettierignore` and the release workflow.
+Tests run on Vitest, one project per package, and sit next to the module they cover (`util/ellipses.ts` and `util/ellipses.test.ts`). The `react`, `nextjs` and `ui` projects run in jsdom against React Testing Library; every other project runs in node. Nothing reaches a real database or network: `lib/mongoose` runs against a mocked driver, and `createApi` against a stubbed `fetch`.
+
+## CI
+
+CI runs on the release pull request from `sandbox` into `main`, when it is marked ready and again on each push to it while it is ready. There is no weekly run, a draft starts no job, the secret scan included, and a pull request into any other branch runs nothing.
+
+- `Changed paths` reads the release's changed files through git and tells the jobs below which of them to run.
+- `Verify` runs `build`, `typecheck`, `test` and `lint` when the release changes any file beyond Markdown, `.changeset/`, `.gitignore`, `.prettierignore` and the release workflow.
+- `Secret scan` runs gitleaks over the release's commits, with the `.gitleaks.toml` of `main`.
+- `format` runs `pnpm format` on every ready release.
+- `chromatic` builds the ui Storybook and publishes it to Chromatic.
+- `release` publishes to npm on a push to `main`.
 
 The Chromatic workflow builds the ui Storybook on every branch push and publishes it to Chromatic, snapshotting only the stories a change reaches; changes on `main` become the new baseline. The Storybook of `main` is at [main--6af4b1d8205ec2517800544d.chromatic.com](https://main--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`.
 
