@@ -158,6 +158,20 @@ describe('themeContrast', () => {
       )
     },
   )
+  it.each([
+    ['(prefers-color-scheme:light)', true],
+    ['screen and (prefers-color-scheme: light)', true],
+    ['(prefers-color-scheme: light) and (prefers-contrast: more)', false],
+    ['print and (prefers-color-scheme: light)', false],
+    ['not (prefers-color-scheme: light)', false],
+  ])('takes the light scheme from the query %s: %s', (query, applies) => {
+    const plain = themeContrast(THEME)
+    const queried = themeContrast(
+      `${THEME}@media ${query} { :root { --palette-main-lightest: #808080; } }`,
+    )
+    expect(queried.main.dark).toEqual(plain.main.dark)
+    expect(queried.main.light.layered < plain.main.light.layered).toBe(applies)
+  })
   it('names the declaration whose colour form it cannot read', () => {
     expect(() => themeContrast(stylesheetOf({ base: 'rgb(212 175 55)' }))).toThrow(
       /--palette-main holds rgb/,

@@ -30,7 +30,7 @@ type Scheme = keyof (typeof PALETTE_PAIRS)[keyof typeof PALETTE_PAIRS]
 const NAMED_COLOURS: Record<string, Rgb> = { black: [0, 0, 0], white: [1, 1, 1] }
 const BASE_AT_RULE = /^@(?:theme|layer)\b/
 const ROOT_SELECTORS = new Set([':root', 'html'])
-const LIGHT_SCHEME = /prefers-color-scheme:\s*light/
+const LIGHT_SCHEME = /^@media (?:all and |screen and )?\(prefers-color-scheme: ?light\)$/
 const STRING_OR_COMMENT = /'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\/\*[\s\S]*?\*\//g
 const HEX_DIGITS = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
 const splitTopLevel = (text: string, isSeparator: (char: string) => boolean) => {
