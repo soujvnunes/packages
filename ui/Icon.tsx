@@ -57,7 +57,7 @@ const SIZE_CLASSES = {
   88: 'size-88',
   92: 'size-92',
   96: 'size-96',
-  control: 'size-(--button-icon-size)',
+  control: 'size-(--structure-icon-size)',
 } satisfies Record<IconSize, string>
 const iconVariants = cva('', { variants: { size: SIZE_CLASSES } })
 type SvgProps = Omit<React.ComponentProps<'svg'>, 'children'>

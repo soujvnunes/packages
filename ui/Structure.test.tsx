@@ -1,0 +1,395 @@
+import { createRef } from 'react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Icon, type IconNode } from './Icon'
+import { Palette } from './Palette'
+import { STRUCTURE_ALIGNS, STRUCTURE_SHAPES, STRUCTURE_SIZES, Structure } from './Structure'
+import { Typography } from './Typography'
+const PLUS: IconNode = [['path', { d: 'M12 5v14M5 12h14', key: 'plus' }]]
+const SHAPE_CLASSES = {
+  square: ['inline-flex', 'items-center', 'justify-center', 'shrink-0', 'size-(--structure-height)'],
+  wide: ['inline-flex', 'items-center', 'min-h-(--structure-height)', 'px-(--structure-px)'],
+  standard: ['inline-flex', 'flex-col', 'items-start', 'text-start', 'p-(--structure-p)'],
+} as const
+const PUBLISHERS = {
+  square: 'structure-parent',
+  wide: 'structure-parent',
+  standard: 'standard-parent',
+} as const
+const CELLS = STRUCTURE_SHAPES.flatMap((shape) => STRUCTURE_SIZES.map((size) => [shape, size] as const))
+const classesOf = (element: Element | null) => element?.getAttribute('class')?.split(' ') ?? []
+const rootOf = (container: HTMLElement) => {
+  const root = container.firstElementChild
+  if (!root) throw new Error('The structure root is missing.')
+  return root
+}
+const childSlotsOf = (root: Element) =>
+  [...root.children].map((child) => child.getAttribute('data-slot'))
+afterEach(cleanup)
+describe('Structure', () => {
+  it('sets no class with no prop, nor with every prop null or undefined', () => {
+    const { container, rerender } = render(<Structure>Bid</Structure>)
+    expect(rootOf(container).hasAttribute('class')).toBe(false)
+    rerender(
+      <Structure shape={null} size={null} align={null} leftSlot={null} rightSlot={null}>
+        Bid
+      </Structure>,
+    )
+    expect(rootOf(container).hasAttribute('class')).toBe(false)
+    rerender(
+      <Structure shape={undefined} size={undefined} align={undefined}>
+        Bid
+      </Structure>,
+    )
+    expect(rootOf(container).hasAttribute('class')).toBe(false)
+  })
+  it.each(STRUCTURE_ALIGNS)('sets no class for the align %s with no shape to align in', (align) => {
+    const { container } = render(<Structure align={align}>Bid</Structure>)
+    expect(rootOf(container).hasAttribute('class')).toBe(false)
+  })
+  it.each(STRUCTURE_SIZES)(
+    'applies the theme utility of the %s size alone when it has no shape',
+    (size) => {
+      const { container } = render(<Structure size={size}>Bid</Structure>)
+      expect(classesOf(rootOf(container))).toEqual([`structure-size-${size}`])
+    },
+  )
+  it.each(STRUCTURE_SHAPES)(
+    'reads no derived value for the %s shape with no size, so it never takes the size of the Structure around it',
+    (shape) => {
+      const { container } = render(<Structure shape={shape}>Bid</Structure>)
+      const classes = classesOf(rootOf(container))
+      expect(classes).toContain('inline-flex')
+      expect(classes.filter((name) => name.includes('(--structure-'))).toEqual([])
+    },
+  )
+  it.each(CELLS)(
+    'draws the %s shape at the %s size from the theme utility of that size',
+    (shape, size) => {
+      const { container } = render(
+        <Structure shape={shape} size={size}>
+          Bid
+        </Structure>,
+      )
+      const classes = classesOf(rootOf(container))
+      expect([...classes].sort()).toEqual(
+        [
+          ...SHAPE_CLASSES[shape],
+          PUBLISHERS[shape],
+          `structure-size-${size}`,
+          'gap-(--structure-gap)',
+          'rounded-(--structure-radius)',
+        ].sort(),
+      )
+    },
+  )
+  it('pads a side of the wide shape by the quarter of its height once a slot is filled', () => {
+    const { container } = render(
+      <Structure shape="wide" size="medium" leftSlot="A">
+        Bid
+      </Structure>,
+    )
+    const classes = classesOf(rootOf(container))
+    expect(classes).toContain('px-(--structure-slot-px)')
+    expect(classes).not.toContain('px-(--structure-px)')
+  })
+  it.each([
+    ['left', 'justify-start'],
+    ['center', 'justify-center'],
+    ['right', 'justify-end'],
+  ] as const)('places the content of a wide Structure with no slot at the %s', (align, name) => {
+    const { container } = render(
+      <Structure shape="wide" size="medium" align={align}>
+        Bid
+      </Structure>,
+    )
+    expect(classesOf(rootOf(container)).filter((entry) => entry.startsWith('justify-'))).toEqual([name])
+  })
+  it.each([
+    [undefined, ['*:last:ms-auto']],
+    ['left', ['*:last:ms-auto']],
+    ['center', ['*:first:me-auto', '*:last:ms-auto']],
+    ['right', ['*:first:me-auto', '*:last:ms-0']],
+  ] as const)(
+    'keeps the slots at the edges and the content between them with the align %s, and absent reads left',
+    (align, expected) => {
+      const { container } = render(
+        <Structure shape="wide" size="medium" align={align} leftSlot="A" rightSlot="B">
+          Bid
+        </Structure>,
+      )
+      const margins = classesOf(rootOf(container)).filter((name) => /:m[se]-/.test(name))
+      expect(margins.sort()).toEqual([...expected])
+    },
+  )
+  it.each([
+    ['center', ['items-center', 'text-center']],
+    ['right', ['items-end', 'text-end']],
+  ] as const)('sets the lines of a standard Structure at the %s', (align, expected) => {
+    const { container } = render(
+      <Structure shape="standard" size="medium" align={align}>
+        Bid
+      </Structure>,
+    )
+    const classes = classesOf(rootOf(container))
+    expect(classes).toEqual(expect.arrayContaining([...expected]))
+    expect(classes).not.toContain('items-start')
+    expect(classes).not.toContain('text-start')
+  })
+  it('paints nothing and sets no type, no pointer and no focus, since the other two parts do', () => {
+    for (const [shape, size] of CELLS) {
+      const { container } = render(
+        <Structure shape={shape} size={size} leftSlot="A">
+          Bid
+        </Structure>,
+      )
+      expect(
+        classesOf(rootOf(container)).filter((name) =>
+          /^(bg-|border|text-(?!start$)|uppercase|cursor-|outline-)|(hover|focus|disabled):/.test(name),
+        ),
+      ).toEqual([])
+      cleanup()
+    }
+  })
+  it('renders the slots as direct children around the label, read by assistive technology', () => {
+    render(
+      <Structure
+        shape="wide"
+        size="medium"
+        leftSlot={<Icon iconNode={PLUS} aria-label="Add" />}
+        rightSlot="km">
+        Distance
+      </Structure>,
+    )
+    const button = screen.getByRole('button', { name: /^Add\s*Distance\s*km$/ })
+    expect(childSlotsOf(button)).toEqual(['icon', 'right-slot'])
+    expect(button.lastElementChild?.getAttribute('aria-hidden')).toBeNull()
+  })
+  it('keeps an invisible twin of a lone slot on the empty side, so the content stays where align puts it', () => {
+    render(
+      <Structure shape="wide" size="medium" align="center" leftSlot={<Icon iconNode={PLUS} />}>
+        Bid
+      </Structure>,
+    )
+    const button = screen.getByRole('button', { name: 'Bid' })
+    expect(childSlotsOf(button)).toEqual(['icon', 'right-slot'])
+    const twin = button.lastElementChild
+    expect(twin?.getAttribute('aria-hidden')).toBe('true')
+    expect(classesOf(twin)).toEqual(['invisible'])
+    expect(twin?.firstElementChild?.tagName).toBe('svg')
+  })
+  it('keeps a twin of a lone right slot on the left, hidden from assistive technology', () => {
+    render(
+      <Structure shape="wide" size="medium" rightSlot="km">
+        Distance
+      </Structure>,
+    )
+    const button = screen.getByRole('button', { name: /^Distance\s*km$/ })
+    const twin = button.firstElementChild
+    expect(twin?.getAttribute('data-slot')).toBe('left-slot')
+    expect(twin?.getAttribute('aria-hidden')).toBe('true')
+    expect(twin?.textContent).toBe('km')
+  })
+  it('keeps the id and the ref of a slot on the visible one alone, so the twin puts no second id in the document', () => {
+    const ref = createRef<HTMLSpanElement>()
+    render(
+      <Structure
+        shape="wide"
+        size="medium"
+        leftSlot={
+          <span id="lot-unit" ref={ref}>
+            km
+          </span>
+        }>
+        Distance
+      </Structure>,
+    )
+    expect(document.querySelectorAll('#lot-unit')).toHaveLength(1)
+    expect(ref.current).toBe(screen.getByRole('button').firstElementChild)
+  })
+  it('keeps no twin when both slots are filled, nor in the square and standard shapes', () => {
+    const { container, rerender } = render(
+      <Structure shape="wide" size="medium" leftSlot="A" rightSlot="B">
+        Bid
+      </Structure>,
+    )
+    expect(container.querySelectorAll('.invisible')).toHaveLength(0)
+    rerender(
+      <Structure shape="square" size="medium" aria-label="Add" leftSlot={<Icon iconNode={PLUS} />} />,
+    )
+    expect(childSlotsOf(rootOf(container))).toEqual(['icon'])
+    rerender(
+      <Structure shape="standard" size="medium" leftSlot="A">
+        Bid
+      </Structure>,
+    )
+    expect(container.querySelectorAll('.invisible')).toHaveLength(0)
+  })
+  it('sets the slots of the standard shape on a row of their own above the content, each at its side', () => {
+    const { container, rerender } = render(
+      <Structure shape="standard" size="medium" leftSlot="A" rightSlot="B">
+        <span>Bid</span>
+      </Structure>,
+    )
+    const row = () => rootOf(container).firstElementChild
+    expect(rootOf(container).children).toHaveLength(2)
+    expect(row()?.getAttribute('data-slot')).toBe('slots')
+    expect([...(row()?.children ?? [])].map((slot) => slot.textContent)).toEqual(['A', 'B'])
+    expect(classesOf(row())).toEqual(expect.arrayContaining(['slots-parent', 'justify-between']))
+    rerender(
+      <Structure shape="standard" size="medium" rightSlot="B">
+        <span>Bid</span>
+      </Structure>,
+    )
+    expect([...(row()?.children ?? [])].map((slot) => slot.getAttribute('data-slot'))).toEqual([
+      'right-slot',
+    ])
+    expect(classesOf(row())).toContain('justify-end')
+  })
+  it.each([false, true, '', null, undefined])('draws no slot for %j, which renders nothing', (slot) => {
+    const { container } = render(
+      <Structure shape="wide" size="medium" leftSlot={slot} rightSlot={slot}>
+        Bid
+      </Structure>,
+    )
+    expect(rootOf(container).children).toHaveLength(0)
+    expect(classesOf(rootOf(container))).toContain('px-(--structure-px)')
+  })
+  it('renders a button whose type is button until it is given one, so it does not submit a form', () => {
+    const { rerender } = render(<Structure>Bid</Structure>)
+    expect(screen.getByRole('button').getAttribute('type')).toBe('button')
+    rerender(<Structure type="submit">Bid</Structure>)
+    expect(screen.getByRole('button').getAttribute('type')).toBe('submit')
+  })
+  it('lets no prop of its own reach the DOM, and passes the rest through', () => {
+    render(
+      <Structure
+        shape="wide"
+        size="large"
+        align="center"
+        leftSlot="A"
+        rightSlot="B"
+        name="intent"
+        aria-describedby="hint">
+        Bid
+      </Structure>,
+    )
+    expect(screen.getByRole('button').getAttributeNames().sort()).toEqual([
+      'aria-describedby',
+      'class',
+      'data-slot',
+      'name',
+      'type',
+    ])
+  })
+  it('carries data-slot structure, and a data-slot the caller passes wins', () => {
+    const { rerender } = render(<Structure>Bid</Structure>)
+    expect(screen.getByRole('button').getAttribute('data-slot')).toBe('structure')
+    rerender(<Structure data-slot="lot-bid">Bid</Structure>)
+    expect(screen.getByRole('button').getAttribute('data-slot')).toBe('lot-bid')
+  })
+  it('lets a class the caller or the child passes replace its own of the same group', () => {
+    const { container, rerender } = render(
+      <Structure shape="wide" size="medium" className="flex px-8">
+        Bid
+      </Structure>,
+    )
+    expect(classesOf(rootOf(container))).toEqual(expect.arrayContaining(['flex', 'px-8']))
+    expect(classesOf(rootOf(container))).not.toContain('inline-flex')
+    expect(classesOf(rootOf(container))).not.toContain('px-(--structure-px)')
+    rerender(
+      <Structure asChild shape="wide" size="medium">
+        <a href="#lot-12" className="px-8">
+          Lot 12
+        </a>
+      </Structure>,
+    )
+    expect(classesOf(rootOf(container))).toContain('px-8')
+    expect(classesOf(rootOf(container))).not.toContain('px-(--structure-px)')
+  })
+  it('hands its ref to the button root as a plain prop', () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(<Structure ref={ref}>Bid</Structure>)
+    expect(ref.current).toBe(screen.getByRole('button'))
+  })
+})
+describe('Structure with asChild', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+  it('shapes the child and sets the slots inside it, with no type of its own on it', () => {
+    render(
+      <Structure asChild shape="wide" size="medium" leftSlot="A">
+        <a href="#lot-12">Lot 12</a>
+      </Structure>,
+    )
+    const link = screen.getByRole('link', { name: /^A\s*Lot 12$/ })
+    expect(link.getAttribute('type')).toBeNull()
+    expect(link.getAttribute('data-slot')).toBe('structure')
+    expect(childSlotsOf(link)).toEqual(['left-slot', 'right-slot'])
+    expect(classesOf(link)).toContain('structure-size-medium')
+    expect(console.error).not.toHaveBeenCalled()
+  })
+  it('sets the slots inside the innermost element when parts nest with asChild, whichever is outside', () => {
+    const { rerender } = render(
+      <Structure asChild shape="wide" size="small" leftSlot="A" rightSlot="B">
+        <Palette asChild color="main" variant="tinted">
+          <Typography asChild variant="label">
+            <a href="#lot-12" className="underline">
+              Lot 12
+            </a>
+          </Typography>
+        </Palette>
+      </Structure>,
+    )
+    const composed = [
+      'structure-size-small',
+      'bg-(--palette-main-darker)',
+      'text-label',
+      'uppercase',
+      'underline',
+    ]
+    const link = () => screen.getByRole('link', { name: /^A\s*Lot 12\s*B$/ })
+    expect(childSlotsOf(link())).toEqual(['left-slot', 'right-slot'])
+    expect(classesOf(link())).toEqual(expect.arrayContaining(composed))
+    rerender(
+      <Typography asChild variant="label">
+        <Palette asChild color="main" variant="tinted">
+          <Structure asChild shape="wide" size="small" leftSlot="A" rightSlot="B">
+            <a href="#lot-12" className="underline">
+              Lot 12
+            </a>
+          </Structure>
+        </Palette>
+      </Typography>,
+    )
+    expect(childSlotsOf(link())).toEqual(['left-slot', 'right-slot'])
+    expect(classesOf(link())).toEqual(expect.arrayContaining(composed))
+    expect(console.error).not.toHaveBeenCalled()
+  })
+  it('hands its ref and the ref of the child to the one element', () => {
+    const outer = createRef<HTMLButtonElement>()
+    const inner = createRef<HTMLAnchorElement>()
+    render(
+      <Structure asChild ref={outer} shape="wide" size="medium" leftSlot="A">
+        <a href="#lot-12" ref={inner}>
+          Lot 12
+        </a>
+      </Structure>,
+    )
+    expect(outer.current).toBe(screen.getByRole('link'))
+    expect(inner.current).toBe(screen.getByRole('link'))
+  })
+  it('refuses a child that is no element by name, rather than dropping its slots', () => {
+    expect(() =>
+      render(
+        <Structure asChild shape="wide" size="medium" leftSlot="A">
+          Lot 12
+        </Structure>,
+      ),
+    ).toThrow(/^Structure failed to slot/)
+  })
+})

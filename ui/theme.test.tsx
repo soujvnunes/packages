@@ -95,6 +95,18 @@ const BUTTON_OVERRIDES = {
   'card-inner-radius': 'card-inner-radius',
   'card-radius': 'card-radius',
 }
+const STRUCTURE_SIZES = ['small', 'medium', 'large']
+const STRUCTURE_OVERRIDES = {
+  height: 'height',
+  px: 'px',
+  'slot-px': 'slot-px',
+  p: 'p',
+  gap: 'gap',
+  'icon-size': 'icon-size',
+  'own-radius': 'radius',
+}
+const STRUCTURE_PUBLISHERS = ['structure', 'standard', 'slots', 'dialog']
+const SIZE_RECEIVED = ['--ui-size-radius', '--ui-size-height', '--ui-size-p']
 const RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
 const NOT_SHIPPED = new Set(['node_modules', 'dist', 'storybook-static', '.storybook'])
@@ -246,7 +258,50 @@ describe('the default theme', () => {
       expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
     },
   )
-  it.each(RECEIVED)(
+  it('gives the height and the radius of a Structure a base each, the two values a product sets', () => {
+    expect(THEME).toContain('--structure-height-base: 2.5rem;')
+    expect(THEME).toContain('--structure-radius-base: 1.25rem;')
+  })
+  it.each(STRUCTURE_SIZES)(
+    'declares in structure-size-%s the height and each derived value, static first and derived where round() is supported',
+    (size) => {
+      const utility = blockAfter(`@utility structure-size-${size} {`)
+      const derived = blockAfter(ROUND_SUPPORT, utility)
+      const staticPart = utility.slice(0, utility.indexOf(ROUND_SUPPORT))
+      for (const [value, override] of Object.entries(STRUCTURE_OVERRIDES)) {
+        const declaration = `--structure-${value}: var(--structure-${size}-${override},`
+        expect(flat(staticPart)).toContain(declaration)
+        expect(flat(derived)).toContain(declaration)
+      }
+      expect(declaredIn(staticPart).has('--structure-radius')).toBe(true)
+    },
+  )
+  it.each(STRUCTURE_SIZES)(
+    'publishes from structure-size-%s its own radius, height and padding to its children, never a value the child declares',
+    (size) => {
+      const utility = blockAfter(`@utility structure-size-${size} {`)
+      for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
+        const publishing = blockAfter('& > * {', css)
+        expect([...declaredIn(publishing)].sort()).toEqual([...SIZE_RECEIVED].sort())
+        expect(publishing).not.toMatch(/var\(--structure-(?:height|radius|own-radius|p|gap)\s*[,)]/)
+      }
+    },
+  )
+  it.each(STRUCTURE_PUBLISHERS)(
+    'publishes from %s-parent a radius and a height to its children alone',
+    (container) => {
+      const publishing = blockAfter(`@utility ${container}-parent {`)
+      expect(publishing).toContain('& > * {')
+      expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
+    },
+  )
+  it('takes the padding of a standard Structure off the radius it publishes, since it has no height', () => {
+    const publishing = flat(blockAfter('@utility standard-parent {'))
+    expect(publishing).toContain(
+      '--ui-parent-radius: calc(var(--ui-size-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
+    )
+  })
+  it.each([...RECEIVED, ...SIZE_RECEIVED])(
     'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own pill',
     (name) => {
       const registration = blockAfter(`@property ${name} {`)

@@ -1,0 +1,154 @@
+import { Fragment, createElement, isValidElement } from 'react'
+import { createSlot, createSlottable } from '@radix-ui/react-slot'
+import { cva } from 'class-variance-authority'
+import { classNameOf } from './classNameOf.js'
+import { cn } from './cn.js'
+import { rendersNothing } from './rendersNothing.js'
+export const STRUCTURE_SHAPES = ['square', 'wide', 'standard'] as const
+export const STRUCTURE_SIZES = ['small', 'medium', 'large'] as const
+export const STRUCTURE_ALIGNS = ['left', 'center', 'right'] as const
+export type StructureShape = (typeof STRUCTURE_SHAPES)[number]
+export type StructureSize = (typeof STRUCTURE_SIZES)[number]
+export type StructureAlign = (typeof STRUCTURE_ALIGNS)[number]
+type StructureProps = React.ComponentProps<'button'> & {
+  shape?: StructureShape | null
+  size?: StructureSize | null
+  align?: StructureAlign | null
+  leftSlot?: React.ReactNode
+  rightSlot?: React.ReactNode
+  asChild?: boolean
+  'data-slot'?: string
+}
+const EVERY_SHAPE: StructureShape[] = [...STRUCTURE_SHAPES]
+const EVERY_SIZE: StructureSize[] = [...STRUCTURE_SIZES]
+const structureVariants = cva('', {
+  variants: {
+    shape: {
+      square: 'shrink-0 justify-center',
+      wide: '',
+      standard: 'standard-parent flex-col items-start text-start',
+    },
+    size: {
+      small: 'structure-size-small',
+      medium: 'structure-size-medium',
+      large: 'structure-size-large',
+    },
+    align: { left: '', center: '', right: '' },
+    slotted: { true: '', false: '' },
+  },
+  compoundVariants: [
+    { shape: EVERY_SHAPE, className: 'inline-flex' },
+    { shape: ['square', 'wide'], className: 'structure-parent items-center' },
+    {
+      shape: EVERY_SHAPE,
+      size: EVERY_SIZE,
+      className: 'gap-(--structure-gap) rounded-(--structure-radius)',
+    },
+    { shape: 'square', size: EVERY_SIZE, className: 'size-(--structure-height)' },
+    { shape: 'wide', size: EVERY_SIZE, className: 'min-h-(--structure-height)' },
+    { shape: 'wide', size: EVERY_SIZE, slotted: false, className: 'px-(--structure-px)' },
+    { shape: 'wide', size: EVERY_SIZE, slotted: true, className: 'px-(--structure-slot-px)' },
+    { shape: 'standard', size: EVERY_SIZE, className: 'p-(--structure-p)' },
+    { shape: ['square', 'wide'], align: 'left', className: 'justify-start' },
+    { shape: ['square', 'wide'], align: 'center', className: 'justify-center' },
+    { shape: ['square', 'wide'], align: 'right', className: 'justify-end' },
+    { shape: 'standard', align: 'center', className: 'items-center text-center' },
+    { shape: 'standard', align: 'right', className: 'items-end text-end' },
+    { shape: 'wide', slotted: true, className: '*:first:shrink-0 *:last:ms-auto *:last:shrink-0' },
+    { shape: 'wide', slotted: true, align: ['center', 'right'], className: '*:first:me-auto' },
+    { shape: 'wide', slotted: true, align: 'right', className: '*:last:ms-0' },
+  ],
+})
+const StructureSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Structure')
+const StructureSlottable = createSlottable('Structure')
+const isElement = (node: React.ReactNode): node is React.ReactElement<object> =>
+  isValidElement(node) && node.type !== Fragment
+const copyOf = (node: React.ReactNode) =>
+  isElement(node) ? createElement(node.type, { ...node.props, id: undefined, ref: undefined }) : node
+type SideProps = { side: 'left' | 'right'; node: React.ReactNode }
+const Side = ({ side, node }: SideProps) =>
+  isElement(node) ? node : <span data-slot={`${side}-slot`}>{node}</span>
+const Twin = ({ side, node }: SideProps) => (
+  <span data-slot={`${side}-slot`} aria-hidden className="invisible">
+    {copyOf(node)}
+  </span>
+)
+const sidesOf = (
+  shape: StructureProps['shape'],
+  leftSlot: React.ReactNode,
+  rightSlot: React.ReactNode,
+) => {
+  const left = rendersNothing(leftSlot) ? null : <Side side="left" node={leftSlot} />
+  const right = rendersNothing(rightSlot) ? null : <Side side="right" node={rightSlot} />
+  if (left === null && right === null) return { slotted: false, leading: null, trailing: null }
+  if (shape === 'wide') {
+    return {
+      slotted: true,
+      leading: left ?? <Twin side="left" node={rightSlot} />,
+      trailing: right ?? <Twin side="right" node={leftSlot} />,
+    }
+  }
+  if (shape !== 'standard') return { slotted: true, leading: left, trailing: right }
+  const row = (
+    <span
+      data-slot="slots"
+      className={cn('slots-parent flex items-center gap-(--structure-gap) self-stretch', {
+        'justify-between': left !== null,
+        'justify-end': left === null,
+      })}>
+      {left}
+      {right}
+    </span>
+  )
+  return { slotted: true, leading: row, trailing: null }
+}
+type NestedProps = { asChild?: boolean; children?: React.ReactNode }
+const placeSides = (
+  node: React.ReactNode,
+  leading: React.ReactNode,
+  trailing: React.ReactNode,
+): React.ReactNode[] => {
+  if (!isValidElement<NestedProps>(node)) {
+    return [leading, <StructureSlottable key="content">{node}</StructureSlottable>, trailing]
+  }
+  const { asChild, children } = node.props
+  const inner = asChild ? placeSides(children, leading, trailing) : [leading, children, trailing]
+  return [createElement(node.type, { ...node.props, key: node.key ?? undefined }, ...inner)]
+}
+export const Structure = ({
+  shape,
+  size,
+  align,
+  leftSlot,
+  rightSlot,
+  asChild = false,
+  type,
+  'data-slot': dataSlot = 'structure',
+  className,
+  children,
+  ...rest
+}: StructureProps) => {
+  const { slotted, leading, trailing } = sidesOf(shape, leftSlot, rightSlot)
+  const structure = structureVariants({ shape, size, align, slotted })
+  if (asChild) {
+    const slotProps = {
+      type,
+      ...rest,
+      'data-slot': dataSlot,
+      className: cn(structure, className, classNameOf(children)) || undefined,
+    }
+    const placed = slotted ? placeSides(children, leading, trailing) : [children]
+    return createElement(StructureSlot, slotProps, ...placed)
+  }
+  return (
+    <button
+      type={type ?? 'button'}
+      {...rest}
+      data-slot={dataSlot}
+      className={cn(structure, className) || undefined}>
+      {leading}
+      {children}
+      {trailing}
+    </button>
+  )
+}

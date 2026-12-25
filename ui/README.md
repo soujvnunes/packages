@@ -69,7 +69,7 @@ Every root carries `data-slot="<name>"`, and `className` merges after the compon
 
 ### Icon
 
-An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is a multiple of 4 from 4 to 96, `24` by default, or `control`, which follows the icon box of the Button around it. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
+An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is a multiple of 4 from 4 to 96, `24` by default, or `control`, which follows the icon box of the Structure around it. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
 
 ```tsx
 import { Icon, type IconNode } from '@soujvnunes/ui'
@@ -260,6 +260,46 @@ export const Watch = ({ watching }: { watching: boolean }) => (
 ```
 
 A class of your own on the same element replaces the dark value of the paint, and the light value sits under the theme's `light:` variant (`prefers-color-scheme: light`), so an override writes both: `className="bg-surface light:bg-surface"`.
+
+### Structure
+
+A `button` that shapes. Its props are the native ones and:
+
+| Prop | Values | What it sets |
+| --- | --- | --- |
+| `shape` | `square`, `wide`, `standard` (`STRUCTURE_SHAPES`) | a width equal to the height, an inline padding of half the height, or a padding on both axes with a height that hugs the content |
+| `size` | `small`, `medium`, `large` (`STRUCTURE_SIZES`) | 24, 40 or 64, and the padding, the gap, the icon box and the radius that follow |
+| `align` | `left`, `center`, `right` (`STRUCTURE_ALIGNS`) | the place of the content between the slots, `left` when absent |
+| `leftSlot`, `rightSlot` | any node | an item at each side of the content |
+| `asChild` | `true` | the class, the attributes and the slots go to the child |
+
+No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
+
+A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot keeps an invisible copy of the other one, so the content stays where `align` puts it. In the `standard` shape the two slots share a row above the content. An `Icon` at the `control` size takes the icon box of the Structure around it, 12, 20 or 32.
+
+The parts compose in any order, and the slots always land in the innermost element. An input is the `medium` Structure around a `label`:
+
+```tsx
+import { Icon, Palette, Structure, type IconNode } from '@soujvnunes/ui'
+
+const SEARCH: IconNode = [
+  ['path', { d: 'M20 20l-4-4M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0', key: 'lens' }],
+]
+
+export const Search = () => (
+  <Structure asChild shape="wide" size="medium" leftSlot={<Icon iconNode={SEARCH} size="control" />}>
+    <Palette asChild responsive color="main" variant="outlined">
+      <label className="w-full cursor-text has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-main-60">
+        <input aria-label="Search the lots" className="w-full text-body outline-none" />
+      </label>
+    </Palette>
+  </Structure>
+)
+```
+
+A `label` never matches `:focus-visible` or `:disabled`, so an input reads both from the control inside it, as above. A chip is the `small` Structure around a `span`, and a bar the `large` one around a `div`.
+
+A Structure hands its radius down to its direct children, so an inner corner follows the outer one: a `medium` Structure inside a `large` one takes 20, a `small` one inside a `medium` one takes 12, and a child of a `standard` one takes its radius minus its padding.
 
 ### Dialog and Sheet
 

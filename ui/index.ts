@@ -41,6 +41,15 @@ export { SidebarMenuButton } from './SidebarMenuButton.js'
 export { SidebarMenuItem } from './SidebarMenuItem.js'
 export { SidebarMenuLabel } from './SidebarMenuLabel.js'
 export { SidebarTrigger } from './SidebarTrigger.js'
+export {
+  STRUCTURE_ALIGNS,
+  STRUCTURE_SHAPES,
+  STRUCTURE_SIZES,
+  Structure,
+  type StructureAlign,
+  type StructureShape,
+  type StructureSize,
+} from './Structure.js'
 export { Typography } from './Typography.js'
 export { TYPOGRAPHY_VARIANTS, type TypographyVariant } from './typographyVariants.js'
 export { cn } from './cn.js'
