@@ -3,17 +3,16 @@ import { expect, fn, screen, userEvent } from 'storybook/test'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
+import { Palette } from './Palette'
 import { SheetContent } from './SheetContent'
 import { Structure } from './Structure'
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
-  <Structure
-    shape="square"
-    size="medium"
-    aria-label="Close"
-    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-    <Icon iconNode={CROSS} size="control" />
-  </Structure>
+  <Palette asChild responsive color="main" variant="flattened">
+    <Structure shape="square" size="medium" aria-label="Close">
+      <Icon iconNode={CROSS} size="control" />
+    </Structure>
+  </Palette>
 )
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const PAGES = ['Purchases', 'Bids', 'Watched lots', 'Settings']
@@ -39,14 +38,15 @@ const sideStory = (side: Side): Story => ({
       <SheetContent side={side} close={CLOSE}>
         <DialogTitle className="sr-only">Account menu</DialogTitle>
         {PAGES.map((page) => (
-          <Structure
-            key={page}
-            shape="wide"
-            size="medium"
-            align="center"
-            className="w-full cursor-pointer text-label uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-            {page}
-          </Structure>
+          <Palette key={page} asChild responsive color="main" variant="flattened">
+            <Structure
+              shape="wide"
+              size="medium"
+              align="center"
+              className="w-full text-label uppercase">
+              {page}
+            </Structure>
+          </Palette>
         ))}
       </SheetContent>
     </Dialog>
