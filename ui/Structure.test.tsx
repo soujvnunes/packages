@@ -652,6 +652,24 @@ describe('Structure with asChild', () => {
       expect(console.error).not.toHaveBeenCalled()
     },
   )
+  it('lets a class on the element a function child returns replace its own of the same group', () => {
+    render(
+      <Structure asChild shape="wide" size="medium">
+        <SlotNav>
+          {() => (
+            <a href="/bids" className="hidden px-8">
+              Bids
+            </a>
+          )}
+        </SlotNav>
+      </Structure>,
+    )
+    const classes = classesOf(screen.getByText('Bids'))
+    expect(classes).toEqual(expect.arrayContaining(['structure-size-medium', 'hidden', 'px-8']))
+    expect(classes).not.toContain('inline-flex')
+    expect(classes).not.toContain('px-(--structure-px)')
+    expect(console.error).not.toHaveBeenCalled()
+  })
   it.each([
     ['no slot', {}, /^Bids\s*ICON$/, [null]],
     ['a left slot', { leftSlot: 'A' }, /^A\s*Bids\s*ICON$/, ['left-slot', null, 'right-slot']],

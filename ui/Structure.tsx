@@ -172,19 +172,30 @@ const placeSides = (
 }
 type SidedContentProps = React.ComponentProps<'button'> &
   Record<'leading' | 'trailing' | 'returned', React.ReactNode>
-const SidedContent = ({ leading, trailing, returned, children, ...merged }: SidedContentProps) => {
+const SidedContent = ({
+  leading,
+  trailing,
+  returned,
+  className,
+  children,
+  ...merged
+}: SidedContentProps) => {
   const content =
     isValidElement<object>(returned) && children !== undefined
       ? createElement(returned.type, { ...returned.props, key: returned.key ?? undefined }, children)
       : returned
-  return Object.keys(merged).length === 0 ? (
+  return className === undefined && Object.keys(merged).length === 0 ? (
     <>
       {leading}
       {content}
       {trailing}
     </>
   ) : (
-    createElement(StructureSlot, merged, ...placeSides(content, leading, trailing))
+    createElement(
+      StructureSlot,
+      { ...merged, className: cn(className, classNameOf(returned)) || undefined },
+      ...placeSides(content, leading, trailing),
+    )
   )
 }
 export const Structure = ({
