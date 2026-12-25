@@ -8,14 +8,16 @@ const RAIL_CLASSES = [
   'flex',
   'flex-col',
   'overflow-hidden',
-  'border-r',
   'max-lg:hidden',
   'lg:w-304',
   'lg:shrink-0',
   'lg:data-[state=collapsed]:w-84',
-  'border-neutral-20',
-  'bg-surface',
-  'text-neutral',
+]
+const ELEVATED_PAINT = [
+  'bg-(--palette-main-darker)',
+  'text-(--palette-main-lightest)',
+  'light:bg-(--palette-white)',
+  'light:text-(--palette-main-darkest)',
 ]
 describe('Sidebar', () => {
   it('renders an aside named as the complementary landmark, carrying the sidebar slot', () => {
@@ -49,11 +51,17 @@ describe('Sidebar', () => {
     expect(container.firstElementChild).toBe(rail)
     expect(screen.getByRole('navigation').parentElement).toBe(rail)
   })
-  it('is hidden below the switch, 304 wide from it and 84 when collapsed, and paints the surface the sheet paints', () => {
+  it('is hidden below the switch, 304 wide from it and 84 when collapsed', () => {
     render(<Sidebar aria-label="Account" />)
     const classes = [...screen.getByRole('complementary').classList]
     expect(classes).toEqual(expect.arrayContaining(RAIL_CLASSES))
     expect(classes.filter((name) => /^(h-|min-h-|rounded)/.test(name))).toEqual([])
+  })
+  it('paints the rail as the elevated main Palette the sheet is, which draws no border', () => {
+    render(<Sidebar aria-label="Account" />)
+    const classes = [...screen.getByRole('complementary').classList]
+    expect(classes).toEqual(expect.arrayContaining(ELEVATED_PAINT))
+    expect(classes.filter((name) => name.startsWith('border'))).toEqual([])
   })
   it('lets a product class win through cn and hands its ref to the aside', () => {
     const ref = createRef<HTMLElement>()
@@ -66,7 +74,7 @@ describe('Sidebar', () => {
   it('renders its child as the root under asChild, with its slot, its classes and the state it is given', () => {
     render(
       <Sidebar asChild data-state="collapsed">
-        <nav aria-label="Pages" className="lg:w-356" />
+        <nav aria-label="Pages" className="bg-backdrop lg:w-356" />
       </Sidebar>,
     )
     const nav = screen.getByRole('navigation', { name: 'Pages' })
@@ -75,5 +83,7 @@ describe('Sidebar', () => {
     expect(nav.classList.contains('group/sidebar')).toBe(true)
     expect(nav.classList.contains('lg:w-356')).toBe(true)
     expect(nav.classList.contains('lg:w-304')).toBe(false)
+    expect(nav.classList.contains('bg-backdrop')).toBe(true)
+    expect(nav.classList.contains('bg-(--palette-main-darker)')).toBe(false)
   })
 })

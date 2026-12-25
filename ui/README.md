@@ -47,7 +47,7 @@ The product then sets one base colour per role, the height base and the radius b
 }
 ```
 
-Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the Palette paints them. The colour classes of the theme are the five roles, `neutral` and their alpha steps (`bg-main`, `text-neutral-60`), `surface`, which the overlays paint, and `backdrop`. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
+Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the Palette paints them. The colour classes of the theme are the five roles, `neutral` and their alpha steps (`bg-main`, `text-neutral-60`), `surface`, for a panel a product paints with no Palette, and `backdrop`, which the Dialog and the Sheet dim the page with. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
 
 A `medium` Structure is `--structure-height-base` high, and the `small` and `large` ones are 0.6 and 1.6 times that, rounded down to a multiple of 4. The radius takes the same two factors from `--structure-radius-base`, rounded up. Each derived value has a variable of its own, `--structure-<size>-<value>`, where the value is `height`, `px`, `slot-px`, `p`, `gap`, `icon-size` or `radius`. A product changes a base and leaves the rest to follow, or sets one of them in a plain `:root` block, never in `@theme`:
 
@@ -282,7 +282,7 @@ A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when 
 
 ### Sidebar
 
-A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed. The product stores the state, in a cookie for instance, and renders the attribute.
+A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed, and it is an `elevated` Palette of `main`, as the Sheet is. The product stores the state, in a cookie for instance, and renders the attribute.
 
 `SidebarMenuButton` is the `wide` Structure across its row, and `isActive` sets `aria-current="page"`, painted with `neutral` at 10. `SidebarTrigger` is the `square` Structure. Both take the props of the Structure but its `shape`, and the `medium` size when the caller names none. Every part takes `asChild`, and a `data-slot` the caller passes wins.
 
