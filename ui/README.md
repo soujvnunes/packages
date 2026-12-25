@@ -47,7 +47,7 @@ The product then sets one base colour per role, the height base and the radius b
 }
 ```
 
-Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the Palette paints them. The colour classes of the theme are the five roles, `neutral` and their alpha steps (`bg-main`, `text-neutral-60`), `surface`, which the overlays paint, and `backdrop`. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
+Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the Palette paints them. The colour classes of the theme are the five roles, `neutral` and their alpha steps (`bg-main`, `text-neutral-60`), `surface`, for a panel a product paints with no Palette, and `backdrop`, which the Dialog and the Sheet dim the page with. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
 
 A `medium` Structure is `--structure-height-base` high, and the `small` and `large` ones are 0.6 and 1.6 times that, rounded down to a multiple of 4. The radius takes the same two factors from `--structure-radius-base`, rounded up. Each derived value has a variable of its own, `--structure-<size>-<value>`, where the value is `height`, `px`, `slot-px`, `p`, `gap`, `icon-size` or `radius`. A product changes a base and leaves the rest to follow, or sets one of them in a plain `:root` block, never in `@theme`:
 
@@ -76,7 +76,7 @@ const ratios = themeContrast(theme + entry)
 
 ## Components
 
-Every root carries `data-slot="<name>"`, and `className` merges after the component's own classes, so a utility class passed there wins. `ref` is a plain prop. `cn` is the merger the components share, and the entry exports it.
+Every root carries `data-slot="<name>"`, and `className` merges after the component's own classes, so a utility class passed there wins. The Palette paints the overlays, so a colour passed to one of them writes its light value too, as the end of the Palette section shows. `ref` is a plain prop. `cn` is the merger the components share, and the entry exports it.
 
 ### Icon
 
@@ -189,7 +189,7 @@ A Structure hands its radius down to its direct children, so an inner corner fol
 
 ### Dialog and Sheet
 
-Built on `@radix-ui/react-dialog`, a dependency of the package. The parts are `Dialog`, `DialogContent`, `SheetContent`, `DialogTitle`, `DialogDescription` and `DialogClose`. `Dialog` is the one root of both overlays. It is always open and takes no `open`, `defaultOpen` or `modal` prop, only `onOpenChange` and `children`, so a product opens an overlay by rendering it and closes it by leaving the route. `DialogContent` is a centred dialog and `SheetContent` is a side panel, and both draw their own backdrop.
+Built on `@radix-ui/react-dialog`, a dependency of the package. The parts are `Dialog`, `DialogContent`, `SheetContent`, `DialogTitle`, `DialogDescription` and `DialogClose`. `Dialog` is the one root of both overlays. It is always open and takes no `open`, `defaultOpen` or `modal` prop, only `onOpenChange` and `children`, so a product opens an overlay by rendering it and closes it by leaving the route. `DialogContent` is a centred dialog and `SheetContent` is a side panel. Both draw their own backdrop, and each one is an `elevated` Palette of `main`, so neither draws a border.
 
 ```tsx
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@soujvnunes/ui'
@@ -244,7 +244,7 @@ export const CloseLeaf = ({
 
 It imports `Dialog` by its own path, so the client file pulls in one module. A page then renders `<CloseLeaf closeHref="/lots"><DialogContent>...</DialogContent></CloseLeaf>` from a server component.
 
-`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It becomes the Radix close part itself, so it is a button, or a component that passes the props and the ref it receives on to one, and it carries its own label and icon, since the package holds neither:
+`DialogContent` and `SheetContent` take `close`, one element drawn on a row of its own above the children and kept in view while the content scrolls. It becomes the Radix close part itself, so it is a button, or a component that passes the props and the ref it receives on to one, and it carries its own label and icon, since the package holds neither. The content paints it as an `elevated`, `responsive` Palette of `main`, so it needs no paint, pointer or focus class of its own:
 
 ```tsx
 import { DialogContent, DialogTitle, Icon, Structure, type IconNode } from '@soujvnunes/ui'
@@ -278,13 +278,13 @@ export const Filters = () => (
 )
 ```
 
-A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when the design shows none. A `DialogDescription` is rendered only where the design has one, and a dialog without one passes nothing.
+A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when the design shows none. A `DialogDescription` is rendered only where the design has one, and a dialog without one passes nothing. It takes the text of a `flattened` Palette of `main`, as a `SidebarGroupLabel` does.
 
 ### Sidebar
 
-A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed. The product stores the state, in a cookie for instance, and renders the attribute.
+A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed, and it is an `elevated` Palette of `main`, as the Sheet is. The product stores the state, in a cookie for instance, and renders the attribute.
 
-`SidebarMenuButton` is the `wide` Structure across its row, and `isActive` sets `aria-current="page"`, painted with `neutral` at 10. `SidebarTrigger` is the `square` Structure. Both take the props of the Structure but its `shape`, and the `medium` size when the caller names none. Every part takes `asChild`, and a `data-slot` the caller passes wins.
+`SidebarMenuButton` is the `wide` Structure across its row, and `SidebarTrigger` is the `square` one. A `flattened`, `responsive` Palette of `main` paints both. `isActive` on a menu button sets `aria-current="page"`, and while a button carries `aria-current` it takes the `filled` paint. Both take the props of the Structure but its `shape`, and the `medium` size when the caller names none. Every part takes `asChild`, and a `data-slot` the caller passes wins.
 
 A `SidebarGroupLabel` hides when the rail is collapsed. A menu button keeps its text in a `SidebarMenuLabel`, and on a collapsed rail that label stays as the button's accessible name, read by a screen reader and not drawn, so the button shows its left slot alone, centred.
 

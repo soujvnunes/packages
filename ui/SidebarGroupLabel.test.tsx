@@ -13,27 +13,34 @@ describe('SidebarGroupLabel', () => {
     render(<SidebarGroupLabel data-slot="auctions-label">Auctions</SidebarGroupLabel>)
     expect(screen.getByText('Auctions').getAttribute('data-slot')).toBe('auctions-label')
   })
-  it('reads as an uppercase label in the muted step of the text, and hides on a collapsed rail', () => {
+  it('reads as an uppercase label in the text of a flattened main Palette, and hides on a collapsed rail', () => {
     render(<SidebarGroupLabel>Auctions</SidebarGroupLabel>)
-    expect([...screen.getByText('Auctions').classList]).toEqual(
-      expect.arrayContaining([
+    expect([...screen.getByText('Auctions').classList].sort()).toEqual(
+      [
         'text-label',
         'uppercase',
-        'text-neutral-60',
+        'text-(--palette-main-light)',
+        'light:text-(--palette-main-dark)',
         'group-data-[state=collapsed]/sidebar:hidden',
-      ]),
+      ].sort(),
     )
   })
   it('renders its child as the root under asChild, so a group label can be a heading', () => {
     render(
       <SidebarGroupLabel asChild>
-        <h2 className="text-neutral-80">Auctions</h2>
+        <h2 className="text-accent light:text-accent">Auctions</h2>
       </SidebarGroupLabel>,
     )
     const heading = screen.getByRole('heading', { level: 2, name: 'Auctions' })
     expect(heading.getAttribute('data-slot')).toBe('sidebar-group-label')
-    expect(heading.classList.contains('text-neutral-80')).toBe(true)
-    expect(heading.classList.contains('text-neutral-60')).toBe(false)
-    expect(heading.classList.contains('text-label')).toBe(true)
+    expect([...heading.classList].sort()).toEqual(
+      [
+        'text-label',
+        'uppercase',
+        'text-accent',
+        'light:text-accent',
+        'group-data-[state=collapsed]/sidebar:hidden',
+      ].sort(),
+    )
   })
 })

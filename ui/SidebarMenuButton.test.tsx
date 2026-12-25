@@ -13,6 +13,12 @@ const COLLAPSED_CLASSES = [
   'group-data-[state=collapsed]/sidebar:px-(--structure-slot-px)',
   'group-data-[state=collapsed]/sidebar:*:last:hidden',
 ]
+const CURRENT_PAINT = [
+  'aria-[current]:not-aria-[current=false]:bg-(--palette-main-dark)',
+  'aria-[current]:not-aria-[current=false]:text-(--palette-main-lightest)',
+  'light:aria-[current]:not-aria-[current=false]:bg-(--palette-main-light)',
+  'light:aria-[current]:not-aria-[current=false]:text-(--palette-main-darkest)',
+]
 describe('SidebarMenuButton', () => {
   it('renders the wide Structure across its row, which carries the sidebar-menu-button slot', () => {
     render(
@@ -50,24 +56,46 @@ describe('SidebarMenuButton', () => {
     render(<SidebarMenuButton aria-current="step">Purchases</SidebarMenuButton>)
     expect(screen.getByRole('button').getAttribute('aria-current')).toBe('step')
   })
-  it('paints the current page at the 10 step of neutral, and centres its left slot alone on a collapsed rail', () => {
+  it('centres its left slot alone on a collapsed rail', () => {
     render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
-    expect([...screen.getByRole('button').classList]).toEqual(
-      expect.arrayContaining(['aria-[current=page]:bg-neutral-10', ...COLLAPSED_CLASSES]),
-    )
+    expect([...screen.getByRole('button').classList]).toEqual(expect.arrayContaining(COLLAPSED_CLASSES))
   })
-  it('carries the label type, the pointer, the focus outline and the disabled state, which the Structure does not', () => {
+  it('paints its text and no ground at rest, and the filled main Palette on the current page', () => {
+    render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
+    const classes = [...screen.getByRole('button').classList]
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        'text-(--palette-main-light)',
+        'light:text-(--palette-main-dark)',
+        ...CURRENT_PAINT,
+      ]),
+    )
+    expect(classes.filter((name) => /^((light:)?bg-\(|border)/.test(name))).toEqual([])
+  })
+  it('carries the label type, and the pointer, focus and disabled states of a responsive Palette', () => {
     render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
     expect([...screen.getByRole('button').classList]).toEqual(
       expect.arrayContaining([
         'text-label',
         'uppercase',
         'cursor-pointer',
+        'hover:from-main-10',
+        'active:from-main-20',
         'focus-visible:outline-2',
+        'focus-visible:outline-main-60',
         'disabled:pointer-events-none',
-        'disabled:text-neutral-60',
+        'disabled:opacity-40',
+        'aria-disabled:opacity-40',
       ]),
     )
+  })
+  it('lets a class the caller passes replace the paint and the type it sets', () => {
+    render(<SidebarMenuButton className="text-legend text-accent">Purchases</SidebarMenuButton>)
+    const { classList } = screen.getByRole('button')
+    expect(classList.contains('text-legend')).toBe(true)
+    expect(classList.contains('text-accent')).toBe(true)
+    expect(classList.contains('text-label')).toBe(false)
+    expect(classList.contains('text-(--palette-main-light)')).toBe(false)
   })
   it('sets its label beside its left slot, never centred between the two slots', () => {
     render(<SidebarMenuButton leftSlot={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)

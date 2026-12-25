@@ -7,6 +7,7 @@ import { DialogTitle } from './DialogTitle'
 afterEach(() => {
   cleanup()
 })
+const FLATTENED_PAINT = ['text-(--palette-main-light)', 'light:text-(--palette-main-dark)']
 const inDialog = (description: React.ReactNode) =>
   render(
     <Dialog onOpenChange={vi.fn()}>
@@ -29,11 +30,11 @@ describe('DialogDescription', () => {
     inDialog(null)
     expect(screen.getByRole('dialog').hasAttribute('aria-describedby')).toBe(false)
   })
-  it('renders its data-slot, the body type variant and the muted text step', () => {
+  it('renders its data-slot, the body type variant and the text of a flattened main Palette', () => {
     inDialog(<DialogDescription>Bids close at 20h.</DialogDescription>)
     const description = screen.getByText('Bids close at 20h.')
     expect(description.getAttribute('data-slot')).toBe('dialog-description')
-    expect(description.className).toBe('text-body text-neutral-60')
+    expect([...description.classList].sort()).toEqual([...FLATTENED_PAINT, 'text-body'].sort())
   })
   it('lets a caller data-slot and className win', () => {
     inDialog(
@@ -43,6 +44,6 @@ describe('DialogDescription', () => {
     )
     const description = screen.getByText('Bids close at 20h.')
     expect(description.getAttribute('data-slot')).toBe('lot-description')
-    expect(description.className).toBe('text-neutral-60 text-footnote')
+    expect([...description.classList].sort()).toEqual([...FLATTENED_PAINT, 'text-footnote'].sort())
   })
 })

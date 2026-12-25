@@ -2,6 +2,7 @@ import { createSlot } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
 import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
+import { Palette } from './Palette.js'
 export const SIDEBAR_STATES = ['expanded', 'collapsed'] as const
 export type SidebarState = (typeof SIDEBAR_STATES)[number]
 type SidebarProps = React.ComponentProps<'aside'> & {
@@ -10,7 +11,7 @@ type SidebarProps = React.ComponentProps<'aside'> & {
   'data-slot'?: string
 }
 const sidebarVariants = cva(
-  'group/sidebar flex flex-col overflow-hidden border-r border-neutral-20 bg-surface text-neutral max-lg:hidden lg:w-304 lg:shrink-0 lg:data-[state=collapsed]:w-84',
+  'group/sidebar flex flex-col overflow-hidden max-lg:hidden lg:w-304 lg:shrink-0 lg:data-[state=collapsed]:w-84',
 )
 const SidebarSlot = createSlot<HTMLElement, React.ComponentProps<'aside'>>('Sidebar')
 export const Sidebar = ({
@@ -20,19 +21,15 @@ export const Sidebar = ({
   children,
   ...rest
 }: SidebarProps) => {
-  if (asChild) {
-    return (
-      <SidebarSlot
-        {...rest}
-        data-slot={dataSlot}
-        className={cn(sidebarVariants(), className, classNameOf(children))}>
-        {children}
-      </SidebarSlot>
-    )
-  }
+  const Root = asChild ? SidebarSlot : 'aside'
   return (
-    <aside {...rest} data-slot={dataSlot} className={cn(sidebarVariants(), className)}>
-      {children}
-    </aside>
+    <Palette
+      asChild
+      color="main"
+      variant="elevated"
+      data-slot={dataSlot}
+      className={cn(sidebarVariants(), className, asChild && classNameOf(children))}>
+      <Root {...rest}>{children}</Root>
+    </Palette>
   )
 }

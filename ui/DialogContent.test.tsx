@@ -9,7 +9,20 @@ import { Structure } from './Structure'
 afterEach(() => {
   cleanup()
 })
-const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end', 'bg-surface']
+const ELEVATED_PAINT = [
+  'bg-(--palette-main-darker)',
+  'text-(--palette-main-lightest)',
+  'light:bg-(--palette-white)',
+  'light:text-(--palette-main-darkest)',
+]
+const POINTER_AND_FOCUS = [
+  'cursor-pointer',
+  'hover:from-main-10',
+  'active:from-main-20',
+  'focus-visible:outline-2',
+  'focus-visible:outline-main-60',
+]
+const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end']
 const CLOSE_PROPERTIES = /^(static|relative|absolute|fixed|sticky|top-.+|order-.+|self-.+|bg-.+)$/
 const closeButton = <Structure shape="square" size="medium" aria-label="Close" />
 const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>> = {}) => {
@@ -48,7 +61,7 @@ describe('DialogContent', () => {
     expect(overlay?.className).toBe('fixed inset-0 bg-backdrop')
     expect(overlay?.parentElement).toBe(document.body)
   })
-  it('sizes, pads, rounds and paints the content from the theme, and publishes its inner radius', () => {
+  it('sizes, pads and rounds the content, and publishes its inner radius', () => {
     renderContent()
     const classes = screen.getByRole('dialog').classList
     for (const name of [
@@ -62,12 +75,15 @@ describe('DialogContent', () => {
       'overflow-y-auto',
       'rounded-32',
       'p-12',
-      'bg-surface',
-      'text-neutral',
-      'inset-ring-neutral-20',
     ]) {
       expect(classes.contains(name)).toBe(true)
     }
+  })
+  it('paints the content as an elevated main Palette, which draws no border', () => {
+    renderContent()
+    const classes = [...screen.getByRole('dialog').classList]
+    expect(classes).toEqual(expect.arrayContaining(ELEVATED_PAINT))
+    expect(classes.filter((name) => /^(border|inset-ring|cursor)/.test(name))).toEqual([])
   })
   it('lets a caller className replace the width cap, so a wide dialog is max-w-792', () => {
     renderContent({ className: 'max-w-792' })
@@ -83,7 +99,7 @@ describe('DialogContent', () => {
     renderContent()
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
   })
-  it('renders the given close after the children with its placement classes and the dialog paint, and no wrapper', async () => {
+  it('renders the given close after the children with its placement classes, and no wrapper', async () => {
     const onOpenChange = renderContent({ close: closeButton })
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })
@@ -92,6 +108,22 @@ describe('DialogContent', () => {
     for (const name of CLOSE_CLASSES) expect(close.classList.contains(name)).toBe(true)
     await userEvent.click(close)
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+  it('keeps the ground of the dialog under the close and gives it the pointer and focus states', () => {
+    renderContent({ close: closeButton })
+    const close = screen.getByRole('button', { name: 'Close' })
+    expect([...close.classList]).toEqual(
+      expect.arrayContaining([...ELEVATED_PAINT, ...POINTER_AND_FOCUS]),
+    )
+  })
+  it('names the close by its own slot, and lets a data-slot on the given element win', () => {
+    renderContent({ close: closeButton })
+    expect(screen.getByRole('button', { name: 'Close' }).getAttribute('data-slot')).toBe('dialog-close')
+    cleanup()
+    renderContent({
+      close: <Structure shape="square" size="medium" aria-label="Close" data-slot="lot-close" />,
+    })
+    expect(screen.getByRole('button', { name: 'Close' }).getAttribute('data-slot')).toBe('lot-close')
   })
   it('moves the focus on open to the first control of the children, never the close', () => {
     renderContent({ close: closeButton })

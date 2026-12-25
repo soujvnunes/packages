@@ -3,6 +3,7 @@ import { expect, fn, screen, within } from 'storybook/test'
 import { Dialog } from './Dialog'
 import { DialogTitle } from './DialogTitle'
 import { Icon, type IconNode } from './Icon'
+import { Palette } from './Palette'
 import { SheetContent } from './SheetContent'
 import { Sidebar, type SidebarState } from './Sidebar'
 import { SidebarContent } from './SidebarContent'
@@ -25,13 +26,11 @@ const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE_NAME = 'Close'
 const MIN_TARGET = 24
 const CLOSE = (
-  <Structure
-    shape="square"
-    size="medium"
-    aria-label={CLOSE_NAME}
-    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-    <Icon iconNode={CROSS} size="control" />
-  </Structure>
+  <Palette asChild responsive color="main" variant="flattened">
+    <Structure shape="square" size="medium" aria-label={CLOSE_NAME}>
+      <Icon iconNode={CROSS} size="control" />
+    </Structure>
+  </Palette>
 )
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const DESKTOP = 1024

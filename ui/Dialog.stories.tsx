@@ -9,13 +9,11 @@ import { Palette } from './Palette'
 import { Structure } from './Structure'
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
-  <Structure
-    shape="square"
-    size="medium"
-    aria-label="Close"
-    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-    <Icon iconNode={CROSS} size="control" />
-  </Structure>
+  <Palette asChild responsive color="main" variant="flattened">
+    <Structure shape="square" size="medium" aria-label="Close">
+      <Icon iconNode={CROSS} size="control" />
+    </Structure>
+  </Palette>
 )
 const VIEWPORTS = { phone: { viewport: 320 }, desktop: { viewport: 1024 } }
 const LOT_NOTES = Array.from(
@@ -47,12 +45,11 @@ export const Default: Story = {
           </Structure>
         </Palette>
         <div>
-          <Structure
-            shape="wide"
-            size="small"
-            className="cursor-pointer text-label uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-            Watch the lot
-          </Structure>
+          <Palette asChild responsive color="main" variant="flattened">
+            <Structure shape="wide" size="small" className="text-label uppercase">
+              Watch the lot
+            </Structure>
+          </Palette>
         </div>
       </DialogContent>
     </Dialog>
