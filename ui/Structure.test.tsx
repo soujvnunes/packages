@@ -93,6 +93,66 @@ describe('Structure', () => {
     expect(classes).toContain('px-(--structure-slot-px)')
     expect(classes).not.toContain('px-(--structure-px)')
   })
+  it.each([undefined, null, 'left', 'right'] as const)(
+    'gives an empty side no room and the padding of a side with no slot with the align %s',
+    (align) => {
+      const emptySideOf = (slot: 'leftSlot' | 'rightSlot') => {
+        const { container } = render(
+          <Structure shape="wide" size="medium" align={align} {...{ [slot]: <Icon iconNode={PLUS} /> }}>
+            Bid
+          </Structure>,
+        )
+        const root = rootOf(container)
+        const empty = root.querySelector('[aria-hidden][data-slot$="-slot"]')
+        const paddings = classesOf(root).filter((name) => /^p[xse]-/.test(name))
+        cleanup()
+        return [
+          empty?.getAttribute('data-slot'),
+          classesOf(empty),
+          empty?.childNodes.length,
+          paddings.sort(),
+        ]
+      }
+      expect(emptySideOf('leftSlot')).toEqual([
+        'right-slot',
+        ['hidden'],
+        0,
+        ['pe-(--structure-px)', 'px-(--structure-slot-px)'],
+      ])
+      expect(emptySideOf('rightSlot')).toEqual([
+        'left-slot',
+        ['hidden'],
+        0,
+        ['ps-(--structure-px)', 'px-(--structure-slot-px)'],
+      ])
+    },
+  )
+  it.each([
+    ['center', 'A', undefined],
+    ['center', undefined, 'B'],
+    ['left', 'A', 'B'],
+    ['right', 'A', 'B'],
+  ] as const)(
+    'pads both sides by the quarter with the align %s and the slots %s and %s',
+    (align, leftSlot, rightSlot) => {
+      const { container } = render(
+        <Structure shape="wide" size="medium" align={align} leftSlot={leftSlot} rightSlot={rightSlot}>
+          Bid
+        </Structure>,
+      )
+      expect(classesOf(rootOf(container)).filter((name) => /^p[xse]-/.test(name))).toEqual([
+        'px-(--structure-slot-px)',
+      ])
+    },
+  )
+  it('lets a padding the caller passes replace the one of an empty side too', () => {
+    const { container } = render(
+      <Structure shape="wide" size="medium" leftSlot="A" className="px-8">
+        Bid
+      </Structure>,
+    )
+    expect(classesOf(rootOf(container)).filter((name) => /^p[xse]-/.test(name))).toEqual(['px-8'])
+  })
   it.each([
     ['left', 'justify-start'],
     ['center', 'justify-center'],
@@ -165,7 +225,7 @@ describe('Structure', () => {
     expect(childSlotsOf(button)).toEqual(['icon', 'right-slot'])
     expect(button.lastElementChild?.getAttribute('aria-hidden')).toBeNull()
   })
-  it('keeps an invisible twin of a lone slot on the empty side, so the content stays where align puts it', () => {
+  it('keeps an invisible twin of a lone slot on the empty side of a centred content, so it stays centred', () => {
     render(
       <Structure shape="wide" size="medium" align="center" leftSlot={<Icon iconNode={PLUS} />}>
         Bid
@@ -246,6 +306,7 @@ describe('Structure', () => {
       <Structure
         shape="wide"
         size="medium"
+        align="center"
         leftSlot={
           <span id="lot-unit" ref={ref}>
             km
@@ -259,17 +320,23 @@ describe('Structure', () => {
   })
   it('keeps no twin when both slots are filled, nor in the square and standard shapes', () => {
     const { container, rerender } = render(
-      <Structure shape="wide" size="medium" leftSlot="A" rightSlot="B">
+      <Structure shape="wide" size="medium" align="center" leftSlot="A" rightSlot="B">
         Bid
       </Structure>,
     )
     expect(container.querySelectorAll('.invisible')).toHaveLength(0)
     rerender(
-      <Structure shape="square" size="medium" aria-label="Add" leftSlot={<Icon iconNode={PLUS} />} />,
+      <Structure
+        shape="square"
+        size="medium"
+        align="center"
+        aria-label="Add"
+        leftSlot={<Icon iconNode={PLUS} />}
+      />,
     )
     expect(childSlotsOf(rootOf(container))).toEqual(['icon'])
     rerender(
-      <Structure shape="standard" size="medium" leftSlot="A">
+      <Structure shape="standard" size="medium" align="center" leftSlot="A">
         Bid
       </Structure>,
     )

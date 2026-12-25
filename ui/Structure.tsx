@@ -37,6 +37,7 @@ const structureVariants = cva('', {
     },
     align: { left: '', center: '', right: '' },
     filled: { none: '', left: '', right: '', both: '' },
+    centred: { true: '', false: '' },
   },
   compoundVariants: [
     { shape: EVERY_SHAPE, className: 'inline-flex' },
@@ -50,6 +51,20 @@ const structureVariants = cva('', {
     { shape: 'wide', size: EVERY_SIZE, className: 'min-h-(--structure-height)' },
     { shape: 'wide', size: EVERY_SIZE, filled: 'none', className: 'px-(--structure-px)' },
     { shape: 'wide', size: EVERY_SIZE, filled: SLOTTED, className: 'px-(--structure-slot-px)' },
+    {
+      shape: 'wide',
+      size: EVERY_SIZE,
+      filled: 'right',
+      centred: false,
+      className: 'ps-(--structure-px)',
+    },
+    {
+      shape: 'wide',
+      size: EVERY_SIZE,
+      filled: 'left',
+      centred: false,
+      className: 'pe-(--structure-px)',
+    },
     { shape: 'standard', size: EVERY_SIZE, className: 'p-(--structure-p)' },
     { shape: ['square', 'wide'], align: 'left', className: 'justify-start' },
     { shape: ['square', 'wide'], align: 'center', className: 'justify-center' },
@@ -68,11 +83,7 @@ const structureVariants = cva('', {
   ],
 })
 const twinVariants = cva('invisible', {
-  variants: {
-    side: { left: 'order-first shrink-0', right: '' },
-    align: { left: '', center: '', right: '' },
-  },
-  compoundVariants: [{ side: 'left', align: ['center', 'right'], className: 'me-auto' }],
+  variants: { side: { left: 'order-first me-auto shrink-0', right: '' } },
 })
 const StructureSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Structure')
 const StructureSlottable = createSlottable('Structure')
@@ -83,21 +94,24 @@ const copyOf = (node: React.ReactNode) =>
 type SideProps = { side: 'left' | 'right'; node: React.ReactNode }
 const Side = ({ side, node }: SideProps) =>
   isElement(node) ? node : <span data-slot={`${side}-slot`}>{node}</span>
-const Twin = ({ side, align, node }: SideProps & Pick<StructureProps, 'align'>) => (
-  <fieldset data-slot={`${side}-slot`} disabled aria-hidden className={twinVariants({ side, align })}>
-    {copyOf(node)}
-  </fieldset>
-)
+const EmptySide = ({ side, centred, node }: SideProps & { centred: boolean }) =>
+  centred ? (
+    <fieldset data-slot={`${side}-slot`} disabled aria-hidden className={twinVariants({ side })}>
+      {copyOf(node)}
+    </fieldset>
+  ) : (
+    <span data-slot={`${side}-slot`} aria-hidden className="hidden" />
+  )
 const filledOf = (left: React.ReactNode, right: React.ReactNode): Filled => {
   if (left === null) return right === null ? 'none' : 'right'
   return right === null ? 'left' : 'both'
 }
 const sidesOf = ({
   shape,
-  align,
+  centred,
   leftSlot,
   rightSlot,
-}: Pick<StructureProps, 'shape' | 'align' | 'leftSlot' | 'rightSlot'>) => {
+}: Pick<StructureProps, 'shape' | 'leftSlot' | 'rightSlot'> & { centred: boolean }) => {
   const left = rendersNothing(leftSlot) ? null : <Side side="left" node={leftSlot} />
   const right = rendersNothing(rightSlot) ? null : <Side side="right" node={rightSlot} />
   const filled = filledOf(left, right)
@@ -105,8 +119,8 @@ const sidesOf = ({
   if (shape === 'wide') {
     const trailing = (
       <>
-        {left === null && <Twin side="left" align={align} node={rightSlot} />}
-        {right ?? <Twin side="right" align={align} node={leftSlot} />}
+        {left === null && <EmptySide side="left" centred={centred} node={rightSlot} />}
+        {right ?? <EmptySide side="right" centred={centred} node={leftSlot} />}
       </>
     )
     return { filled, leading: left, trailing }
@@ -152,8 +166,9 @@ export const Structure = ({
   children,
   ...rest
 }: StructureProps) => {
-  const { filled, leading, trailing } = sidesOf({ shape, align, leftSlot, rightSlot })
-  const structure = structureVariants({ shape, size, align, filled })
+  const centred = align === 'center'
+  const { filled, leading, trailing } = sidesOf({ shape, centred, leftSlot, rightSlot })
+  const structure = structureVariants({ shape, size, align, filled, centred })
   if (asChild) {
     const slotProps = {
       type,

@@ -5,7 +5,7 @@ type SidebarMenuButtonProps = Omit<React.ComponentProps<typeof Structure>, 'shap
   isActive?: boolean
 }
 const sidebarMenuButtonVariants = cva(
-  'flex w-full cursor-pointer border border-transparent text-label text-neutral uppercase group-data-[state=collapsed]/sidebar:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:text-neutral-60 aria-disabled:pointer-events-none aria-disabled:text-neutral-60 aria-[current=page]:bg-neutral-10 motion-safe:transition-colors *:data-[slot=left-slot]:aria-hidden:hidden group-data-[state=collapsed]/sidebar:*:last:hidden',
+  'flex w-full cursor-pointer border border-transparent text-label text-neutral uppercase group-data-[state=collapsed]/sidebar:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:text-neutral-60 aria-disabled:pointer-events-none aria-disabled:text-neutral-60 aria-[current=page]:bg-neutral-10 motion-safe:transition-colors group-data-[state=collapsed]/sidebar:px-(--structure-slot-px) group-data-[state=collapsed]/sidebar:*:last:hidden',
 )
 export const SidebarMenuButton = ({
   isActive = false,

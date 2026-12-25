@@ -161,7 +161,7 @@ A `button` that shapes. Its props are the native ones and:
 
 No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
 
-A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot keeps an invisible copy of the other one, so the content stays where `align` puts it. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` at the `control` size takes the icon box of the Structure around it, 12, 20 or 32.
+A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` at the `control` size takes the icon box of the Structure around it, 12, 20 or 32.
 
 The parts compose in any order, and the slots always land in the innermost element. An input is the `medium` Structure around a `label`:
 

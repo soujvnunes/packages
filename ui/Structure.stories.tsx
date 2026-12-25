@@ -130,6 +130,16 @@ export const Align: Story = {
               <Label>{align}, left slot</Label>
             </Structure>
           </Palette>
+          <Palette asChild responsive color="main" variant="tinted">
+            <Structure
+              shape="wide"
+              size="medium"
+              align={align}
+              className="w-full"
+              rightSlot={<SmallChip>New</SmallChip>}>
+              <Label>{align}, right slot</Label>
+            </Structure>
+          </Palette>
           <Palette asChild color="main" variant="tinted">
             <Structure
               asChild
@@ -151,6 +161,19 @@ export const Align: Story = {
       ))}
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const boxOf = (label: string) => canvas.getByText(label).getBoundingClientRect()
+    await expect(boxOf('left, right slot').left).toBe(boxOf('left, no slot').left)
+    await expect(boxOf('right, left slot').right).toBe(boxOf('right, no slot').right)
+    for (const slot of ['no slot', 'left slot', 'right slot']) {
+      const label = boxOf(`center, ${slot}`)
+      const row = canvas.getByText(`center, ${slot}`).closest('button')
+      if (!row) throw new Error(`The label center, ${slot} has no button around it.`)
+      const { left, right } = row.getBoundingClientRect()
+      await expect(label.left - left).toBeCloseTo(right - label.right, 0)
+    }
+  },
 }
 export const Chip: Story = {
   render: () => (

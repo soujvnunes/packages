@@ -10,6 +10,7 @@ const attributesOf = (element: Element) =>
   Object.fromEntries([...element.attributes].map(({ name, value }) => [name, value]))
 const COLLAPSED_CLASSES = [
   'group-data-[state=collapsed]/sidebar:justify-center',
+  'group-data-[state=collapsed]/sidebar:px-(--structure-slot-px)',
   'group-data-[state=collapsed]/sidebar:*:last:hidden',
 ]
 describe('SidebarMenuButton', () => {
@@ -74,13 +75,20 @@ describe('SidebarMenuButton', () => {
     expect(classes).not.toContain('justify-center')
     expect(classes).not.toContain('*:first:me-auto')
   })
-  it('hides the invisible left twin of a right slot, so a label with only a right slot starts at the edge', () => {
+  it('gives the empty left side no room, so a label with only a right slot starts at the edge', () => {
     render(<SidebarMenuButton rightSlot={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)
-    const button = screen.getByRole('button')
-    expect([...button.classList]).toContain('*:data-[slot=left-slot]:aria-hidden:hidden')
-    const first = button.firstElementChild
-    expect(first?.getAttribute('data-slot')).toBe('left-slot')
-    expect(first?.getAttribute('aria-hidden')).toBe('true')
+    const left = screen.getByRole('button').querySelector('[data-slot="left-slot"]')
+    expect(left?.getAttribute('class')).toBe('hidden')
+    expect(left?.getAttribute('aria-hidden')).toBe('true')
+  })
+  it('keeps the empty right side as its last child, which a collapsed rail hides in place of the label', () => {
+    render(
+      <SidebarMenuButton leftSlot={<Icon iconNode={DOT} />}>
+        <SidebarMenuLabel>Purchases</SidebarMenuLabel>
+      </SidebarMenuButton>,
+    )
+    const button = screen.getByRole('button', { name: 'Purchases' })
+    expect(button.lastElementChild?.getAttribute('data-slot')).toBe('right-slot')
   })
   it('passes the size and the slots on to the Structure', () => {
     render(
