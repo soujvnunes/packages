@@ -56,10 +56,10 @@ CI runs on the release pull request from `sandbox` into `main`, when it is marke
 - `Verify` runs `build`, `typecheck`, `test` and `lint` when the release changes any file beyond Markdown, `.changeset/`, `.gitignore`, `.prettierignore` and the release workflow.
 - `Secret scan` runs gitleaks over the release's commits, with the `.gitleaks.toml` of `main`.
 - `format` runs `pnpm format` on every ready release.
-- `chromatic` builds the ui Storybook of `sandbox` on every ready release and publishes it to Chromatic.
+- `chromatic` builds the ui Storybook on each push to `sandbox` and publishes it to Chromatic.
 - `release` publishes to npm on a push to `main`.
 
-The Chromatic workflow builds the ui Storybook when the release pull request is marked ready and on each push to it while it is ready, and publishes it to Chromatic, snapshotting only the stories a change reaches. Each build is a build of `sandbox`, the release's branch, and no branch is accepted automatically, so every visual change is accepted by hand in Chromatic. The published Storybook is at [sandbox--6af4b1d8205ec2517800544d.chromatic.com](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`. The `main--` address no longer updates.
+The Chromatic workflow builds the ui Storybook on each push to `sandbox`, every merge into it included, and publishes it to Chromatic, snapshotting only the stories a change reaches. The address then serves the release under test while its pull request is still a draft. Each build is a build of `sandbox`, and no branch is accepted automatically, so every visual change is accepted by hand in Chromatic. The published Storybook is at [sandbox--6af4b1d8205ec2517800544d.chromatic.com](https://sandbox--6af4b1d8205ec2517800544d.chromatic.com) and serves the component docs to agents at `/mcp`. The `main--` address no longer updates.
 
 ## Release
 
