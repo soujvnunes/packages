@@ -3,11 +3,11 @@ import { cva } from 'class-variance-authority'
 import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
 import { TYPOGRAPHY_VARIANTS, type TypographyVariant } from './typographyVariants.js'
-type TypographyProps = React.ComponentProps<'p'> & { variant?: TypographyVariant; asChild?: boolean }
-const typographyVariants = cva('', {
-  variants: { variant: TYPOGRAPHY_VARIANTS },
-  defaultVariants: { variant: 'body' },
-})
+type TypographyProps = React.ComponentProps<'p'> & {
+  variant?: TypographyVariant | null
+  asChild?: boolean
+}
+const typographyVariants = cva('', { variants: { variant: TYPOGRAPHY_VARIANTS } })
 const TypographySlot = createSlot<HTMLParagraphElement, React.ComponentProps<'p'>>('Typography')
 export const Typography = ({
   variant,
@@ -21,7 +21,9 @@ export const Typography = ({
     <Root
       {...rest}
       data-slot="typography"
-      className={cn(typographyVariants({ variant }), className, asChild && classNameOf(children))}>
+      className={
+        cn(typographyVariants({ variant }), className, asChild && classNameOf(children)) || undefined
+      }>
       {children}
     </Root>
   )

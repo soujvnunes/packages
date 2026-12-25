@@ -24,12 +24,27 @@ describe('Typography', () => {
       'display',
     ])
   })
-  it('renders a paragraph with the typography slot and the body variant by default', () => {
+  it('renders a paragraph with the typography slot', () => {
     const { container } = render(<Typography>Lot 12</Typography>)
     const typography = typographyOf(container)
     expect(typography.tagName).toBe('P')
     expect(typography.textContent).toBe('Lot 12')
-    expect(classesOf(typography)).toEqual(['text-body'])
+  })
+  it.each([undefined, null])(
+    'sets no class when the variant is %s, so the text inherits the type around it',
+    (variant) => {
+      const { container } = render(<Typography variant={variant}>Lot 12</Typography>)
+      expect(typographyOf(container).hasAttribute('class')).toBe(false)
+    },
+  )
+  it('adds no class to a child it wraps with no variant', () => {
+    render(
+      <Typography asChild>
+        <h1 className="text-heading">Classic cars</h1>
+      </Typography>,
+    )
+    const classes = classesOf(screen.getByRole('heading', { level: 1 }))
+    expect([...new Set(classes)]).toEqual(['text-heading'])
   })
   it.each(VARIANTS)('maps the %s variant to its own text class', (variant) => {
     const { container } = render(<Typography variant={variant}>Lot 12</Typography>)

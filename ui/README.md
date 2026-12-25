@@ -206,7 +206,7 @@ export const UpcomingLot = () => (
 
 ### Typography
 
-A `p` set in one of the eight type variants, `footnote`, `label`, `legend`, `body`, `title`, `heading`, `headline` and `display` (`TYPOGRAPHY_VARIANTS`), `body` by default. It paints no colour, and `label` sets its text in capitals. With `asChild` the child takes the class.
+A `p` that sets the type styles of its `variant`: `footnote`, `label`, `legend`, `body`, `title`, `heading`, `headline` or `display` (`TYPOGRAPHY_VARIANTS`). With no `variant` it sets no class, so the text keeps the type of the element around it. It paints no colour, and `label` sets its text in capitals. With `asChild` the child takes the class.
 
 ```tsx
 import { Typography } from '@soujvnunes/ui'
