@@ -1,9 +1,10 @@
 import { cva } from 'class-variance-authority'
 import { cn } from './cn.js'
+import { Palette } from './Palette.js'
 import { Structure } from './Structure.js'
 type SidebarTriggerProps = Omit<React.ComponentProps<typeof Structure>, 'shape'>
 const sidebarTriggerVariants = cva(
-  'cursor-pointer border border-transparent text-label text-neutral uppercase group-data-[state=collapsed]/sidebar:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:text-neutral-60 aria-disabled:pointer-events-none aria-disabled:text-neutral-60 motion-safe:transition-colors',
+  'text-label uppercase group-data-[state=collapsed]/sidebar:self-center',
 )
 export const SidebarTrigger = ({
   size,
@@ -11,11 +12,13 @@ export const SidebarTrigger = ({
   className,
   ...rest
 }: SidebarTriggerProps) => (
-  <Structure
-    {...rest}
-    shape="square"
-    size={size ?? 'medium'}
+  <Palette
+    asChild
+    responsive
+    color="main"
+    variant="flattened"
     data-slot={dataSlot}
-    className={cn(sidebarTriggerVariants(), className)}
-  />
+    className={cn(sidebarTriggerVariants(), className)}>
+    <Structure {...rest} shape="square" size={size ?? 'medium'} />
+  </Palette>
 )

@@ -21,16 +21,23 @@ describe('SidebarTrigger', () => {
     render(<SidebarTrigger aria-label="Menu" size={size} />)
     expect(screen.getByRole('button').classList.contains(name)).toBe(true)
   })
-  it('carries the pointer, the focus outline and the disabled state, which the Structure does not', () => {
+  it('paints its icon and no ground as a flattened main Palette, with its pointer, focus and disabled states', () => {
     render(<SidebarTrigger aria-label="Menu" />)
-    expect([...screen.getByRole('button').classList]).toEqual(
+    const classes = [...screen.getByRole('button').classList]
+    expect(classes).toEqual(
       expect.arrayContaining([
+        'text-(--palette-main-light)',
+        'light:text-(--palette-main-dark)',
         'cursor-pointer',
+        'hover:from-main-10',
+        'active:from-main-20',
         'focus-visible:outline-2',
+        'focus-visible:outline-main-60',
         'disabled:pointer-events-none',
-        'disabled:text-neutral-60',
+        'disabled:opacity-40',
       ]),
     )
+    expect(classes.filter((name) => /^((light:)?bg-\(|border)/.test(name))).toEqual([])
   })
   it('centres itself in the header of a collapsed rail, so its icon lines up with the menu icons', () => {
     render(<SidebarTrigger aria-label="Expand the menu" className="order-last" />)
