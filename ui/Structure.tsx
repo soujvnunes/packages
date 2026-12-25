@@ -184,18 +184,20 @@ const SidedContent = ({
     isValidElement<object>(returned) && children !== undefined
       ? createElement(returned.type, { ...returned.props, key: returned.key ?? undefined }, children)
       : returned
-  return className === undefined && Object.keys(merged).length === 0 ? (
-    <>
-      {leading}
-      {content}
-      {trailing}
-    </>
-  ) : (
-    createElement(
-      StructureSlot,
-      { ...merged, className: cn(className, classNameOf(returned)) || undefined },
-      ...placeSides(content, leading, trailing),
+  if (className === undefined && Object.keys(merged).length === 0) {
+    return (
+      <>
+        {leading}
+        {content}
+        {trailing}
+      </>
     )
+  }
+  if (rendersNothing(returned)) return null
+  return createElement(
+    StructureSlot,
+    { ...merged, className: cn(className, classNameOf(returned)) || undefined },
+    ...placeSides(content, leading, trailing),
   )
 }
 export const Structure = ({

@@ -687,15 +687,21 @@ describe('Structure with asChild', () => {
       expect(console.error).not.toHaveBeenCalled()
     },
   )
-  it('draws nothing when a function child returns nothing to a component that merges its props into it', () => {
-    const { container } = render(
-      <Structure asChild shape="wide" size="medium">
-        <SlotNav>{() => null}</SlotNav>
-      </Structure>,
-    )
-    expect(container.childElementCount).toBe(0)
-    expect(console.error).not.toHaveBeenCalled()
-  })
+  it.each([
+    ['no slot', {}],
+    ['a left slot', { leftSlot: 'A' }],
+  ] as const)(
+    'draws nothing when a function child returns nothing to a component that merges its props into it, with %s',
+    (_, slots) => {
+      const { container } = render(
+        <Structure asChild shape="wide" size="medium" {...slots}>
+          <SlotNav>{() => null}</SlotNav>
+        </Structure>,
+      )
+      expect(container.childElementCount).toBe(0)
+      expect(console.error).not.toHaveBeenCalled()
+    },
+  )
   it('hands its ref and the ref of the child to the one element', () => {
     const outer = createRef<HTMLButtonElement>()
     const inner = createRef<HTMLAnchorElement>()
