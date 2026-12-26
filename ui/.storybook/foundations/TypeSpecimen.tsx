@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { Palette } from '../../Palette'
 interface TypeSpecimenProps {
   children: React.ReactNode
   className?: string
@@ -25,7 +26,9 @@ export const TypeSpecimen = ({ children, className, style }: TypeSpecimenProps) 
       <p ref={sample} className={className} style={style}>
         {children}
       </p>
-      <span className="text-footnote text-neutral-60">{metrics}</span>
+      <Palette asChild color="main" variant="flattened" className="text-footnote">
+        <span>{metrics}</span>
+      </Palette>
     </div>
   )
 }
