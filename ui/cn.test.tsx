@@ -7,14 +7,14 @@ describe('cn', () => {
   })
   it('reads every Typography variant as a font size, so a variant added there merges here too', () => {
     for (const classes of Object.values(TYPOGRAPHY_VARIANTS)) {
-      const textClasses = cn('text-neutral', classes, 'text-footnote')
+      const textClasses = cn('text-main', classes, 'text-footnote')
         .split(' ')
         .filter((className) => className.startsWith('text-'))
-      expect(textClasses).toEqual(['text-neutral', 'text-footnote'])
+      expect(textClasses).toEqual(['text-main', 'text-footnote'])
     }
   })
   it('keeps a type variant beside a role colour, since one is a size and the other a colour', () => {
-    expect(cn('text-title', 'text-neutral-60')).toBe('text-title text-neutral-60')
+    expect(cn('text-title', 'text-main')).toBe('text-title text-main')
   })
   it('lets a later numbered radius replace an earlier one', () => {
     expect(cn('rounded-24', 'rounded-8')).toBe('rounded-8')
