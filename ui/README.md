@@ -162,14 +162,14 @@ A `button` that shapes. Its props are the native ones and:
 | Prop | Values | What it sets |
 | --- | --- | --- |
 | `shape` | `square`, `wide`, `standard` (`STRUCTURE_SHAPES`) | a width equal to the height, an inline padding of half the height, or a padding on both axes with a height that hugs the content |
-| `size` | `sm`, `md`, `lg` (`STRUCTURE_SIZES`) | 24, 40 or 64, and the padding, the gap, the icon box and the radius that follow |
+| `size` | `sm`, `md`, `lg` (`STRUCTURE_SIZES`) | 24, 40 or 64, and the padding, the gap, the icon box and the radius that follow, or one step below its parent when absent inside a sized one |
 | `align` | `left`, `center`, `right` (`STRUCTURE_ALIGNS`) | the place of the content between the slots, `left` when absent |
 | `leftSlot`, `rightSlot` | any node | an item at each side of the content |
 | `asChild` | `true` | the class, the attributes and the slots go to the child |
 
 At the default base the `square` and `wide` shapes draw a radius of 12, 20 and 32 at `sm`, `md` and `lg`, and the `standard` shape 12, 16 and 24.
 
-No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
+No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. The one exception is a Structure with a `shape` and no `size`, which takes its size from the Structure around it, as [A nested Structure](#a-nested-structure) says. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
 
 A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` with no `size`, as a direct child or a slot, takes the icon box of the Structure, 12, 20 or 32, and a `size` it is given wins.
 
@@ -194,6 +194,29 @@ export const Search = () => (
 ```
 
 A `label` never matches `:focus-visible` or `:disabled`, so an input reads both from the control inside it, as above. A chip is the `sm` Structure around a `span`, and a bar the `lg` one around a `div`.
+
+#### A nested Structure
+
+A Structure with a `shape` and no `size` takes the size one step below its parent, `md` in an `lg` one and `sm` in an `md` one, with every value of that size. It does so as a direct child or in a slot, and a `size` it is given wins. The step holds down the chain, so one with no `size` inside a Structure that took `md` takes `sm`. With no step to take, inside an `sm` one, under a plain element or with no Structure around it, it draws no height, padding, gap or radius.
+
+```tsx
+import { Palette, Structure, Typography } from '@soujvnunes/ui'
+
+export const Offer = () => (
+  <Structure asChild shape="standard" size="lg">
+    <Palette asChild color="main" variant="tinted">
+      <article>
+        <Typography variant="title">Fusca 1973</Typography>
+        <Palette asChild responsive color="main" variant="filled">
+          <Structure shape="wide">Place a bid</Structure>
+        </Palette>
+      </article>
+    </Palette>
+  </Structure>
+)
+```
+
+The button is an `md` one here, and turns `sm` when the card does `md`. A size taken this way follows the two bases and the variables a product sets for `md` and `sm`, each a finite length, so `62.5rem` and never `calc(infinity * 1px)`.
 
 A Structure hands its radius down to its direct children, so an inner corner follows the outer one: an `md` Structure inside an `lg` one takes 20, an `sm` one inside an `md` one takes 12, and a child of a `standard` one takes its radius minus its padding, 4 inside an `md` one and 8 inside an `lg` one.
 

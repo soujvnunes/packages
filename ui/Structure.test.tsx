@@ -90,15 +90,43 @@ describe('Structure', () => {
       expect(classesOf(rootOf(container))).toEqual([`structure-size-${size}`])
     },
   )
-  it.each(STRUCTURE_SHAPES)(
-    'reads no derived value for the %s shape with no size, so it never takes the size of the Structure around it',
-    (shape) => {
-      const { container } = render(<Structure shape={shape}>Bid</Structure>)
-      const classes = classesOf(rootOf(container))
-      expect(classes).toContain('inline-flex')
-      expect(classes.filter((name) => name.includes('(--structure-'))).toEqual([])
+  it.each(STRUCTURE_SHAPES.flatMap((shape) => [undefined, null].map((size) => [shape, size] as const)))(
+    'reads the values of the nested utility for the %s shape with the size %s, so it takes the step below its parent',
+    (shape, size) => {
+      const { container } = render(
+        <Structure shape={shape} size={size}>
+          Bid
+        </Structure>,
+      )
+      expect([...classesOf(rootOf(container))].sort()).toEqual(
+        [
+          ...SHAPE_CLASSES[shape],
+          PUBLISHERS[shape],
+          'structure-nested',
+          'gap-(--structure-gap)',
+        ].sort(),
+      )
     },
   )
+  it('pads the sides of a wide Structure with no size as one given a size does, around its slots', () => {
+    const paddingsOf = (props: React.ComponentProps<typeof Structure>) => {
+      const { container } = render(
+        <Structure shape="wide" {...props}>
+          Bid
+        </Structure>,
+      )
+      const paddings = classesOf(rootOf(container)).filter((name) => /^p[xse]-/.test(name))
+      cleanup()
+      return paddings
+    }
+    for (const slots of [
+      { leftSlot: 'A' },
+      { rightSlot: 'B' },
+      { leftSlot: 'A', align: 'center' },
+    ] as const) {
+      expect(paddingsOf(slots)).toEqual(paddingsOf({ ...slots, size: 'md' }))
+    }
+  })
   it.each(CELLS)(
     'draws the %s shape at the %s size from the theme utility of that size',
     (shape, size) => {

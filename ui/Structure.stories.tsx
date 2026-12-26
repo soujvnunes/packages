@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
+import { NestedStructures } from './.storybook/foundations/NestedStructures'
 import { Icon, type IconNode } from './Icon'
 import { Palette } from './Palette'
 import { STRUCTURE_ALIGNS, STRUCTURE_SHAPES, STRUCTURE_SIZES, Structure } from './Structure'
@@ -14,6 +15,19 @@ const SEARCH: IconNode = [
 const HEIGHTS = { sm: 24, md: 40, lg: 64 } as const
 const RADII = { sm: 12, md: 20, lg: 32 } as const
 const STANDARD_RADII = { sm: 12, md: 16, lg: 24 } as const
+const UNSIZED = ['16px', '0px', '0px', 'normal'] as const
+const NESTED_VALUES = {
+  'in-lg': ['40px', '0px', '20px', '8px'],
+  'two-in-lg': ['24px', '0px', '12px', '4px'],
+  'in-md': ['24px', '0px', '12px', '4px'],
+  'given-in-lg': ['24px', '0px', '16px', '4px'],
+  'in-standard-lg': ['40px', '20px', '8px', '8px'],
+  'slot-of-standard-lg': ['40px', '20px', '8px', '8px'],
+  'in-standard-md': ['24px', '12px', '4px', '4px'],
+  'in-sm': UNSIZED,
+  'under-plain': UNSIZED,
+  alone: UNSIZED,
+} as const
 const pixels = (value: number) => `${value}px`
 const openMenu = fn()
 type StructureMeta = Meta<typeof Structure>
@@ -210,6 +224,24 @@ export const Input: Story = {
     await expect(getComputedStyle(root).height).toBe('40px')
     await expect(getComputedStyle(root).borderTopLeftRadius).toBe('20px')
     await expect(getComputedStyle(canvas.getByText('Live')).borderTopLeftRadius).toBe('12px')
+  },
+}
+export const Nested: Story = {
+  render: () => <NestedStructures />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const [name, [height, padding, radius, gap]] of Object.entries(NESTED_VALUES)) {
+      const nested = getComputedStyle(canvas.getByTestId(name))
+      await expect(nested.height).toBe(height)
+      await expect(nested.paddingLeft).toBe(padding)
+      await expect(nested.borderTopLeftRadius).toBe(radius)
+      await expect(nested.columnGap).toBe(gap)
+    }
+    for (const name of ['two-in-lg', 'in-md', 'given-in-lg']) {
+      const icon = canvas.getByTestId(name).querySelector('svg')
+      if (!icon) throw new Error(`The Structure ${name} has no icon.`)
+      await expect(getComputedStyle(icon).height).toBe('12px')
+    }
   },
 }
 export const Bar: Story = {

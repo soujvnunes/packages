@@ -20,49 +20,33 @@ type StructureProps = React.ComponentProps<'button'> & {
   'data-slot'?: string
 }
 const EVERY_SHAPE: StructureShape[] = [...STRUCTURE_SHAPES]
-const EVERY_SIZE: StructureSize[] = [...STRUCTURE_SIZES]
 type Filled = 'none' | 'left' | 'right' | 'both'
 const SLOTTED: Filled[] = ['left', 'right', 'both']
 const structureVariants = cva('', {
   variants: {
     shape: {
-      square: 'shrink-0 justify-center',
-      wide: '',
-      standard: 'standard-parent flex-col items-start text-start',
+      square: 'size-(--structure-height) shrink-0 justify-center',
+      wide: 'min-h-(--structure-height)',
+      standard:
+        'standard-parent flex-col items-start rounded-(--structure-standard-radius) p-(--structure-p) text-start',
     },
     size: { sm: 'structure-size-sm', md: 'structure-size-md', lg: 'structure-size-lg' },
     align: { left: '', center: '', right: '' },
     filled: { none: '', left: '', right: '', both: '' },
     centred: { true: '', false: '' },
+    sized: { true: '', false: '' },
   },
   compoundVariants: [
-    { shape: EVERY_SHAPE, className: 'inline-flex' },
-    { shape: ['square', 'wide'], className: 'structure-parent items-center' },
-    { shape: EVERY_SHAPE, size: EVERY_SIZE, className: 'gap-(--structure-gap)' },
-    { shape: ['square', 'wide'], size: EVERY_SIZE, className: 'rounded-(--structure-radius)' },
-    { shape: 'square', size: EVERY_SIZE, className: 'size-(--structure-height)' },
-    { shape: 'wide', size: EVERY_SIZE, className: 'min-h-(--structure-height)' },
-    { shape: 'wide', size: EVERY_SIZE, filled: 'none', className: 'px-(--structure-px)' },
-    { shape: 'wide', size: EVERY_SIZE, filled: SLOTTED, className: 'px-(--structure-slot-px)' },
+    { shape: EVERY_SHAPE, className: 'inline-flex gap-(--structure-gap)' },
+    { shape: EVERY_SHAPE, sized: false, className: 'structure-nested' },
     {
-      shape: 'wide',
-      size: EVERY_SIZE,
-      filled: 'right',
-      centred: false,
-      className: 'ps-(--structure-px)',
+      shape: ['square', 'wide'],
+      className: 'structure-parent items-center rounded-(--structure-radius)',
     },
-    {
-      shape: 'wide',
-      size: EVERY_SIZE,
-      filled: 'left',
-      centred: false,
-      className: 'pe-(--structure-px)',
-    },
-    {
-      shape: 'standard',
-      size: EVERY_SIZE,
-      className: 'rounded-(--structure-standard-radius) p-(--structure-p)',
-    },
+    { shape: 'wide', filled: 'none', className: 'px-(--structure-px)' },
+    { shape: 'wide', filled: SLOTTED, className: 'px-(--structure-slot-px)' },
+    { shape: 'wide', filled: 'right', centred: false, className: 'ps-(--structure-px)' },
+    { shape: 'wide', filled: 'left', centred: false, className: 'pe-(--structure-px)' },
     { shape: ['square', 'wide'], align: 'left', className: 'justify-start' },
     { shape: ['square', 'wide'], align: 'center', className: 'justify-center' },
     { shape: ['square', 'wide'], align: 'right', className: 'justify-end' },
@@ -219,7 +203,8 @@ export const Structure = ({
 }: StructureProps) => {
   const centred = align === 'center'
   const { filled, leading, trailing } = sidesOf({ shape, centred, leftSlot, rightSlot })
-  const structure = structureVariants({ shape, size, align, filled, centred })
+  const sized = Boolean(size)
+  const structure = structureVariants({ shape, size, align, filled, centred, sized })
   if (asChild) {
     const slotProps = {
       type,
