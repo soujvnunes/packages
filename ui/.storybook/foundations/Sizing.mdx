@@ -5,7 +5,7 @@ import * as SizingStories from './Sizing.stories'
 
 # Sizing
 
-The theme sizes every control from one property, `--structure-height-base`, the height of the `medium` Structure, 40 by default. Three utilities read it, `structure-size-small`, `structure-size-medium` and `structure-size-large`, and each sets the height, the inline padding, the gap, the icon box and the radius of the size it names. The Structure applies them through its `size` prop, so a chip, an input or a bar composed from it takes its dimensions from the same three. [Proportion](?path=/docs/foundations-proportion--docs) shows how each value follows from the height.
+The theme sizes every control from one property, `--structure-height-base`, the height of the `md` Structure, 40 by default. Three utilities read it, `structure-size-sm`, `structure-size-md` and `structure-size-lg`, and each sets the height, the inline padding, the gap, the icon box and the radius of the size it names. The Structure applies them through its `size` prop, so a chip, an input or a bar composed from it takes its dimensions from the same three. [Proportion](?path=/docs/foundations-proportion--docs) shows how each value follows from the height.
 
 The first row is the three utilities at the default base, 24, 40 and 64 high. The second sets `--structure-height-base: 3rem` on their parent, and the same utilities give 28, 48 and 76. The story reads each height in its play function.
 

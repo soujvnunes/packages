@@ -9,20 +9,20 @@ const BASES = { default: undefined, base48: BASE_48 } satisfies Record<string, B
 type Base = keyof typeof BASES
 const RADII = {
   default: {
-    'small-in-medium': '12px',
-    'medium-in-large': '20px',
-    'small-in-standard': '8px',
-    'medium-in-standard': '16px',
-    'small-in-standard-slot': '8px',
-    'medium-two-levels-down': '20px',
+    'sm-in-md': '12px',
+    'md-in-lg': '20px',
+    'sm-in-standard': '8px',
+    'md-in-standard': '16px',
+    'sm-in-standard-slot': '8px',
+    'md-two-levels-down': '20px',
   },
   base48: {
-    'small-in-medium': '14px',
-    'medium-in-large': '26px',
-    'small-in-standard': '12px',
-    'medium-in-standard': '24px',
-    'small-in-standard-slot': '12px',
-    'medium-two-levels-down': '24px',
+    'sm-in-md': '14px',
+    'md-in-lg': '26px',
+    'sm-in-standard': '12px',
+    'md-in-standard': '24px',
+    'sm-in-standard-slot': '12px',
+    'md-two-levels-down': '24px',
   },
 } satisfies Record<Base, Record<string, `${number}px`>>
 const meta = { title: 'Foundations/Radii' } satisfies Meta
@@ -51,36 +51,36 @@ const Cases = ({ base }: { base: Base }) => (
     aria-label={`Nested radius, ${base}`}
     className="flex flex-wrap items-start gap-16"
     style={BASES[base]}>
-    <Outer shape="wide" size="medium">
-      <Inner size="small" data-testid={`${base}-small-in-medium`}>
-        small in medium
+    <Outer shape="wide" size="md">
+      <Inner size="sm" data-testid={`${base}-sm-in-md`}>
+        sm in md
       </Inner>
     </Outer>
-    <Outer shape="wide" size="large">
-      <Inner size="medium" data-testid={`${base}-medium-in-large`}>
-        medium in large
+    <Outer shape="wide" size="lg">
+      <Inner size="md" data-testid={`${base}-md-in-lg`}>
+        md in lg
       </Inner>
     </Outer>
     <Outer
       shape="standard"
-      size="medium"
+      size="md"
       leftSlot={
-        <Inner size="small" data-testid={`${base}-small-in-standard-slot`}>
-          small in a slot
+        <Inner size="sm" data-testid={`${base}-sm-in-standard-slot`}>
+          sm in a slot
         </Inner>
       }>
-      <Inner size="small" data-testid={`${base}-small-in-standard`}>
-        small in standard
+      <Inner size="sm" data-testid={`${base}-sm-in-standard`}>
+        sm in standard
       </Inner>
     </Outer>
-    <Outer shape="standard" size="large">
-      <Inner size="medium" data-testid={`${base}-medium-in-standard`}>
-        medium in standard
+    <Outer shape="standard" size="lg">
+      <Inner size="md" data-testid={`${base}-md-in-standard`}>
+        md in standard
       </Inner>
     </Outer>
-    <Outer shape="wide" size="large">
+    <Outer shape="wide" size="lg">
       <div>
-        <Inner size="medium" data-testid={`${base}-medium-two-levels-down`}>
+        <Inner size="md" data-testid={`${base}-md-two-levels-down`}>
           two levels down
         </Inner>
       </div>

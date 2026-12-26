@@ -7,8 +7,8 @@ import { ProportionChart } from './ProportionChart'
 
 A control's padding, gap and icon are results of its height, taken from the general units, and its radius is a result of a base of its own. The Structure has two properties a theme sets:
 
-- **`--structure-height-base`:** the height of its `medium` size, 40 by default and from 40 to 60 on the ladder. Its `small` is three fifths of the base and its `large` eight fifths, each rounded down to a multiple of 4, so `small` never falls under the 24 target and `large` never passes 96.
-- **`--structure-radius-base`:** the radius of its `medium` size, 20 by default. Its `small` and its `large` take the same two fractions, each rounded up, so they are 12 and 32.
+- **`--structure-height-base`:** the height of its `md` size, 40 by default and from 40 to 60 on the ladder. Its `sm` is three fifths of the base and its `lg` eight fifths, each rounded down to a multiple of 4, so `sm` never falls under the 24 target and `lg` never passes 96.
+- **`--structure-radius-base`:** the radius of its `md` size, 20 by default. Its `sm` and its `lg` take the same two fractions, each rounded up, so they are 12 and 32.
 
 A chip, an input and a bar are compositions of the Structure, and none of them declares a base of its own.
 

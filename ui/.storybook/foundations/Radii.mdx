@@ -9,7 +9,7 @@ On its own, a Structure takes the radius of its size: 12, 20 and 32 at the defau
 
 ## Inside a parent
 
-At the default bases, a `small` Structure inside a `medium` one takes 12 and a `medium` one inside a `large` one takes 20. The `standard` shape has no height, so it hands down its radius minus its padding: 8 from a `medium` one, to a slot as well, and 16 from a `large` one. Two levels down, a `medium` Structure is back at 20.
+At the default bases, an `sm` Structure inside an `md` one takes 12 and an `md` one inside an `lg` one takes 20. The `standard` shape has no height, so it hands down its radius minus its padding: 8 from an `md` one, to a slot as well, and 16 from an `lg` one. Two levels down, an `md` Structure is back at 20.
 
 The second row sets `--structure-height-base: 3rem` and `--structure-radius-base: 1.5rem` on the parent of the same cases. The story reads each corner in its play function.
 

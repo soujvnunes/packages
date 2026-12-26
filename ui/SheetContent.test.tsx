@@ -23,7 +23,7 @@ const renderSheet = (props: Partial<React.ComponentProps<typeof SheetContent>> =
       <SheetContent {...props}>
         <DialogTitle>Menu</DialogTitle>
         <DialogDescription>Pages of your account</DialogDescription>
-        <Structure shape="wide" size="medium">
+        <Structure shape="wide" size="md">
           Purchases
         </Structure>
       </SheetContent>
@@ -92,7 +92,7 @@ describe('SheetContent', () => {
   })
   it('renders the given close after the children with the placement classes and the sheet paint, and nothing with none', async () => {
     const onOpenChange = renderSheet({
-      close: <Structure shape="square" size="medium" aria-label="Close" />,
+      close: <Structure shape="square" size="md" aria-label="Close" />,
     })
     const dialog = screen.getByRole('dialog')
     const close = screen.getByRole('button', { name: 'Close' })

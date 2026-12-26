@@ -27,7 +27,7 @@ const CLOSE_NAME = 'Close'
 const MIN_TARGET = 24
 const CLOSE = (
   <Palette asChild responsive color="main" variant="flattened">
-    <Structure shape="square" size="medium" aria-label={CLOSE_NAME}>
+    <Structure shape="square" size="md" aria-label={CLOSE_NAME}>
       <Icon iconNode={CROSS} size="control" />
     </Structure>
   </Palette>

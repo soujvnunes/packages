@@ -64,7 +64,7 @@ const EXPECTED = [
   '--text-label--letter-spacing',
 ]
 const COMPONENT_COLOUR = /-(?:text|background|border)-color/
-const STRUCTURE_SIZES = ['small', 'medium', 'large']
+const STRUCTURE_SIZES = ['sm', 'md', 'lg']
 const STRUCTURE_OVERRIDES = {
   height: 'height',
   px: 'px',

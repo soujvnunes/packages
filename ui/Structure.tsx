@@ -5,7 +5,7 @@ import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
 import { rendersNothing } from './rendersNothing.js'
 export const STRUCTURE_SHAPES = ['square', 'wide', 'standard'] as const
-export const STRUCTURE_SIZES = ['small', 'medium', 'large'] as const
+export const STRUCTURE_SIZES = ['sm', 'md', 'lg'] as const
 export const STRUCTURE_ALIGNS = ['left', 'center', 'right'] as const
 export type StructureShape = (typeof STRUCTURE_SHAPES)[number]
 export type StructureSize = (typeof STRUCTURE_SIZES)[number]
@@ -30,11 +30,7 @@ const structureVariants = cva('', {
       wide: '',
       standard: 'standard-parent flex-col items-start text-start',
     },
-    size: {
-      small: 'structure-size-small',
-      medium: 'structure-size-medium',
-      large: 'structure-size-large',
-    },
+    size: { sm: 'structure-size-sm', md: 'structure-size-md', lg: 'structure-size-lg' },
     align: { left: '', center: '', right: '' },
     filled: { none: '', left: '', right: '', both: '' },
     centred: { true: '', false: '' },

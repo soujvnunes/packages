@@ -10,9 +10,9 @@ const down = (value: number) => Math.floor(value / STEP) * STEP
 const up = (value: number) => Math.ceil(value / STEP) * STEP
 const pixels = (value: number) => `calc(var(--spacing) * ${value})`
 const sizesOf = (base: number) => ({
-  small: { height: down((base * 3) / 5), radius: up((RADIUS_BASE * 3) / 5) },
-  medium: { height: base, radius: RADIUS_BASE },
-  large: { height: down((base * 8) / 5), radius: up((RADIUS_BASE * 8) / 5) },
+  sm: { height: down((base * 3) / 5), radius: up((RADIUS_BASE * 3) / 5) },
+  md: { height: base, radius: RADIUS_BASE },
+  lg: { height: down((base * 8) / 5), radius: up((RADIUS_BASE * 8) / 5) },
 })
 const derive = ({ height, radius }: { height: number; radius: number }) => {
   const gap = Math.max(STEP, down(height / 5))
