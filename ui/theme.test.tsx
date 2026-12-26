@@ -73,9 +73,17 @@ const STRUCTURE_OVERRIDES = {
   gap: 'gap',
   'icon-size': 'icon-size',
   'own-radius': 'radius',
+  'own-standard-radius': 'standard-radius',
 }
+const STANDARD_RADII = { sm: 12, md: 16, lg: 24 }
 const ICON_RECEIVED = '--ui-parent-icon-size'
-const SIZE_RECEIVED = ['--ui-size-radius', '--ui-size-height', '--ui-size-p', ICON_RECEIVED]
+const SIZE_RECEIVED = [
+  '--ui-size-radius',
+  '--ui-size-standard-radius',
+  '--ui-size-height',
+  '--ui-size-p',
+  ICON_RECEIVED,
+]
 const RADIUS_RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
 const STRUCTURE_PUBLISHERS = {
   structure: RADIUS_RECEIVED,
@@ -185,10 +193,43 @@ describe('the default theme', () => {
         expect(flat(derived)).toContain(declaration)
       }
       expect(declaredIn(staticPart).has('--structure-radius')).toBe(true)
+      expect(declaredIn(staticPart).has('--structure-standard-radius')).toBe(true)
+    },
+  )
+  it.each(Object.entries(STANDARD_RADII))(
+    'takes three quarters of the %s radius for the standard shape, rounded up to a multiple of 4, and %d where round() is missing',
+    (size, radius) => {
+      const utility = blockAfter(`@utility structure-size-${size} {`)
+      const derived = blockAfter(ROUND_SUPPORT, utility)
+      const staticPart = utility.slice(0, utility.indexOf(ROUND_SUPPORT))
+      const override = `var(--structure-${size}-standard-radius,`
+      for (const [name, from] of Object.entries({
+        '--structure-own-standard-radius': '--structure-own-radius',
+        '--ui-size-standard-radius': '--ui-size-radius',
+      })) {
+        expect(flat(staticPart)).toContain(`${name}: ${override} calc(var(--spacing) * ${radius}));`)
+        expect(flat(derived)).toContain(
+          `${name}: ${override} round(up, var(${from}) * 3 / 4, var(--spacing) * 4) );`,
+        )
+      }
     },
   )
   it.each(STRUCTURE_SIZES)(
-    'publishes from structure-size-%s its own radius, height, padding and icon box to its children, never a value the child declares',
+    'draws from structure-size-%s the radius its parent hands it on every shape, and the own radius of the shape with no parent',
+    (size) => {
+      const utility = flat(blockAfter(`@utility structure-size-${size} {`))
+      for (const [radius, own] of Object.entries({
+        '--structure-radius': '--structure-own-radius',
+        '--structure-standard-radius': '--structure-own-standard-radius',
+      })) {
+        expect(utility).toContain(
+          `${radius}: max(0px, var(--ui-parent-radius, var(${own})) - var(--structure-nesting) );`,
+        )
+      }
+    },
+  )
+  it.each(STRUCTURE_SIZES)(
+    'publishes from structure-size-%s its two radii, height, padding and icon box to its children, never a value the child declares',
     (size) => {
       const utility = blockAfter(`@utility structure-size-${size} {`)
       for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
@@ -196,7 +237,7 @@ describe('the default theme', () => {
         expect([...declaredIn(publishing)].sort()).toEqual([...SIZE_RECEIVED].sort())
         expect(flat(publishing)).toContain(`${ICON_RECEIVED}: var(--structure-${size}-icon-size,`)
         expect(publishing).not.toMatch(
-          /var\(--structure-(?:height|radius|own-radius|p|gap|icon-size)\s*[,)]/,
+          /var\(--structure-(?:height|nesting|(?:own-)?(?:standard-)?radius|p|gap|icon-size)\s*[,)]/,
         )
       }
     },
@@ -209,10 +250,10 @@ describe('the default theme', () => {
       expect([...declaredIn(publishing)].sort()).toEqual([...received].sort())
     },
   )
-  it('takes the padding of a standard Structure off the radius it publishes, since it has no height', () => {
+  it('takes the padding of a standard Structure off the standard radius it publishes, since it has no height', () => {
     const publishing = flat(blockAfter('@utility standard-parent {'))
     expect(publishing).toContain(
-      '--ui-parent-radius: calc(var(--ui-size-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
+      '--ui-parent-radius: calc(var(--ui-size-standard-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
     )
   })
   it.each([...RADIUS_RECEIVED, ...SIZE_RECEIVED])(
