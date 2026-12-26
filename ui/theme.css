@@ -215,13 +215,6 @@
   --color-error-40: color-mix(in oklab, var(--palette-error) 40%, transparent);
   --color-error-20: color-mix(in oklab, var(--palette-error) 20%, transparent);
   --color-error-10: color-mix(in oklab, var(--palette-error) 10%, transparent);
-  --color-surface: var(--palette-main-darker);
-  --color-neutral: var(--palette-white);
-  --color-neutral-80: color-mix(in oklab, var(--palette-white) 80%, transparent);
-  --color-neutral-60: color-mix(in oklab, var(--palette-white) 60%, transparent);
-  --color-neutral-40: color-mix(in oklab, var(--palette-white) 40%, transparent);
-  --color-neutral-20: color-mix(in oklab, var(--palette-white) 20%, transparent);
-  --color-neutral-10: color-mix(in oklab, var(--palette-white) 10%, transparent);
   --color-backdrop: color-mix(in oklab, var(--palette-black) 70%, transparent);
   --text-*: initial;
   --text-footnote: var(--type-12-size);
@@ -273,18 +266,6 @@
 }
 
 @layer base {
-  @media (prefers-color-scheme: light) {
-    :root {
-      --color-surface: var(--palette-main-lighter);
-      --color-neutral: color-mix(in oklab, var(--palette-black) 80%, transparent);
-      --color-neutral-80: color-mix(in oklab, var(--palette-black) 80%, transparent);
-      --color-neutral-60: color-mix(in oklab, var(--palette-black) 60%, transparent);
-      --color-neutral-40: color-mix(in oklab, var(--palette-black) 40%, transparent);
-      --color-neutral-20: color-mix(in oklab, var(--palette-black) 20%, transparent);
-      --color-neutral-10: color-mix(in oklab, var(--palette-black) 10%, transparent);
-    }
-  }
-
   :root {
     @variant lg {
       --text-heading: var(--type-28-size);
