@@ -1,0 +1,60 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import * as IconStories from '../../Icon.stories'
+import { IconInStructure } from './IconInStructure'
+
+<Meta title="Foundations/Icon" />
+
+# Icon
+
+An Icon draws an `svg` beside a text or inside a [Structure](?path=/docs/foundations-structure--docs), in the colour of the text around it. Give it an `iconNode`, the list of the shapes to draw, each an element and its attributes on a grid of 24 by 24:
+
+```tsx
+import { Icon, type IconNode } from '@soujvnunes/ui'
+
+const CHECK: IconNode = [['path', { d: 'M20 6 9 17l-5-5', key: 'check' }]]
+
+export const Done = () => <Icon iconNode={CHECK} size="sm" aria-label="Done" />
+```
+
+An icon that stands alone needs an `aria-label`. Beside a text that says the same it needs none, and a screen reader skips it.
+
+## Sizes
+
+Each `size` is as tall as one line of the text it goes beside:
+
+- `xs` goes beside a `footnote` or a `label`.
+- `sm` goes beside a `legend`, a `body` or a `title`.
+- `md` goes beside a `heading`.
+- `lg` goes beside a `headline`.
+- `xl` goes beside a `display`.
+
+Here is each one beside its text, and under them an Icon with no `size` in a Structure of each size:
+
+<Story of={IconStories.Sizes} />
+
+Leave `size` out in the two places below, where an Icon finds its own.
+
+## In a line of text
+
+An Icon in a text is as tall as the line, whatever the variant:
+
+<Story of={IconStories.InText} />
+
+```tsx
+<Typography variant="body" className="flex items-center gap-8">
+  <Icon iconNode={CHECK} />
+  Bid placed
+</Typography>
+```
+
+## In a Structure
+
+An Icon alone in a Structure, or in one of its slots, grows with it: 12 in an `sm` one, 20 in an `md` one and 32 in an `lg` one.
+
+```tsx
+<Structure shape="wide" size="md" leftSlot={<Icon iconNode={CHECK} />}>
+  Done
+</Structure>
+```
+
+<IconInStructure />

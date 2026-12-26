@@ -60,7 +60,7 @@ describe('createConfig with refuseLooks', () => {
   it('lets a tone attribute set custom properties, since that is theme and not a look', async () => {
     await expect(
       lintTheme(`[data-tone='main'] {
-  --color-neutral: var(--palette-main-on);
+  --color-main: var(--palette-main);
 }
 `),
     ).resolves.toEqual([])
@@ -94,7 +94,7 @@ describe('createConfig with refuseLooks', () => {
   it('refuses a look in a rule nested under an attribute selector', async () => {
     await expect(
       refusedLooks(`[data-tone='main'] {
-  --color-neutral: red;
+  --color-main: red;
 
   p {
     color: red;
@@ -116,14 +116,14 @@ describe('createConfig with refuseLooks', () => {
   it('lets an @utility declare custom properties, a nested & > * rule and an @supports block through the whole config', async () => {
     await expect(
       lintTheme(`@utility tone-main {
-  --color-neutral: var(--palette-main-on);
+  --color-main: var(--palette-main);
 
   & > * {
-    --color-neutral: var(--palette-main-on);
+    --color-main: var(--palette-main);
   }
 
   @supports (color: color-mix(in oklab, red, blue)) {
-    --color-neutral-80: color-mix(in oklab, var(--palette-main-on) 80%, transparent);
+    --color-main-80: color-mix(in oklab, var(--palette-main) 80%, transparent);
   }
 }
 `),
@@ -159,7 +159,7 @@ describe('createConfig with refuseLooks', () => {
 
 @layer base {
   body {
-    color: var(--color-neutral);
+    color: var(--color-main);
   }
 }
 `),
@@ -179,7 +179,7 @@ describe('createConfig with refuseLooks', () => {
 
 @media (prefers-color-scheme: light) {
   [data-tone='main'] {
-    --color-neutral: var(--palette-main-on);
+    --color-main: var(--palette-main);
   }
 }
 `),

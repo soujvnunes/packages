@@ -23,6 +23,11 @@ const preview: Preview = {
   parameters: {
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
     docs: { container: SchemeDocsContainer },
+    options: {
+      storySort: {
+        order: ['Components', 'Foundations', ['Theme', 'Palette', 'Typography', 'Structure', 'Icon']],
+      },
+    },
   },
 }
 export default preview

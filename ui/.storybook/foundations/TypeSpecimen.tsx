@@ -1,11 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-interface TypeSpecimenProps {
-  children: React.ReactNode
-  className?: string
-  style?: React.CSSProperties
-}
+import { Typography } from '../../Typography'
+import { QuietText } from './QuietText'
+type TypeSpecimenProps = Pick<React.ComponentProps<typeof Typography>, 'variant' | 'style' | 'children'>
 const pixelsOf = (value: string) => Math.round(Number.parseFloat(value))
-export const TypeSpecimen = ({ children, className, style }: TypeSpecimenProps) => {
+export const TypeSpecimen = ({ children, variant, style }: TypeSpecimenProps) => {
   const sample = useRef<HTMLParagraphElement>(null)
   const [metrics, setMetrics] = useState('')
   useLayoutEffect(() => {
@@ -22,10 +20,10 @@ export const TypeSpecimen = ({ children, className, style }: TypeSpecimenProps) 
   }, [])
   return (
     <div className="flex flex-col gap-4">
-      <p ref={sample} className={className} style={style}>
+      <Typography ref={sample} variant={variant} style={style}>
         {children}
-      </p>
-      <span className="text-footnote text-neutral-60">{metrics}</span>
+      </Typography>
+      <QuietText>{metrics}</QuietText>
     </div>
   )
 }

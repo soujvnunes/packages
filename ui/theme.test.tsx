@@ -10,11 +10,7 @@ const TONES = ['light', 'lighter', 'lightest', 'dark', 'darker', 'darkest']
 const ALPHAS = [80, 60, 40, 20, 10]
 const COLOURS = [
   '--color-*',
-  ...[...ROLES, 'neutral'].flatMap((name) => [
-    `--color-${name}`,
-    ...ALPHAS.map((alpha) => `--color-${name}-${alpha}`),
-  ]),
-  '--color-surface',
+  ...ROLES.flatMap((role) => [`--color-${role}`, ...ALPHAS.map((alpha) => `--color-${role}-${alpha}`)]),
   '--color-backdrop',
 ]
 const RADII = Array.from({ length: 12 }, (_, index) => (index + 1) * 4)
@@ -148,20 +144,14 @@ describe('the default theme', () => {
     expect(named('--container-')).toEqual(['--container-*'])
     expect(named('--radius-')).toEqual(['--radius-*', ...RADII.map((radius) => `--radius-${radius}`)])
   })
-  it('sets the light values under the light scheme, so dark stays the default', () => {
-    const light = declaredIn(blockAfter('@media (prefers-color-scheme: light) {'))
-    const expected = [
-      '--color-surface',
-      '--color-neutral',
-      ...ALPHAS.map((alpha) => `--color-neutral-${alpha}`),
-    ]
-    expect([...light].sort()).toEqual(expected.sort())
+  it('declares no value under a scheme, since a role colour is the same in both and the Palette picks the tone', () => {
+    expect(THEME).not.toMatch(/@media[^{]*prefers-color-scheme[^{;]*\{/)
     expect(THEME).not.toContain('prefers-color-scheme: dark')
   })
   it('declares the light variant, which the Palette writes the light value of a class under', () => {
     expect(THEME).toMatch(/^@custom-variant light \(@media \(prefers-color-scheme: light\)\);$/m)
   })
-  it('names the five roles, neutral, surface and the backdrop as colours, and no other', () => {
+  it('names the five roles with their steps and the backdrop as colours, and no other', () => {
     const colours = [...DECLARED].filter((name) => name.startsWith('--color-'))
     expect(colours.sort()).toEqual([...COLOURS].sort())
   })

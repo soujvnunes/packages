@@ -1,0 +1,82 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import { RadiusSteps } from './RadiusSteps'
+import { SchemeSample } from './SchemeSample'
+import { ScreenSwitch } from './ScreenSwitch'
+import { StepLadder } from './StepLadder'
+import * as ThemeStories from './Theme.stories'
+
+<Meta of={ThemeStories} />
+
+# Theme
+
+The theme is the stylesheet behind the four parts. Import it once, set your colours, and the parts and the classes below are ready to use.
+
+## Import it
+
+Put it right after Tailwind, in the CSS entry of your app:
+
+```css
+@import 'tailwindcss';
+@import '@soujvnunes/ui/theme.css';
+```
+
+## Set your colours
+
+Give each role one colour, in a `:root` block after the import. The [Palette](?path=/docs/foundations-palette--docs) paints everything of that role from it. These are the defaults, and a role you leave out keeps its own:
+
+```css
+:root {
+  --palette-main: #d4af37;
+  --palette-accent: #14b8a6;
+  --palette-success: #22c55e;
+  --palette-warning: #f59e0b;
+  --palette-error: #ef4444;
+}
+```
+
+## Spacing
+
+The number in a spacing class is the pixel: `gap-8` is 8 and `p-24` is 24. Use 4 to 96, in steps of 4, for padding, margin and gap. Widths and heights read the same way, so `h-40` is 40 high and `max-w-488` stops at 488.
+
+<StepLadder />
+
+## One switch
+
+Write the phone first, with plain classes, and put `lg:` in front of what changes on a wide screen. `lg` starts at 1024, and `max-lg:` is for what only a phone shows.
+
+```tsx
+<ul className="flex flex-col gap-8 lg:flex-row">
+```
+
+<ScreenSwitch />
+
+## Corners
+
+`rounded-4` to `rounded-48`, in steps of 4, round a box of your own. A [Structure](?path=/docs/foundations-structure--docs) rounds itself.
+
+<RadiusSteps />
+
+## Dark and light
+
+The theme is dark, and turns light when the system of the reader asks for it. A Palette holds both paints, so you name a colour once. A class of your own takes `light:` for what it is in the light scheme, as in `bg-main-20 light:bg-main-40`.
+
+<SchemeSample />
+
+## The size of your controls
+
+Two variables scale every Structure at once. Set them in the same `:root` block as your colours.
+
+`--structure-height-base` is the height of the `md` size, and `sm` and `lg` follow it. Here are `sm`, `md` and `lg`, each with its height:
+
+<Story of={ThemeStories.HeightBase} />
+
+`--structure-radius-base` is how round the corners are. Here are cards at `sm`, `md` and `lg`, each with its corner:
+
+<Story of={ThemeStories.RadiusBase} />
+
+```css
+:root {
+  --structure-height-base: 3rem;
+  --structure-radius-base: 1.75rem;
+}
+```

@@ -42,7 +42,7 @@ This passes, since it sets theme values:
 
 ```css
 [data-tone='main'] {
-  --color-neutral: var(--palette-main-on);
+  --color-main: var(--palette-main);
 }
 ```
 

@@ -95,11 +95,11 @@ describe('Typography', () => {
   })
   it('lets a class the caller passes replace the variant size and keep the rest', () => {
     const { container } = render(
-      <Typography variant="body" className="text-heading text-neutral-60">
+      <Typography variant="body" className="text-heading text-main">
         Lot 12
       </Typography>,
     )
-    expect(classesOf(typographyOf(container))).toEqual(['text-heading', 'text-neutral-60'])
+    expect(classesOf(typographyOf(container))).toEqual(['text-heading', 'text-main'])
   })
   it('lets no variant key reach the DOM', () => {
     const { container } = render(<Typography variant="title">Lot 12</Typography>)
