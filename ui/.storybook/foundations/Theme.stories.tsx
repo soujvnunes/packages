@@ -4,16 +4,17 @@ import { STRUCTURE_SIZES, type StructureShape, type StructureSize } from '../../
 import { DrawnStructure } from './DrawnStructure'
 import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
+import { STRUCTURE_HEIGHTS } from './structureHeights'
 type BaseVariables = React.CSSProperties &
   Partial<Record<'--structure-height-base' | '--structure-radius-base', string>>
 type Row = { caption: string; style: BaseVariables | undefined; values: Record<StructureSize, number> }
 type Rows = Record<'default' | 'larger', Row>
 const HEIGHTS: Rows = {
-  default: { caption: '2.5rem, the default', style: undefined, values: { sm: 24, md: 40, lg: 64 } },
+  default: { caption: '2.5rem, the default', style: undefined, values: STRUCTURE_HEIGHTS.default },
   larger: {
     caption: '3rem',
     style: { '--structure-height-base': '3rem' },
-    values: { sm: 28, md: 48, lg: 76 },
+    values: STRUCTURE_HEIGHTS.base48,
   },
 }
 const RADII: Rows = {
@@ -54,7 +55,7 @@ const Bases = ({ label, rows, shape, classes }: BasesProps) => (
               variant="filled"
               className={classes?.[size]}
               data-testid={`${base}-${size}`}>
-              <span className="text-footnote">{values[size]}</span>
+              {values[size]}
             </DrawnStructure>
           ))}
         </span>

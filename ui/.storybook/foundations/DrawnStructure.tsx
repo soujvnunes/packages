@@ -6,7 +6,7 @@ type DrawnStructureProps = Pick<
 > &
   Pick<React.ComponentProps<typeof Palette>, 'variant'> & { 'data-testid': string }
 export const DrawnStructure = ({ variant, className, children, ...props }: DrawnStructureProps) => (
-  <Palette asChild color="main" variant={variant} className="outline outline-main-60">
+  <Palette asChild color="main" variant={variant} className="text-footnote outline outline-main-60">
     <Structure asChild align="center" className={className} {...props}>
       <span>{children}</span>
     </Structure>

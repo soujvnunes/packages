@@ -1,14 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
-import { Icon, type IconNode } from '../../Icon'
-import { Palette } from '../../Palette'
-import { STRUCTURE_SHAPES, STRUCTURE_SIZES, Structure } from '../../Structure'
+import { STRUCTURE_SHAPES, STRUCTURE_SIZES } from '../../Structure'
 import type { StructureShape, StructureSize } from '../../Structure'
-import { Typography } from '../../Typography'
+import { DrawnDialog } from './DrawnDialog'
 import { DrawnStructure } from './DrawnStructure'
 import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
-const CLOSE: IconNode = [['path', { d: 'M18 6 6 18M6 6l12 12', key: 'close' }]]
+import { STRUCTURE_HEIGHTS } from './structureHeights'
 const SHAPES = {
   square: {
     use: 'A button that holds one icon.',
@@ -30,43 +28,52 @@ const SHAPES = {
   { use: string; radii: Record<StructureSize, number>; className: string | undefined }
 >
 const NESTINGS = {
-  'sm-in-md': { label: 'sm in md', shape: 'wide', outer: 'md', inner: 'sm', place: 'child' },
-  'md-in-lg': { label: 'md in lg', shape: 'wide', outer: 'lg', inner: 'md', place: 'child' },
+  'sm-in-md': {
+    label: 'sm in md',
+    outer: { shape: 'wide', size: 'md' },
+    inner: { shape: 'wide', size: 'sm' },
+    place: 'child',
+  },
+  'md-in-lg': {
+    label: 'md in lg',
+    outer: { shape: 'wide', size: 'lg' },
+    inner: { shape: 'wide', size: 'md' },
+    place: 'child',
+  },
   'sm-in-standard': {
     label: 'sm in a standard md',
-    shape: 'standard',
-    outer: 'md',
-    inner: 'sm',
+    outer: { shape: 'standard', size: 'md' },
+    inner: { shape: 'wide', size: 'sm' },
     place: 'child',
   },
   'sm-in-standard-slot': {
     label: 'sm in a slot of a standard md',
-    shape: 'standard',
-    outer: 'md',
-    inner: 'sm',
+    outer: { shape: 'standard', size: 'md' },
+    inner: { shape: 'wide', size: 'sm' },
     place: 'slot',
   },
   'md-in-standard': {
     label: 'md in a standard lg',
-    shape: 'standard',
-    outer: 'lg',
-    inner: 'md',
+    outer: { shape: 'standard', size: 'lg' },
+    inner: { shape: 'wide', size: 'md' },
+    place: 'child',
+  },
+  'standard-in-standard': {
+    label: 'a standard md in a standard lg',
+    outer: { shape: 'standard', size: 'lg' },
+    inner: { shape: 'standard', size: 'md' },
     place: 'child',
   },
   'md-two-levels-down': {
     label: 'md under a plain element in lg',
-    shape: 'wide',
-    outer: 'lg',
-    inner: 'md',
+    outer: { shape: 'wide', size: 'lg' },
+    inner: { shape: 'wide', size: 'md' },
     place: 'grandchild',
   },
 } as const satisfies Record<
   string,
-  {
+  Record<'outer' | 'inner', { shape: StructureShape; size: StructureSize }> & {
     label: string
-    shape: StructureShape
-    outer: StructureSize
-    inner: StructureSize
     place: 'child' | 'slot' | 'grandchild'
   }
 >
@@ -79,6 +86,7 @@ const NESTED_RADII = {
     'sm-in-standard': { parent: 16, child: 4 },
     'sm-in-standard-slot': { parent: 16, child: 4 },
     'md-in-standard': { parent: 24, child: 8 },
+    'standard-in-standard': { parent: 24, child: 8 },
     'md-two-levels-down': { parent: 32, child: 20 },
   },
   base48: {
@@ -87,29 +95,32 @@ const NESTED_RADII = {
     'sm-in-standard': { parent: 20, child: 8 },
     'sm-in-standard-slot': { parent: 20, child: 8 },
     'md-in-standard': { parent: 32, child: 16 },
+    'standard-in-standard': { parent: 32, child: 16 },
     'md-two-levels-down': { parent: 40, child: 24 },
   },
 } as const satisfies Record<string, Record<Nesting, Record<'parent' | 'child', number>>>
 type Base = keyof typeof NESTED_RADII
 type StructureVariables = React.CSSProperties &
-  Partial<
-    Record<'--structure-height-base' | '--structure-radius-base' | '--structure-md-height', string>
-  >
+  Partial<Record<`--structure-${'height-base' | 'radius-base' | 'md-height' | 'md-radius'}`, string>>
 const BASE_48: StructureVariables = {
   '--structure-height-base': '3rem',
   '--structure-radius-base': '1.5rem',
 }
-const MD_44: StructureVariables = { '--structure-md-height': '2.75rem' }
+const MD_44: StructureVariables = {
+  '--structure-md-height': '2.75rem',
+  '--structure-md-radius': '1.375rem',
+}
 const BASES = {
   default: { label: 'Nested corners at the default bases', style: undefined },
   base48: { label: 'Nested corners at a height base of 48 and a radius base of 24', style: BASE_48 },
 } satisfies Record<Base, { label: string; style: React.CSSProperties | undefined }>
 const CHAINS = {
-  default: { label: 'Default', style: undefined, heights: { lg: 64, md: 40, sm: 24 } },
-  base48: { label: 'Base of 48', style: BASE_48, heights: { lg: 76, md: 48, sm: 28 } },
-  md44: { label: 'md of 44', style: MD_44, heights: { lg: 64, md: 44, sm: 24 } },
-} as const
+  default: { label: 'Default', style: undefined, heights: STRUCTURE_HEIGHTS.default },
+  base48: { label: 'Base of 48', style: BASE_48, heights: STRUCTURE_HEIGHTS.base48 },
+  md44: { label: 'md of 44', style: MD_44, heights: { ...STRUCTURE_HEIGHTS.default, md: 44 } },
+}
 const CHAIN_IDS = Object.keys(CHAINS) as readonly (keyof typeof CHAINS)[]
+const OUTSIDE_IN = STRUCTURE_SIZES.toReversed()
 const radiusOf = (element: Element) => getComputedStyle(element).borderTopLeftRadius
 const heightOf = (element: Element) => getComputedStyle(element).height
 const pixels = (value: number) => `${value}px`
@@ -117,17 +128,16 @@ const meta = { title: 'Foundations/Structure' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 const Nested = ({ id }: { id: Nesting }) => {
-  const { shape, outer, inner, place } = NESTINGS[id]
+  const { outer, inner, place } = NESTINGS[id]
   const child = (
-    <DrawnStructure shape="wide" size={inner} variant="filled" data-testid={`${id}-child`}>
-      <span className="text-footnote">{inner}</span>
+    <DrawnStructure {...inner} variant="filled" data-testid={`${id}-child`}>
+      {inner.size}
     </DrawnStructure>
   )
   const content = { child, slot: null, grandchild: <span>{child}</span> }
   return (
     <DrawnStructure
-      shape={shape}
-      size={outer}
+      {...outer}
       variant="layered"
       leftSlot={place === 'slot' ? child : undefined}
       className="shrink-0"
@@ -170,7 +180,7 @@ const Chain = ({ id }: { id: keyof typeof CHAINS }) => (
     </DrawnStructure>
     <figcaption className="flex flex-col text-footnote">
       {CHAINS[id].label}
-      <QuietText>{Object.values(CHAINS[id].heights).join(', ')}</QuietText>
+      <QuietText>{OUTSIDE_IN.map((size) => CHAINS[id].heights[size]).join(', ')}</QuietText>
     </figcaption>
   </figure>
 )
@@ -196,7 +206,7 @@ export const Shapes: Story = {
                 variant="filled"
                 className={SHAPES[shape].className}
                 data-testid={`${shape}-${size}`}>
-                <span className="text-footnote">{size}</span>
+                {size}
               </DrawnStructure>
             ))}
           </span>
@@ -229,8 +239,11 @@ export const NestedSizes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     for (const id of CHAIN_IDS) {
-      for (const [size, height] of Object.entries(CHAINS[id].heights)) {
-        await expect(heightOf(canvas.getByTestId(`${id}-${size}`))).toBe(pixels(height))
+      for (const size of STRUCTURE_SIZES) {
+        const drawn = canvas.getByTestId(`${id}-${size}`)
+        const height = CHAINS[id].heights[size]
+        await expect(heightOf(drawn)).toBe(pixels(height))
+        await expect(Number.parseFloat(radiusOf(drawn))).toBeGreaterThanOrEqual(height / 2)
       }
     }
   },
@@ -247,32 +260,7 @@ export const NestedRadiusAtBase48: Story = {
 }
 export const DialogHeader: Story = {
   tags: ['!dev'],
-  render: () => (
-    <Palette asChild color="main" variant="elevated" className="w-full max-w-488 rounded-32">
-      <section aria-label="A dialog with its header">
-        <Structure
-          asChild
-          shape="wide"
-          size="lg"
-          rightSlot={
-            <Palette asChild responsive color="main" variant="flattened">
-              <Structure shape="square" aria-label="Close">
-                <Icon iconNode={CLOSE} />
-              </Structure>
-            </Palette>
-          }>
-          <header className="flex w-full">
-            <Typography asChild variant="title">
-              <h4>Place a bid</h4>
-            </Typography>
-          </header>
-        </Structure>
-        <Typography variant="body" className="px-32 pb-32">
-          The content of the dialog starts under its header.
-        </Typography>
-      </section>
-    </Palette>
-  ),
+  render: () => <DrawnDialog />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const close = canvas.getByRole('button', { name: 'Close' })
