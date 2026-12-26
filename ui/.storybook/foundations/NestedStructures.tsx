@@ -1,4 +1,5 @@
 import { Icon, type IconNode } from '../../Icon'
+import { Structure } from '../../Structure'
 import { Typography } from '../../Typography'
 import { DrawnStructure } from './DrawnStructure'
 const PLUS: IconNode = [['path', { d: 'M12 5v14M5 12h14', key: 'plus' }]]
@@ -46,6 +47,11 @@ export const NestedStructures = () => (
       <DrawnStructure shape="square" size="lg" variant="layered" data-testid="lg-of-given">
         <InnerSquare size="sm" data-testid="given-in-lg" />
       </DrawnStructure>
+    </Figure>
+    <Figure caption="Given md by a Structure on the same element">
+      <Structure asChild size="md">
+        <InnerSquare data-testid="given-through-as-child" />
+      </Structure>
     </Figure>
     <Figure caption="No size in a standard lg and in its slot">
       <DrawnStructure

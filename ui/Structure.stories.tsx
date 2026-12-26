@@ -21,6 +21,7 @@ const NESTED_VALUES = {
   'two-in-lg': ['24px', '0px', '12px', '4px'],
   'in-md': ['24px', '0px', '12px', '4px'],
   'given-in-lg': ['24px', '0px', '16px', '4px'],
+  'given-through-as-child': ['40px', '0px', '20px', '8px'],
   'in-standard-lg': ['40px', '20px', '8px', '8px'],
   'slot-of-standard-lg': ['40px', '20px', '8px', '8px'],
   'in-standard-md': ['24px', '12px', '4px', '4px'],
