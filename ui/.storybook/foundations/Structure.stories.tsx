@@ -7,6 +7,7 @@ import type { StructureShape, StructureSize } from '../../Structure'
 import { Typography } from '../../Typography'
 import { DrawnStructure } from './DrawnStructure'
 import { FoundationsPanel } from './FoundationsPanel'
+import { QuietText } from './QuietText'
 const CLOSE: IconNode = [['path', { d: 'M18 6 6 18M6 6l12 12', key: 'close' }]]
 const SHAPES = {
   square: {
@@ -115,13 +116,6 @@ const pixels = (value: number) => `${value}px`
 const meta = { title: 'Foundations/Structure' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
-const Quiet = ({ children }: { children: React.ReactNode }) => (
-  <Palette asChild color="main" variant="flattened">
-    <Typography asChild variant="footnote">
-      <span>{children}</span>
-    </Typography>
-  </Palette>
-)
 const Nested = ({ id }: { id: Nesting }) => {
   const { shape, outer, inner, place } = NESTINGS[id]
   const child = (
@@ -150,9 +144,9 @@ const NestedRadii = ({ base }: { base: Base }) => (
           <Nested id={id} />
           <p className="flex flex-col text-footnote">
             {NESTINGS[id].label}
-            <Quiet>
+            <QuietText>
               {NESTED_RADII[base][id].parent}, then {NESTED_RADII[base][id].child}
-            </Quiet>
+            </QuietText>
           </p>
         </li>
       ))}
@@ -176,7 +170,7 @@ const Chain = ({ id }: { id: keyof typeof CHAINS }) => (
     </DrawnStructure>
     <figcaption className="flex flex-col text-footnote">
       {CHAINS[id].label}
-      <Quiet>{Object.values(CHAINS[id].heights).join(', ')}</Quiet>
+      <QuietText>{Object.values(CHAINS[id].heights).join(', ')}</QuietText>
     </figcaption>
   </figure>
 )
@@ -189,7 +183,9 @@ export const Shapes: Story = {
           <figcaption className="flex flex-col gap-4">
             <span className="text-legend">{shape}</span>
             <span>{SHAPES[shape].use}</span>
-            <Quiet>Corners at sm, md and lg: {Object.values(SHAPES[shape].radii).join(', ')}</Quiet>
+            <QuietText>
+              Corners at sm, md and lg: {Object.values(SHAPES[shape].radii).join(', ')}
+            </QuietText>
           </figcaption>
           <span className="flex flex-wrap items-center gap-8">
             {STRUCTURE_SIZES.map((size) => (

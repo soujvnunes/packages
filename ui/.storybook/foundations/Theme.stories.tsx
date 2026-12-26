@@ -1,109 +1,101 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
-import { Palette } from '../../Palette'
-import { STRUCTURE_SIZES, type StructureSize } from '../../Structure'
-import { Typography } from '../../Typography'
+import { STRUCTURE_SIZES, type StructureShape, type StructureSize } from '../../Structure'
 import { DrawnStructure } from './DrawnStructure'
 import { FoundationsPanel } from './FoundationsPanel'
+import { QuietText } from './QuietText'
 type BaseVariables = React.CSSProperties &
   Partial<Record<'--structure-height-base' | '--structure-radius-base', string>>
-type Row = { label: string; style: BaseVariables | undefined; values: Record<StructureSize, number> }
-const HEIGHTS = {
-  default: { label: '2.5rem, the default', style: undefined, values: { sm: 24, md: 40, lg: 64 } },
+type Row = { caption: string; style: BaseVariables | undefined; values: Record<StructureSize, number> }
+type Rows = Record<'default' | 'larger', Row>
+const HEIGHTS: Rows = {
+  default: { caption: '2.5rem, the default', style: undefined, values: { sm: 24, md: 40, lg: 64 } },
   larger: {
-    label: '3rem',
+    caption: '3rem',
     style: { '--structure-height-base': '3rem' },
     values: { sm: 28, md: 48, lg: 76 },
   },
-} satisfies Record<string, Row>
-const RADII = {
-  default: { label: '1.25rem, the default', style: undefined, values: { sm: 12, md: 16, lg: 24 } },
+}
+const RADII: Rows = {
+  default: { caption: '1.25rem, the default', style: undefined, values: { sm: 12, md: 16, lg: 24 } },
   larger: {
-    label: '1.75rem',
+    caption: '1.75rem',
     style: { '--structure-radius-base': '1.75rem' },
     values: { sm: 16, md: 24, lg: 36 },
   },
-} satisfies Record<string, Row>
+}
 const CARD_CLASSES = {
   sm: 'size-40 justify-center',
   md: 'size-56 justify-center',
   lg: 'size-80 justify-center',
 } satisfies Record<StructureSize, string>
-const pixels = (value: number) => `${value}px`
 const meta = { title: 'Foundations/Theme' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
-const BaseRow = ({ label, style, children }: Omit<Row, 'values'> & { children: React.ReactNode }) => (
-  <figure className="flex flex-col gap-8" style={style}>
-    <Palette asChild color="main" variant="flattened">
-      <Typography asChild variant="footnote">
-        <figcaption>{label}</figcaption>
-      </Typography>
-    </Palette>
-    <span className="flex flex-wrap items-end gap-8">{children}</span>
-  </figure>
-)
-const Value = ({ children }: { children: number }) => <span className="text-footnote">{children}</span>
-export const HeightBase: Story = {
-  tags: ['!dev'],
-  render: () => (
-    <FoundationsPanel gap={16} label="The three heights at the default height base and at a larger one">
-      {Object.entries(HEIGHTS).map(([base, { label, style, values }]) => (
-        <BaseRow key={base} label={label} style={style}>
+type BasesProps = {
+  label: string
+  rows: Rows
+  shape: StructureShape
+  classes?: Record<StructureSize, string>
+}
+const Bases = ({ label, rows, shape, classes }: BasesProps) => (
+  <FoundationsPanel gap={16} label={label}>
+    {Object.entries(rows).map(([base, { caption, style, values }]) => (
+      <figure key={base} className="flex flex-col gap-8" style={style}>
+        <figcaption>
+          <QuietText>{caption}</QuietText>
+        </figcaption>
+        <span className="flex flex-wrap items-end gap-8">
           {STRUCTURE_SIZES.map((size) => (
             <DrawnStructure
               key={size}
-              shape="square"
+              shape={shape}
               size={size}
               variant="filled"
+              className={classes?.[size]}
               data-testid={`${base}-${size}`}>
-              <Value>{values[size]}</Value>
+              <span className="text-footnote">{values[size]}</span>
             </DrawnStructure>
           ))}
-        </BaseRow>
-      ))}
-    </FoundationsPanel>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    for (const [base, { values }] of Object.entries(HEIGHTS)) {
-      for (const size of STRUCTURE_SIZES) {
-        await expect(getComputedStyle(canvas.getByTestId(`${base}-${size}`)).height).toBe(
-          pixels(values[size]),
-        )
-      }
+        </span>
+      </figure>
+    ))}
+  </FoundationsPanel>
+)
+const readRows = async (
+  canvasElement: HTMLElement,
+  rows: Rows,
+  property: 'height' | 'borderTopLeftRadius',
+) => {
+  const canvas = within(canvasElement)
+  for (const [base, { values }] of Object.entries(rows)) {
+    for (const size of STRUCTURE_SIZES) {
+      await expect(getComputedStyle(canvas.getByTestId(`${base}-${size}`))[property]).toBe(
+        `${values[size]}px`,
+      )
     }
-  },
+  }
+}
+export const HeightBase: Story = {
+  tags: ['!dev'],
+  render: () => (
+    <Bases
+      label="The three heights at the default height base and at a larger one"
+      rows={HEIGHTS}
+      shape="square"
+    />
+  ),
+  play: ({ canvasElement }) => readRows(canvasElement, HEIGHTS, 'height'),
 }
 export const RadiusBase: Story = {
   tags: ['!dev'],
   render: () => (
-    <FoundationsPanel gap={16} label="The three corners at the default radius base and at a larger one">
-      {Object.entries(RADII).map(([base, { label, style, values }]) => (
-        <BaseRow key={base} label={label} style={style}>
-          {STRUCTURE_SIZES.map((size) => (
-            <DrawnStructure
-              key={size}
-              shape="standard"
-              size={size}
-              variant="filled"
-              className={CARD_CLASSES[size]}
-              data-testid={`${base}-${size}`}>
-              <Value>{values[size]}</Value>
-            </DrawnStructure>
-          ))}
-        </BaseRow>
-      ))}
-    </FoundationsPanel>
+    <Bases
+      label="The three corners at the default radius base and at a larger one"
+      rows={RADII}
+      shape="standard"
+      classes={CARD_CLASSES}
+    />
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    for (const [base, { values }] of Object.entries(RADII)) {
-      for (const size of STRUCTURE_SIZES) {
-        await expect(getComputedStyle(canvas.getByTestId(`${base}-${size}`)).borderTopLeftRadius).toBe(
-          pixels(values[size]),
-        )
-      }
-    }
-  },
+  play: ({ canvasElement }) => readRows(canvasElement, RADII, 'borderTopLeftRadius'),
 }

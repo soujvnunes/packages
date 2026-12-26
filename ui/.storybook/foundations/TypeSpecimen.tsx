@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Palette } from '../../Palette'
 import { Typography } from '../../Typography'
+import { QuietText } from './QuietText'
 type TypeSpecimenProps = Pick<React.ComponentProps<typeof Typography>, 'variant' | 'style' | 'children'>
 const pixelsOf = (value: string) => Math.round(Number.parseFloat(value))
 export const TypeSpecimen = ({ children, variant, style }: TypeSpecimenProps) => {
@@ -23,9 +23,7 @@ export const TypeSpecimen = ({ children, variant, style }: TypeSpecimenProps) =>
       <Typography ref={sample} variant={variant} style={style}>
         {children}
       </Typography>
-      <Palette asChild color="main" variant="flattened" className="text-footnote">
-        <span>{metrics}</span>
-      </Palette>
+      <QuietText>{metrics}</QuietText>
     </div>
   )
 }
