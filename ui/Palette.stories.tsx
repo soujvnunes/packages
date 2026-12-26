@@ -103,11 +103,7 @@ export const Responsive: Story = {
     </div>
   ),
 }
-type ToggleCellProps = {
-  color: PaletteColor
-  variant: PaletteVariant
-  startsPressed: boolean
-}
+type ToggleCellProps = { color: PaletteColor; variant: PaletteVariant; startsPressed: boolean }
 const ToggleCell = ({ color, variant, startsPressed }: ToggleCellProps) => {
   const [pressed, setPressed] = useState(startsPressed)
   return (
