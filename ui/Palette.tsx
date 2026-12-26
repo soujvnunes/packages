@@ -25,16 +25,15 @@ type OneAriaAttribute = {
 export type PaletteStateful =
   | { data: { state: VariantPer<DataValueOf<PaletteState>> }; aria?: never }
   | { aria: OneAriaAttribute; data?: never }
-type VariantOrStateful =
-  | { variant?: PaletteVariant | null; stateful?: null }
-  | { variant?: null; stateful?: PaletteStateful | null }
-type PaletteProps = Omit<React.ComponentProps<'div'>, 'color'> &
-  VariantOrStateful & {
-    color?: PaletteColor | null
-    responsive?: boolean | null
-    asChild?: boolean
-    'data-slot'?: string
-  }
+type VariantOrStateful = { variant?: null } | { stateful?: null }
+type PaletteProps = Omit<React.ComponentProps<'div'>, 'color'> & {
+  color?: PaletteColor | null
+  variant?: PaletteVariant | null
+  responsive?: boolean | null
+  stateful?: PaletteStateful | null
+  asChild?: boolean
+  'data-slot'?: string
+} & VariantOrStateful
 const PAINTS = {
   every: {
     elevated: 'light:bg-(--palette-white)',
