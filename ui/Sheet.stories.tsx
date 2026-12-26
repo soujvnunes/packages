@@ -9,8 +9,8 @@ import { Structure } from './Structure'
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
   <Palette asChild responsive color="main" variant="flattened">
-    <Structure shape="square" size="medium" aria-label="Close">
-      <Icon iconNode={CROSS} size="control" />
+    <Structure shape="square" size="md" aria-label="Close">
+      <Icon iconNode={CROSS} />
     </Structure>
   </Palette>
 )
@@ -39,11 +39,7 @@ const sideStory = (side: Side): Story => ({
         <DialogTitle className="sr-only">Account menu</DialogTitle>
         {PAGES.map((page) => (
           <Palette key={page} asChild responsive color="main" variant="flattened">
-            <Structure
-              shape="wide"
-              size="medium"
-              align="center"
-              className="w-full text-label uppercase">
+            <Structure shape="wide" size="md" align="center" className="w-full text-label uppercase">
               {page}
             </Structure>
           </Palette>

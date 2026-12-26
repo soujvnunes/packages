@@ -11,8 +11,8 @@ const SEARCH: IconNode = [
   ['circle', { cx: '11', cy: '11', r: '7', key: 'lens' }],
   ['path', { d: 'm20 20-4-4', key: 'handle' }],
 ]
-const HEIGHTS = { small: 24, medium: 40, large: 64 } as const
-const RADII = { small: 12, medium: 20, large: 32 } as const
+const HEIGHTS = { sm: 24, md: 40, lg: 64 } as const
+const RADII = { sm: 12, md: 20, lg: 32 } as const
 const pixels = (value: number) => `${value}px`
 const openMenu = fn()
 type StructureMeta = Meta<typeof Structure>
@@ -33,7 +33,7 @@ const Label = ({ children }: { children: React.ReactNode }) => (
   </Typography>
 )
 const SmallChip = (props: Pick<React.ComponentProps<typeof Structure>, 'children' | 'leftSlot'>) => (
-  <Structure asChild shape="wide" size="small" leftSlot={props.leftSlot}>
+  <Structure asChild shape="wide" size="sm" leftSlot={props.leftSlot}>
     <Palette asChild color="accent" variant="tinted">
       <Typography asChild variant="label">
         <span>{props.children}</span>
@@ -47,7 +47,7 @@ const TextInput = ({
   ...props
 }: React.ComponentProps<'input'> &
   Pick<React.ComponentProps<typeof Structure>, 'leftSlot' | 'rightSlot'>) => (
-  <Structure asChild shape="wide" size="medium" leftSlot={leftSlot} rightSlot={rightSlot}>
+  <Structure asChild shape="wide" size="md" leftSlot={leftSlot} rightSlot={rightSlot}>
     <Palette asChild responsive color="main" variant="outlined">
       <label className="w-full max-w-304 cursor-text has-[:disabled]:pointer-events-none has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-main-60">
         <input className="w-full min-w-0 text-body outline-none" {...props} />
@@ -60,8 +60,8 @@ const BarAction = ({
   ...props
 }: React.ComponentProps<typeof Structure> & { iconNode: IconNode }) => (
   <Palette asChild responsive color="main" variant="flattened">
-    <Structure {...props} shape="square" size="medium">
-      <Icon iconNode={iconNode} size="control" />
+    <Structure {...props} shape="square" size="md">
+      <Icon iconNode={iconNode} />
     </Structure>
   </Palette>
 )
@@ -72,7 +72,7 @@ export const Default: Story = {
         <section key={size} aria-label={size} className="flex flex-wrap items-start gap-16">
           <Palette asChild responsive color="main" variant="tinted">
             <Structure shape="square" size={size} aria-label={`square, ${size}`}>
-              <Icon iconNode={PLUS} size="control" />
+              <Icon iconNode={PLUS} />
             </Structure>
           </Palette>
           <Palette asChild responsive color="main" variant="tinted">
@@ -116,24 +116,24 @@ export const Align: Story = {
       {STRUCTURE_ALIGNS.map((align) => (
         <section key={align} aria-label={align} className="flex flex-col gap-12">
           <Palette asChild responsive color="main" variant="tinted">
-            <Structure shape="wide" size="medium" align={align} className="w-full">
+            <Structure shape="wide" size="md" align={align} className="w-full">
               <Label>{align}, no slot</Label>
             </Structure>
           </Palette>
           <Palette asChild responsive color="main" variant="tinted">
             <Structure
               shape="wide"
-              size="medium"
+              size="md"
               align={align}
               className="w-full"
-              leftSlot={<Icon iconNode={PLUS} size="control" />}>
+              leftSlot={<Icon iconNode={PLUS} />}>
               <Label>{align}, left slot</Label>
             </Structure>
           </Palette>
           <Palette asChild responsive color="main" variant="tinted">
             <Structure
               shape="wide"
-              size="medium"
+              size="md"
               align={align}
               className="w-full"
               rightSlot={<SmallChip>New</SmallChip>}>
@@ -144,10 +144,10 @@ export const Align: Story = {
             <Structure
               asChild
               shape="standard"
-              size="medium"
+              size="md"
               align={align}
               className="w-full"
-              leftSlot={<Icon iconNode={DOT} size="control" />}
+              leftSlot={<Icon iconNode={DOT} />}
               rightSlot={<SmallChip>New</SmallChip>}>
               <article>
                 <Typography asChild variant="title">
@@ -179,7 +179,7 @@ export const Chip: Story = {
   render: () => (
     <div className="flex flex-wrap gap-16">
       <SmallChip>New</SmallChip>
-      <SmallChip leftSlot={<Icon iconNode={DOT} size="control" fill="currentColor" />}>Live</SmallChip>
+      <SmallChip leftSlot={<Icon iconNode={DOT} fill="currentColor" />}>Live</SmallChip>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -195,7 +195,7 @@ export const Input: Story = {
       <TextInput
         aria-label="Search the lots"
         defaultValue="Fusca"
-        leftSlot={<Icon iconNode={SEARCH} size="control" />}
+        leftSlot={<Icon iconNode={SEARCH} />}
         rightSlot={<SmallChip>Live</SmallChip>}
       />
       <TextInput aria-label="Disabled plate" defaultValue="ABC1D23" disabled />
@@ -215,7 +215,7 @@ export const Bar: Story = {
     <Structure
       asChild
       shape="wide"
-      size="large"
+      size="lg"
       leftSlot={<BarAction iconNode={MENU} aria-label="Open the menu" onClick={openMenu} />}
       rightSlot={<BarAction iconNode={SEARCH} aria-label="Search the lots" />}>
       <Palette asChild color="main" variant="elevated">

@@ -101,7 +101,7 @@ describe('Structure', () => {
   )
   it('pads a side of the wide shape by the quarter of its height once a slot is filled', () => {
     const { container } = render(
-      <Structure shape="wide" size="medium" leftSlot="A">
+      <Structure shape="wide" size="md" leftSlot="A">
         Bid
       </Structure>,
     )
@@ -114,7 +114,7 @@ describe('Structure', () => {
     (align) => {
       const emptySideOf = (slot: 'leftSlot' | 'rightSlot') => {
         const { container } = render(
-          <Structure shape="wide" size="medium" align={align} {...{ [slot]: <Icon iconNode={PLUS} /> }}>
+          <Structure shape="wide" size="md" align={align} {...{ [slot]: <Icon iconNode={PLUS} /> }}>
             Bid
           </Structure>,
         )
@@ -152,7 +152,7 @@ describe('Structure', () => {
     'pads both sides by the quarter with the align %s and the slots %s and %s',
     (align, leftSlot, rightSlot) => {
       const { container } = render(
-        <Structure shape="wide" size="medium" align={align} leftSlot={leftSlot} rightSlot={rightSlot}>
+        <Structure shape="wide" size="md" align={align} leftSlot={leftSlot} rightSlot={rightSlot}>
           Bid
         </Structure>,
       )
@@ -163,7 +163,7 @@ describe('Structure', () => {
   )
   it('lets a padding the caller passes replace the one of an empty side too', () => {
     const { container } = render(
-      <Structure shape="wide" size="medium" leftSlot="A" className="px-8">
+      <Structure shape="wide" size="md" leftSlot="A" className="px-8">
         Bid
       </Structure>,
     )
@@ -175,7 +175,7 @@ describe('Structure', () => {
     ['right', 'justify-end'],
   ] as const)('places the content of a wide Structure with no slot at the %s', (align, name) => {
     const { container } = render(
-      <Structure shape="wide" size="medium" align={align}>
+      <Structure shape="wide" size="md" align={align}>
         Bid
       </Structure>,
     )
@@ -190,7 +190,7 @@ describe('Structure', () => {
     'keeps the slots at the edges and the content between them with the align %s, and absent reads left',
     (align, expected) => {
       const { container } = render(
-        <Structure shape="wide" size="medium" align={align} leftSlot="A" rightSlot="B">
+        <Structure shape="wide" size="md" align={align} leftSlot="A" rightSlot="B">
           Bid
         </Structure>,
       )
@@ -203,7 +203,7 @@ describe('Structure', () => {
     ['right', ['items-end', 'text-end']],
   ] as const)('sets the lines of a standard Structure at the %s', (align, expected) => {
     const { container } = render(
-      <Structure shape="standard" size="medium" align={align}>
+      <Structure shape="standard" size="md" align={align}>
         Bid
       </Structure>,
     )
@@ -231,7 +231,7 @@ describe('Structure', () => {
     render(
       <Structure
         shape="wide"
-        size="medium"
+        size="md"
         leftSlot={<Icon iconNode={PLUS} aria-label="Add" />}
         rightSlot="km">
         Distance
@@ -243,7 +243,7 @@ describe('Structure', () => {
   })
   it('keeps an invisible twin of a lone slot on the empty side of a centred content, so it stays centred', () => {
     render(
-      <Structure shape="wide" size="medium" align="center" leftSlot={<Icon iconNode={PLUS} />}>
+      <Structure shape="wide" size="md" align="center" leftSlot={<Icon iconNode={PLUS} />}>
         Bid
       </Structure>,
     )
@@ -251,12 +251,12 @@ describe('Structure', () => {
     expect(childSlotsOf(button)).toEqual(['icon', 'right-slot'])
     const twin = button.lastElementChild
     expect(twin?.getAttribute('aria-hidden')).toBe('true')
-    expect(classesOf(twin)).toEqual(['invisible'])
+    expect(classesOf(twin)).toEqual(['invisible', 'slots-parent'])
     expect(twin?.firstElementChild?.tagName).toBe('svg')
   })
   it('sets the twin of a lone right slot after the content and draws it first, hidden from assistive technology', () => {
     render(
-      <Structure shape="wide" size="medium" align="center" rightSlot="km">
+      <Structure shape="wide" size="md" align="center" rightSlot="km">
         <span data-slot="label">Distance</span>
       </Structure>,
     )
@@ -268,13 +268,26 @@ describe('Structure', () => {
     expect(twin?.textContent).toBe('km')
     expect(classesOf(button).filter((name) => name.startsWith('*:first:'))).toEqual([])
   })
+  it('hands the twin what the slot it copies receives, so an icon in either measures the same', () => {
+    const icon = <Icon iconNode={PLUS} />
+    const twinOf = (leftSlot: React.ReactNode) => {
+      const { container } = render(
+        <Structure shape="wide" size="md" align="center" leftSlot={leftSlot}>
+          Bid
+        </Structure>,
+      )
+      return classesOf(rootOf(container).querySelector('fieldset'))
+    }
+    expect(twinOf(icon)).toContain('slots-parent')
+    expect(twinOf(<>{icon}</>)).not.toContain('slots-parent')
+  })
   it('gives a label around an input to the input, so neither the twin of a button names it nor a press reaches the button', () => {
     const clear = vi.fn()
     const { container } = render(
       <Structure
         asChild
         shape="wide"
-        size="medium"
+        size="md"
         align="center"
         rightSlot={
           <button type="button" onClick={clear}>
@@ -305,7 +318,7 @@ describe('Structure', () => {
       )
       const { container } = render(
         <form>
-          <Structure asChild shape="wide" size="medium" align="center" {...{ [slot]: currency }}>
+          <Structure asChild shape="wide" size="md" align="center" {...{ [slot]: currency }}>
             <div>Bid</div>
           </Structure>
         </form>,
@@ -321,7 +334,7 @@ describe('Structure', () => {
     render(
       <Structure
         shape="wide"
-        size="medium"
+        size="md"
         align="center"
         leftSlot={
           <span id="lot-unit" ref={ref}>
@@ -336,7 +349,7 @@ describe('Structure', () => {
   })
   it('keeps no twin when both slots are filled, nor in the square and standard shapes', () => {
     const { container, rerender } = render(
-      <Structure shape="wide" size="medium" align="center" leftSlot="A" rightSlot="B">
+      <Structure shape="wide" size="md" align="center" leftSlot="A" rightSlot="B">
         Bid
       </Structure>,
     )
@@ -344,7 +357,7 @@ describe('Structure', () => {
     rerender(
       <Structure
         shape="square"
-        size="medium"
+        size="md"
         align="center"
         aria-label="Add"
         leftSlot={<Icon iconNode={PLUS} />}
@@ -352,7 +365,7 @@ describe('Structure', () => {
     )
     expect(childSlotsOf(rootOf(container))).toEqual(['icon'])
     rerender(
-      <Structure shape="standard" size="medium" align="center" leftSlot="A">
+      <Structure shape="standard" size="md" align="center" leftSlot="A">
         Bid
       </Structure>,
     )
@@ -360,7 +373,7 @@ describe('Structure', () => {
   })
   it('sets the slots of the standard shape on a row of their own above the content, each at its side', () => {
     const { container, rerender } = render(
-      <Structure shape="standard" size="medium" leftSlot="A" rightSlot="B">
+      <Structure shape="standard" size="md" leftSlot="A" rightSlot="B">
         <span>Bid</span>
       </Structure>,
     )
@@ -370,7 +383,7 @@ describe('Structure', () => {
     expect([...(row()?.children ?? [])].map((slot) => slot.textContent)).toEqual(['A', 'B'])
     expect(classesOf(row())).toEqual(expect.arrayContaining(['slots-parent', 'justify-between']))
     rerender(
-      <Structure shape="standard" size="medium" rightSlot="B">
+      <Structure shape="standard" size="md" rightSlot="B">
         <span>Bid</span>
       </Structure>,
     )
@@ -381,7 +394,7 @@ describe('Structure', () => {
   })
   it.each([false, true, '', null, undefined])('draws no slot for %j, which renders nothing', (slot) => {
     const { container } = render(
-      <Structure shape="wide" size="medium" leftSlot={slot} rightSlot={slot}>
+      <Structure shape="wide" size="md" leftSlot={slot} rightSlot={slot}>
         Bid
       </Structure>,
     )
@@ -398,7 +411,7 @@ describe('Structure', () => {
     render(
       <Structure
         shape="wide"
-        size="large"
+        size="lg"
         align="center"
         leftSlot="A"
         rightSlot="B"
@@ -423,7 +436,7 @@ describe('Structure', () => {
   })
   it('lets a class the caller or the child passes replace its own of the same group', () => {
     const { container, rerender } = render(
-      <Structure shape="wide" size="medium" className="flex px-8">
+      <Structure shape="wide" size="md" className="flex px-8">
         Bid
       </Structure>,
     )
@@ -431,7 +444,7 @@ describe('Structure', () => {
     expect(classesOf(rootOf(container))).not.toContain('inline-flex')
     expect(classesOf(rootOf(container))).not.toContain('px-(--structure-px)')
     rerender(
-      <Structure asChild shape="wide" size="medium">
+      <Structure asChild shape="wide" size="md">
         <a href="#lot-12" className="px-8">
           Lot 12
         </a>
@@ -455,7 +468,7 @@ describe('Structure with asChild', () => {
   })
   it('shapes the child and sets the slots inside it, with no type of its own on it', () => {
     render(
-      <Structure asChild shape="wide" size="medium" leftSlot="A">
+      <Structure asChild shape="wide" size="md" leftSlot="A">
         <a href="#lot-12">Lot 12</a>
       </Structure>,
     )
@@ -463,12 +476,12 @@ describe('Structure with asChild', () => {
     expect(link.getAttribute('type')).toBeNull()
     expect(link.getAttribute('data-slot')).toBe('structure')
     expect(childSlotsOf(link)).toEqual(['left-slot', 'right-slot'])
-    expect(classesOf(link)).toContain('structure-size-medium')
+    expect(classesOf(link)).toContain('structure-size-md')
     expect(console.error).not.toHaveBeenCalled()
   })
   it('sets the slots inside the innermost element when parts nest with asChild, whichever is outside', () => {
     const { rerender } = render(
-      <Structure asChild shape="wide" size="small" leftSlot="A" rightSlot="B">
+      <Structure asChild shape="wide" size="sm" leftSlot="A" rightSlot="B">
         <Palette asChild color="main" variant="tinted">
           <Typography asChild variant="label">
             <a href="#lot-12" className="underline">
@@ -479,7 +492,7 @@ describe('Structure with asChild', () => {
       </Structure>,
     )
     const composed = [
-      'structure-size-small',
+      'structure-size-sm',
       'bg-(--palette-main-darker)',
       'text-label',
       'uppercase',
@@ -491,7 +504,7 @@ describe('Structure with asChild', () => {
     rerender(
       <Typography asChild variant="label">
         <Palette asChild color="main" variant="tinted">
-          <Structure asChild shape="wide" size="small" leftSlot="A" rightSlot="B">
+          <Structure asChild shape="wide" size="sm" leftSlot="A" rightSlot="B">
             <a href="#lot-12" className="underline">
               Lot 12
             </a>
@@ -507,7 +520,7 @@ describe('Structure with asChild', () => {
     'keeps the content mounted when a %s appears or goes, so a field keeps its focus and its text',
     (slot) => {
       const fieldWith = (node: React.ReactNode) => (
-        <Structure asChild shape="wide" size="medium" {...{ [slot]: node }}>
+        <Structure asChild shape="wide" size="md" {...{ [slot]: node }}>
           <Palette asChild color="main" variant="outlined">
             <label>
               <input aria-label="Plate" />
@@ -532,7 +545,7 @@ describe('Structure with asChild', () => {
     'keeps what a function child returns mounted when a %s appears or goes, so a field keeps its focus and its text',
     (slot) => {
       const fieldWith = (node: React.ReactNode) => (
-        <Structure asChild shape="wide" size="medium" {...{ [slot]: node }}>
+        <Structure asChild shape="wide" size="md" {...{ [slot]: node }}>
           <Field>{() => <input aria-label="Plate" />}</Field>
         </Structure>
       )
@@ -551,21 +564,21 @@ describe('Structure with asChild', () => {
   )
   it('shapes a child that takes no children, an input for instance, when both slots are empty', () => {
     render(
-      <Structure asChild shape="wide" size="medium">
+      <Structure asChild shape="wide" size="md">
         <input aria-label="Plate" />
       </Structure>,
     )
-    expect(classesOf(screen.getByRole('textbox'))).toContain('structure-size-medium')
+    expect(classesOf(screen.getByRole('textbox'))).toContain('structure-size-md')
     expect(console.error).not.toHaveBeenCalled()
   })
   it('leaves a function child to the element that calls it when both slots are empty, so a navigation link keeps its text', () => {
     render(
-      <Structure asChild shape="wide" size="medium">
+      <Structure asChild shape="wide" size="md">
         <Nav href="/bids">{({ isActive }) => (isActive ? 'Bids, current' : 'Bids')}</Nav>
       </Structure>,
     )
     const link = screen.getByRole('link', { name: 'Bids, current' })
-    expect(classesOf(link)).toContain('structure-size-medium')
+    expect(classesOf(link)).toContain('structure-size-md')
     expect(console.error).not.toHaveBeenCalled()
   })
   it.each([
@@ -576,7 +589,7 @@ describe('Structure with asChild', () => {
     'draws %s around what a function child returns, so a navigation link keeps its text',
     (_, slots, name) => {
       render(
-        <Structure asChild shape="wide" size="medium" {...slots}>
+        <Structure asChild shape="wide" size="md" {...slots}>
           <Nav href="/bids">{({ isActive }) => (isActive ? 'Bids, current' : 'Bids')}</Nav>
         </Structure>,
       )
@@ -591,12 +604,12 @@ describe('Structure with asChild', () => {
     'shapes the element a function child returns when a component merges its props into it, with %s',
     (_, slots, name, childSlots) => {
       render(
-        <Structure asChild shape="wide" size="medium" {...slots}>
+        <Structure asChild shape="wide" size="md" {...slots}>
           <SlotNav>{() => <a href="/bids">Bids</a>}</SlotNav>
         </Structure>,
       )
       const link = screen.getByRole('link', { name })
-      expect(classesOf(link)).toContain('structure-size-medium')
+      expect(classesOf(link)).toContain('structure-size-md')
       expect(link.getAttribute('data-slot')).toBe('structure')
       expect(childSlotsOf(link)).toEqual(childSlots)
       expect(console.error).not.toHaveBeenCalled()
@@ -609,7 +622,7 @@ describe('Structure with asChild', () => {
     'shapes the innermost element when a function child returns a part with asChild, with %s',
     (_, slots, name, childSlots) => {
       render(
-        <Structure asChild shape="wide" size="medium" {...slots}>
+        <Structure asChild shape="wide" size="md" {...slots}>
           <SlotNav>
             {() => (
               <Palette asChild color="main" variant="tinted">
@@ -621,7 +634,7 @@ describe('Structure with asChild', () => {
       )
       const link = screen.getByRole('link', { name })
       expect(classesOf(link)).toEqual(
-        expect.arrayContaining(['structure-size-medium', 'bg-(--palette-main-darker)']),
+        expect.arrayContaining(['structure-size-md', 'bg-(--palette-main-darker)']),
       )
       expect(childSlotsOf(link)).toEqual(childSlots)
       expect(console.error).not.toHaveBeenCalled()
@@ -631,7 +644,7 @@ describe('Structure with asChild', () => {
     'keeps the element a function child returns mounted when a component merges its props into it and a %s appears or goes',
     (slot) => {
       const fieldWith = (node: React.ReactNode) => (
-        <Structure asChild shape="wide" size="medium" {...{ [slot]: node }}>
+        <Structure asChild shape="wide" size="md" {...{ [slot]: node }}>
           <SlotNav>
             {() => (
               <label>
@@ -654,7 +667,7 @@ describe('Structure with asChild', () => {
   )
   it('lets a class on the element a function child returns replace its own of the same group', () => {
     render(
-      <Structure asChild shape="wide" size="medium">
+      <Structure asChild shape="wide" size="md">
         <SlotNav>
           {() => (
             <a href="/bids" className="hidden px-8">
@@ -665,7 +678,7 @@ describe('Structure with asChild', () => {
       </Structure>,
     )
     const classes = classesOf(screen.getByText('Bids'))
-    expect(classes).toEqual(expect.arrayContaining(['structure-size-medium', 'hidden', 'px-8']))
+    expect(classes).toEqual(expect.arrayContaining(['structure-size-md', 'hidden', 'px-8']))
     expect(classes).not.toContain('inline-flex')
     expect(classes).not.toContain('px-(--structure-px)')
     expect(console.error).not.toHaveBeenCalled()
@@ -677,12 +690,12 @@ describe('Structure with asChild', () => {
     'keeps what a component draws beside the result of its function child, an icon for instance, with %s',
     (_, slots, name, childSlots) => {
       render(
-        <Structure asChild shape="wide" size="medium" {...slots}>
+        <Structure asChild shape="wide" size="md" {...slots}>
           <IconNav>{() => <a href="/bids">Bids</a>}</IconNav>
         </Structure>,
       )
       const link = screen.getByRole('link', { name })
-      expect(classesOf(link)).toContain('structure-size-medium')
+      expect(classesOf(link)).toContain('structure-size-md')
       expect(childSlotsOf(link)).toEqual(childSlots)
       expect(console.error).not.toHaveBeenCalled()
     },
@@ -694,7 +707,7 @@ describe('Structure with asChild', () => {
     'draws nothing when a function child returns nothing to a component that merges its props into it, with %s',
     (_, slots) => {
       const { container } = render(
-        <Structure asChild shape="wide" size="medium" {...slots}>
+        <Structure asChild shape="wide" size="md" {...slots}>
           <SlotNav>{() => null}</SlotNav>
         </Structure>,
       )
@@ -706,7 +719,7 @@ describe('Structure with asChild', () => {
     const outer = createRef<HTMLButtonElement>()
     const inner = createRef<HTMLAnchorElement>()
     render(
-      <Structure asChild ref={outer} shape="wide" size="medium" leftSlot="A">
+      <Structure asChild ref={outer} shape="wide" size="md" leftSlot="A">
         <a href="#lot-12" ref={inner}>
           Lot 12
         </a>
@@ -718,7 +731,7 @@ describe('Structure with asChild', () => {
   it('refuses a child that is no element by name, rather than dropping its slots', () => {
     expect(() =>
       render(
-        <Structure asChild shape="wide" size="medium" leftSlot="A">
+        <Structure asChild shape="wide" size="md" leftSlot="A">
           Lot 12
         </Structure>,
       ),

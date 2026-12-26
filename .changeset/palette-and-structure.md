@@ -5,7 +5,7 @@
 Add the `Palette` and the `Structure`, which stand beside the `Typography` as the three parts a product composes with `asChild`. No prop of the three has a default: an absent, `null` or `undefined` one sets no class.
 
 - `Palette` paints. `color` is `main`, `accent`, `success`, `warning` or `error`, and `variant` is `layered`, `elevated`, `filled`, `outlined`, `tinted` or `flattened`, each with its tones for the dark and the light scheme. `responsive` turns on the hover, pressed, focus and disabled states, and `stateful` names the one attribute pair, such as `{ aria: { selected: true } }`, under which the element takes the `filled` paint.
-- `Structure` shapes. `shape` is `square`, `wide` or `standard`, `size` is `small`, `medium` or `large` (24, 40 and 64), and `align` places the content between `leftSlot` and `rightSlot`. A nested one takes its radius from the one around it.
+- `Structure` shapes. `shape` is `square`, `wide` or `standard`, `size` is `sm`, `md` or `lg` (24, 40 and 64), and `align` places the content between `leftSlot` and `rightSlot`. A nested one takes its radius from the one around it.
 
 A chip, an input and a bar are compositions of the three, and the Storybook shows each one.
 

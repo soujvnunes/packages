@@ -10,8 +10,8 @@ import { Structure } from './Structure'
 const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
   <Palette asChild responsive color="main" variant="flattened">
-    <Structure shape="square" size="medium" aria-label="Close">
-      <Icon iconNode={CROSS} size="control" />
+    <Structure shape="square" size="md" aria-label="Close">
+      <Icon iconNode={CROSS} />
     </Structure>
   </Palette>
 )
@@ -40,13 +40,13 @@ export const Default: Story = {
         <DialogTitle>Place a bid on lot 12</DialogTitle>
         <DialogDescription>Bids on the Fusca 1973 close at 20h.</DialogDescription>
         <Palette asChild responsive color="main" variant="filled">
-          <Structure shape="wide" size="small" align="center" className="text-label uppercase">
+          <Structure shape="wide" size="sm" align="center" className="text-label uppercase">
             Confirm
           </Structure>
         </Palette>
         <div>
           <Palette asChild responsive color="main" variant="flattened">
-            <Structure shape="wide" size="small" className="text-label uppercase">
+            <Structure shape="wide" size="sm" className="text-label uppercase">
               Watch the lot
             </Structure>
           </Palette>

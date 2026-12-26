@@ -14,10 +14,10 @@ describe('SidebarTrigger', () => {
     expect(button.querySelector('[data-slot="icon"]')).not.toBeNull()
   })
   it.each([
-    [undefined, 'structure-size-medium'],
-    [null, 'structure-size-medium'],
-    ['large', 'structure-size-large'],
-  ] as const)('draws the size %s as %s, medium when the caller names none', (size, name) => {
+    [undefined, 'structure-size-md'],
+    [null, 'structure-size-md'],
+    ['lg', 'structure-size-lg'],
+  ] as const)('draws the size %s as %s, md when the caller names none', (size, name) => {
     render(<SidebarTrigger aria-label="Menu" size={size} />)
     expect(screen.getByRole('button').classList.contains(name)).toBe(true)
   })

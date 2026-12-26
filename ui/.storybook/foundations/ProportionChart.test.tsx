@@ -27,22 +27,22 @@ describe('ProportionChart', () => {
   })
   it('derives the values the design states at the default bases of 40 and 20', () => {
     render(<ProportionChart />)
-    expect(rowOf(40, 'small')).toEqual(['24', '12', '6', '4', '8', '12', '4'])
-    expect(rowOf(40, 'medium')).toEqual(['40', '20', '10', '8', '12', '20', '8'])
-    expect(rowOf(40, 'large')).toEqual(['64', '32', '16', '12', '16', '32', '16'])
+    expect(rowOf(40, 'sm')).toEqual(['24', '12', '6', '4', '8', '12', '4'])
+    expect(rowOf(40, 'md')).toEqual(['40', '20', '10', '8', '12', '20', '8'])
+    expect(rowOf(40, 'lg')).toEqual(['64', '32', '16', '12', '16', '32', '16'])
   })
-  it('rounds small and large down to the ladder, so 48 gives 28 and 76', () => {
+  it('rounds sm and lg down to the ladder, so 48 gives 28 and 76', () => {
     render(<ProportionChart />)
-    expect(rowOf(48, 'small')[0]).toBe('28')
-    expect(rowOf(48, 'large')[0]).toBe('76')
+    expect(rowOf(48, 'sm')[0]).toBe('28')
+    expect(rowOf(48, 'lg')[0]).toBe('76')
   })
   it('keeps the quarter exact off the ladder, so a 44 base pads a slot side by 11', () => {
     render(<ProportionChart />)
-    expect(rowOf(44, 'medium')[2]).toBe('11')
+    expect(rowOf(44, 'md')[2]).toBe('11')
   })
   it('keeps the radius of each size at every height base, since the radius has a base of its own', () => {
     render(<ProportionChart />)
-    for (const [size, radius] of Object.entries({ small: '12', medium: '20', large: '32' })) {
+    for (const [size, radius] of Object.entries({ sm: '12', md: '20', lg: '32' })) {
       expect(rowOf(40, size)[5]).toBe(radius)
       expect(rowOf(60, size)[5]).toBe(radius)
     }

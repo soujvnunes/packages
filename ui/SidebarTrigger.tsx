@@ -19,6 +19,6 @@ export const SidebarTrigger = ({
     variant="flattened"
     data-slot={dataSlot}
     className={cn(sidebarTriggerVariants(), className)}>
-    <Structure {...rest} shape="square" size={size ?? 'medium'} />
+    <Structure {...rest} shape="square" size={size ?? 'md'} />
   </Palette>
 )

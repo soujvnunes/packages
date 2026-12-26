@@ -1,9 +1,9 @@
 import { cva } from 'class-variance-authority'
 import { cn } from '../../cn'
 const SIZE_UTILITIES = {
-  small: 'structure-size-small',
-  medium: 'structure-size-medium',
-  large: 'structure-size-large',
+  sm: 'structure-size-sm',
+  md: 'structure-size-md',
+  lg: 'structure-size-lg',
 } as const
 export type Size = keyof typeof SIZE_UTILITIES
 const sizedVariants = cva(

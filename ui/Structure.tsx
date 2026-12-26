@@ -5,7 +5,7 @@ import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
 import { rendersNothing } from './rendersNothing.js'
 export const STRUCTURE_SHAPES = ['square', 'wide', 'standard'] as const
-export const STRUCTURE_SIZES = ['small', 'medium', 'large'] as const
+export const STRUCTURE_SIZES = ['sm', 'md', 'lg'] as const
 export const STRUCTURE_ALIGNS = ['left', 'center', 'right'] as const
 export type StructureShape = (typeof STRUCTURE_SHAPES)[number]
 export type StructureSize = (typeof STRUCTURE_SIZES)[number]
@@ -30,11 +30,7 @@ const structureVariants = cva('', {
       wide: '',
       standard: 'standard-parent flex-col items-start text-start',
     },
-    size: {
-      small: 'structure-size-small',
-      medium: 'structure-size-medium',
-      large: 'structure-size-large',
-    },
+    size: { sm: 'structure-size-sm', md: 'structure-size-md', lg: 'structure-size-lg' },
     align: { left: '', center: '', right: '' },
     filled: { none: '', left: '', right: '', both: '' },
     centred: { true: '', false: '' },
@@ -83,7 +79,10 @@ const structureVariants = cva('', {
   ],
 })
 const twinVariants = cva('invisible', {
-  variants: { side: { left: 'order-first me-auto shrink-0', right: '' } },
+  variants: {
+    side: { left: 'order-first me-auto shrink-0', right: '' },
+    single: { true: 'slots-parent', false: '' },
+  },
 })
 const StructureSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Structure')
 const StructureSlottable = createSlottable('Structure')
@@ -96,7 +95,11 @@ const Side = ({ side, node }: SideProps) =>
   isElement(node) ? node : <span data-slot={`${side}-slot`}>{node}</span>
 const EmptySide = ({ side, centred, node }: SideProps & { centred: boolean }) =>
   centred ? (
-    <fieldset data-slot={`${side}-slot`} disabled aria-hidden className={twinVariants({ side })}>
+    <fieldset
+      data-slot={`${side}-slot`}
+      disabled
+      aria-hidden
+      className={twinVariants({ side, single: isElement(node) })}>
       {copyOf(node)}
     </fieldset>
   ) : (

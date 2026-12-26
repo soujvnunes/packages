@@ -27,7 +27,7 @@ export const SidebarMenuButton = ({
     <Structure
       {...rest}
       shape="wide"
-      size={size ?? 'medium'}
+      size={size ?? 'md'}
       aria-current={isActive ? 'page' : ariaCurrent}
     />
   </Palette>

@@ -24,7 +24,7 @@ const POINTER_AND_FOCUS = [
 ]
 const CLOSE_CLASSES = ['sticky', 'top-0', 'order-first', 'self-end']
 const CLOSE_PROPERTIES = /^(static|relative|absolute|fixed|sticky|top-.+|order-.+|self-.+|bg-.+)$/
-const closeButton = <Structure shape="square" size="medium" aria-label="Close" />
+const closeButton = <Structure shape="square" size="md" aria-label="Close" />
 const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>> = {}) => {
   const onOpenChange = vi.fn()
   render(
@@ -32,7 +32,7 @@ const renderContent = (props: Partial<React.ComponentProps<typeof DialogContent>
       <DialogContent {...props}>
         <DialogTitle>Place a bid</DialogTitle>
         <DialogDescription>Bids close at 20h.</DialogDescription>
-        <Structure shape="wide" size="medium">
+        <Structure shape="wide" size="md">
           Confirm
         </Structure>
       </DialogContent>
@@ -121,7 +121,7 @@ describe('DialogContent', () => {
     expect(screen.getByRole('button', { name: 'Close' }).getAttribute('data-slot')).toBe('dialog-close')
     cleanup()
     renderContent({
-      close: <Structure shape="square" size="medium" aria-label="Close" data-slot="lot-close" />,
+      close: <Structure shape="square" size="md" aria-label="Close" data-slot="lot-close" />,
     })
     expect(screen.getByRole('button', { name: 'Close' }).getAttribute('data-slot')).toBe('lot-close')
   })

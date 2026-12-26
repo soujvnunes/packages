@@ -15,7 +15,7 @@ import { Palette, Structure, Typography } from '@soujvnunes/ui'
 
 export const PlaceBid = () => (
   <Palette asChild responsive color="main" variant="filled">
-    <Structure shape="wide" size="medium">
+    <Structure shape="wide" size="md">
       <Typography asChild variant="label">
         <span>Place a bid</span>
       </Typography>
@@ -49,11 +49,11 @@ The product then sets one base colour per role, the height base and the radius b
 
 Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the Palette paints them. The colour classes of the theme are the five roles, `neutral` and their alpha steps (`bg-main`, `text-neutral-60`), `surface`, for a panel a product paints with no Palette, and `backdrop`, which the Dialog and the Sheet dim the page with. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
 
-A `medium` Structure is `--structure-height-base` high, and the `small` and `large` ones are 0.6 and 1.6 times that, rounded down to a multiple of 4. The radius takes the same two factors from `--structure-radius-base`, rounded up. Each derived value has a variable of its own, `--structure-<size>-<value>`, where the value is `height`, `px`, `slot-px`, `p`, `gap`, `icon-size` or `radius`. A product changes a base and leaves the rest to follow, or sets one of them in a plain `:root` block, never in `@theme`:
+An `md` Structure is `--structure-height-base` high, and the `sm` and `lg` ones are 0.6 and 1.6 times that, rounded down to a multiple of 4. The radius takes the same two factors from `--structure-radius-base`, rounded up. Each derived value has a variable of its own, `--structure-<size>-<value>`, where the value is `height`, `px`, `slot-px`, `p`, `gap`, `icon-size` or `radius`. A product changes a base and leaves the rest to follow, or sets one of them in a plain `:root` block, never in `@theme`:
 
 ```css
 :root {
-  --structure-large-radius: 1.5rem;
+  --structure-lg-radius: 1.5rem;
 }
 ```
 
@@ -80,15 +80,23 @@ Every root carries `data-slot="<name>"`, and `className` merges after the compon
 
 ### Icon
 
-An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is a multiple of 4 from 4 to 96, `24` by default, or `control`, which follows the icon box of the Structure around it. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
+An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is `xs`, `sm`, `md`, `lg` or `xl` (`ICON_SIZES`), and each one is the line height of the Typography variants below, so it grows at the breakpoint where they do. An icon with no `size` that is a direct child or a slot of a Structure takes the icon box of that Structure, and anywhere else it is as tall as one line of the text it sits in. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
 
 ```tsx
 import { Icon, type IconNode } from '@soujvnunes/ui'
 
 const CHECK: IconNode = [['path', { d: 'M20 6 9 17l-5-5', key: 'check' }]]
 
-export const Done = () => <Icon iconNode={CHECK} size={16} aria-label="Done" />
+export const Done = () => <Icon iconNode={CHECK} size="xs" aria-label="Done" />
 ```
+
+| `size` | Line height           | Variants                  |
+| ------ | --------------------- | ------------------------- |
+| `xs`   | 16                    | `footnote`, `label`       |
+| `sm`   | 20                    | `legend`, `body`, `title` |
+| `md`   | 24, and 36 from 64rem | `heading`                 |
+| `lg`   | 40, and 56 from 64rem | `headline`                |
+| `xl`   | 64, and 88 from 64rem | `display`                 |
 
 ### Typography
 
@@ -154,16 +162,16 @@ A `button` that shapes. Its props are the native ones and:
 | Prop | Values | What it sets |
 | --- | --- | --- |
 | `shape` | `square`, `wide`, `standard` (`STRUCTURE_SHAPES`) | a width equal to the height, an inline padding of half the height, or a padding on both axes with a height that hugs the content |
-| `size` | `small`, `medium`, `large` (`STRUCTURE_SIZES`) | 24, 40 or 64, and the padding, the gap, the icon box and the radius that follow |
+| `size` | `sm`, `md`, `lg` (`STRUCTURE_SIZES`) | 24, 40 or 64, and the padding, the gap, the icon box and the radius that follow |
 | `align` | `left`, `center`, `right` (`STRUCTURE_ALIGNS`) | the place of the content between the slots, `left` when absent |
 | `leftSlot`, `rightSlot` | any node | an item at each side of the content |
 | `asChild` | `true` | the class, the attributes and the slots go to the child |
 
 No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
 
-A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` at the `control` size takes the icon box of the Structure around it, 12, 20 or 32.
+A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` with no `size`, as a direct child or a slot, takes the icon box of the Structure, 12, 20 or 32, and a `size` it is given wins.
 
-The parts compose in any order, and the slots always land in the innermost element. An input is the `medium` Structure around a `label`:
+The parts compose in any order, and the slots always land in the innermost element. An input is the `md` Structure around a `label`:
 
 ```tsx
 import { Icon, Palette, Structure, type IconNode } from '@soujvnunes/ui'
@@ -173,7 +181,7 @@ const SEARCH: IconNode = [
 ]
 
 export const Search = () => (
-  <Structure asChild shape="wide" size="medium" leftSlot={<Icon iconNode={SEARCH} size="control" />}>
+  <Structure asChild shape="wide" size="md" leftSlot={<Icon iconNode={SEARCH} />}>
     <Palette asChild responsive color="main" variant="outlined">
       <label className="w-full cursor-text has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-main-60">
         <input aria-label="Search the lots" className="w-full text-body outline-none" />
@@ -183,9 +191,9 @@ export const Search = () => (
 )
 ```
 
-A `label` never matches `:focus-visible` or `:disabled`, so an input reads both from the control inside it, as above. A chip is the `small` Structure around a `span`, and a bar the `large` one around a `div`.
+A `label` never matches `:focus-visible` or `:disabled`, so an input reads both from the control inside it, as above. A chip is the `sm` Structure around a `span`, and a bar the `lg` one around a `div`.
 
-A Structure hands its radius down to its direct children, so an inner corner follows the outer one: a `medium` Structure inside a `large` one takes 20, a `small` one inside a `medium` one takes 12, and a child of a `standard` one takes its radius minus its padding.
+A Structure hands its radius down to its direct children, so an inner corner follows the outer one: an `md` Structure inside an `lg` one takes 20, an `sm` one inside an `md` one takes 12, and a child of a `standard` one takes its radius minus its padding.
 
 ### Dialog and Sheet
 
@@ -254,8 +262,8 @@ const X: IconNode = [['path', { d: 'M18 6 6 18M6 6l12 12', key: 'x' }]]
 export const Lot = () => (
   <DialogContent
     close={
-      <Structure shape="square" size="medium" aria-label="Close">
-        <Icon iconNode={X} size="control" />
+      <Structure shape="square" size="md" aria-label="Close">
+        <Icon iconNode={X} />
       </Structure>
     }>
     <DialogTitle>Lot 12, Fusca 1973</DialogTitle>
@@ -284,7 +292,7 @@ A dialog always renders a `DialogTitle`, hidden with `className="sr-only"` when 
 
 A rail of eleven parts, none of which calls a hook or needs a provider: `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuLabel` and `SidebarTrigger`. `Sidebar` is an `aside` that takes its state from the product as `data-state`, `expanded` or `collapsed` (`SIDEBAR_STATES`). The rail is hidden below the `lg` switch, 304 wide from it, and 84 wide when collapsed, and it is an `elevated` Palette of `main`, as the Sheet is. The product stores the state, in a cookie for instance, and renders the attribute.
 
-`SidebarMenuButton` is the `wide` Structure across its row, and `SidebarTrigger` is the `square` one. A `flattened`, `responsive` Palette of `main` paints both. `isActive` on a menu button sets `aria-current="page"`, and while a button carries `aria-current` it takes the `filled` paint. Both take the props of the Structure but its `shape`, and the `medium` size when the caller names none. Every part takes `asChild`, and a `data-slot` the caller passes wins.
+`SidebarMenuButton` is the `wide` Structure across its row, and `SidebarTrigger` is the `square` one. A `flattened`, `responsive` Palette of `main` paints both. `isActive` on a menu button sets `aria-current="page"`, and while a button carries `aria-current` it takes the `filled` paint. Both take the props of the Structure but its `shape`, and the `md` size when the caller names none. Every part takes `asChild`, and a `data-slot` the caller passes wins.
 
 A `SidebarGroupLabel` hides when the rail is collapsed. A menu button keeps its text in a `SidebarMenuLabel`, and on a collapsed rail that label stays as the button's accessible name, read by a screen reader and not drawn, so the button shows its left slot alone, centred.
 
@@ -312,7 +320,7 @@ export const Rail = ({ state }: { state: SidebarState }) => (
         <SidebarGroupLabel>Auctions</SidebarGroupLabel>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton isActive leftSlot={<Icon iconNode={DOT} size="control" />}>
+            <SidebarMenuButton isActive leftSlot={<Icon iconNode={DOT} />}>
               <SidebarMenuLabel>Open lots</SidebarMenuLabel>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -37,13 +37,13 @@ describe('DialogClose', () => {
     inDialog(
       onOpenChange,
       <DialogClose asChild>
-        <Structure shape="wide" size="medium">
+        <Structure shape="wide" size="md">
           Cancel
         </Structure>
       </DialogClose>,
     )
     const close = screen.getByRole('button', { name: 'Cancel' })
-    expect(close.classList.contains('structure-size-medium')).toBe(true)
+    expect(close.classList.contains('structure-size-md')).toBe(true)
     await userEvent.click(close)
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })

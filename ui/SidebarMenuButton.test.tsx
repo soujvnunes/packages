@@ -34,9 +34,9 @@ describe('SidebarMenuButton', () => {
     )
     expect(button.classList.contains('inline-flex')).toBe(false)
   })
-  it.each([undefined, null])('takes the medium size when the caller names %s', (size) => {
+  it.each([undefined, null])('takes the md size when the caller names %s', (size) => {
     render(<SidebarMenuButton size={size}>Purchases</SidebarMenuButton>)
-    expect(screen.getByRole('button').classList.contains('structure-size-medium')).toBe(true)
+    expect(screen.getByRole('button').classList.contains('structure-size-md')).toBe(true)
   })
   it('lets a data-slot the caller passes win over its own', () => {
     render(<SidebarMenuButton data-slot="purchases">Purchases</SidebarMenuButton>)
@@ -121,14 +121,14 @@ describe('SidebarMenuButton', () => {
   it('passes the size and the slots on to the Structure', () => {
     render(
       <SidebarMenuButton
-        size="large"
+        size="lg"
         leftSlot={<Icon iconNode={DOT} aria-label="Left" />}
         rightSlot={<Icon iconNode={DOT} aria-label="Right" />}>
         <SidebarMenuLabel>Purchases</SidebarMenuLabel>
       </SidebarMenuButton>,
     )
     const button = screen.getByRole('button')
-    expect(button.classList.contains('structure-size-large')).toBe(true)
+    expect(button.classList.contains('structure-size-lg')).toBe(true)
     expect([...button.children].map((child) => child.getAttribute('data-slot'))).toEqual([
       'icon',
       'sidebar-menu-label',
@@ -142,7 +142,7 @@ describe('SidebarMenuButton', () => {
     const sizes = [...button.classList].filter((name) =>
       /^(structure-size-|(min-)?[hw]-\d|size-\d)/.test(name),
     )
-    expect(sizes).toEqual(['structure-size-medium'])
+    expect(sizes).toEqual(['structure-size-md'])
   })
   it('renders its child as the root under asChild, a link to the page for instance', () => {
     render(
