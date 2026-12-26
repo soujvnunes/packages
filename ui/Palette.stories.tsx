@@ -1,6 +1,13 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, within } from 'storybook/test'
-import { PALETTE_COLORS, PALETTE_VARIANTS, Palette } from './Palette'
+import { expect, userEvent, within } from 'storybook/test'
+import {
+  PALETTE_COLORS,
+  PALETTE_VARIANTS,
+  Palette,
+  type PaletteColor,
+  type PaletteVariant,
+} from './Palette'
 type PaletteMeta = Meta<typeof Palette>
 const meta = {
   title: 'Components/Palette',
@@ -96,31 +103,47 @@ export const Responsive: Story = {
     </div>
   ),
 }
+type ToggleCellProps = { color: PaletteColor; variant: PaletteVariant; startsPressed: boolean }
+const ToggleCell = ({ color, variant, startsPressed }: ToggleCellProps) => {
+  const [pressed, setPressed] = useState(startsPressed)
+  return (
+    <Palette
+      asChild
+      color={color}
+      variant={variant}
+      stateful={{ aria: { pressed: true } }}
+      className="rounded-12 p-12 text-legend">
+      <button type="button" aria-pressed={pressed} onClick={() => setPressed(!pressed)}>
+        {variant}, {pressed ? 'pressed' : 'at rest'}
+      </button>
+    </Palette>
+  )
+}
+const paintOf = (cell: Element) => {
+  const { backgroundColor, color } = getComputedStyle(cell)
+  return { backgroundColor, color }
+}
 export const Stateful: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A pressed cell takes the filled paint of its colour, so the filled variant reads the same at rest and pressed.',
+      },
+    },
+  },
   render: () => (
     <div className="flex flex-col gap-24">
       {PALETTE_COLORS.map((color) => (
-        <section key={color} aria-label={color} className="flex flex-wrap gap-12">
-          <Palette
-            data-testid={`${color}-filled`}
-            color={color}
-            variant="filled"
-            className="rounded-12 p-12 text-legend">
-            filled
-          </Palette>
-          {PALETTE_VARIANTS.map((variant) => (
-            <Palette
-              key={variant}
-              asChild
-              color={color}
-              variant={variant}
-              stateful={{ aria: { pressed: true } }}
-              className="rounded-12 p-12 text-legend">
-              <button type="button" aria-pressed>
-                {variant}, pressed
-              </button>
-            </Palette>
-          ))}
+        <section key={color} aria-label={color}>
+          <ul className="grid gap-12 lg:grid-cols-3">
+            {PALETTE_VARIANTS.map((variant) => (
+              <li key={variant} data-testid={`${color}-${variant}`} className="grid grid-cols-2 gap-4">
+                <ToggleCell color={color} variant={variant} startsPressed={false} />
+                <ToggleCell color={color} variant={variant} startsPressed />
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
     </div>
@@ -128,14 +151,29 @@ export const Stateful: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     for (const color of PALETTE_COLORS) {
-      const filled = getComputedStyle(canvas.getByTestId(`${color}-filled`))
-      const pressed = within(canvas.getByRole('region', { name: color })).getAllByRole('button', {
-        pressed: true,
-      })
-      await expect(pressed).toHaveLength(PALETTE_VARIANTS.length)
-      for (const button of pressed) {
-        await expect(getComputedStyle(button).backgroundColor).toBe(filled.backgroundColor)
-        await expect(getComputedStyle(button).color).toBe(filled.color)
+      const cellsOf = (variant: PaletteVariant) => {
+        const pair = within(canvas.getByTestId(`${color}-${variant}`))
+        const [atRest, carried] = pair.getAllByRole('button')
+        if (!atRest || !carried) throw new Error(`The ${variant} pair of ${color} is missing.`)
+        return { atRest, carried }
+      }
+      const filled = paintOf(cellsOf('filled').carried)
+      for (const variant of PALETTE_VARIANTS) {
+        const { atRest, carried } = cellsOf(variant)
+        const rest = paintOf(atRest)
+        await expect(atRest).toHaveAttribute('aria-pressed', 'false')
+        await expect(carried).toHaveAttribute('aria-pressed', 'true')
+        await expect(paintOf(carried)).toEqual(filled)
+        await expect(rest.backgroundColor === filled.backgroundColor).toBe(variant === 'filled')
+        await userEvent.click(atRest)
+        await userEvent.click(carried)
+        await expect(atRest).toHaveAttribute('aria-pressed', 'true')
+        await expect(carried).toHaveAttribute('aria-pressed', 'false')
+        await expect(paintOf(atRest)).toEqual(filled)
+        await expect(paintOf(carried)).toEqual(rest)
+        await userEvent.click(atRest)
+        await userEvent.click(carried)
+        carried.blur()
       }
     }
   },
