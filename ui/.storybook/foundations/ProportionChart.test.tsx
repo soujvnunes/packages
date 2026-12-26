@@ -27,9 +27,9 @@ describe('ProportionChart', () => {
   })
   it('derives the values the design states at the default bases of 40 and 20', () => {
     render(<ProportionChart />)
-    expect(rowOf(40, 'sm')).toEqual(['24', '12', '6', '4', '8', '12', '4'])
-    expect(rowOf(40, 'md')).toEqual(['40', '20', '10', '8', '12', '20', '8'])
-    expect(rowOf(40, 'lg')).toEqual(['64', '32', '16', '12', '16', '32', '16'])
+    expect(rowOf(40, 'sm')).toEqual(['24', '12', '6', '4', '8', '12', '12', '4'])
+    expect(rowOf(40, 'md')).toEqual(['40', '20', '10', '8', '12', '20', '16', '4'])
+    expect(rowOf(40, 'lg')).toEqual(['64', '32', '16', '12', '16', '32', '24', '8'])
   })
   it('rounds sm and lg down to the ladder, so 48 gives 28 and 76', () => {
     render(<ProportionChart />)

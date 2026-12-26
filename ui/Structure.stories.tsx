@@ -13,6 +13,7 @@ const SEARCH: IconNode = [
 ]
 const HEIGHTS = { sm: 24, md: 40, lg: 64 } as const
 const RADII = { sm: 12, md: 20, lg: 32 } as const
+const STANDARD_RADII = { sm: 12, md: 16, lg: 24 } as const
 const pixels = (value: number) => `${value}px`
 const openMenu = fn()
 type StructureMeta = Meta<typeof Structure>
@@ -104,9 +105,10 @@ export const Default: Story = {
       await expect(square.width).toBe(square.height)
       await expect(wide.height).toBe(pixels(HEIGHTS[size]))
       await expect(wide.paddingLeft).toBe(pixels(HEIGHTS[size] / 2))
-      for (const { borderTopLeftRadius } of [square, wide, standard]) {
+      for (const { borderTopLeftRadius } of [square, wide]) {
         await expect(borderTopLeftRadius).toBe(pixels(RADII[size]))
       }
+      await expect(standard.borderTopLeftRadius).toBe(pixels(STANDARD_RADII[size]))
     }
   },
 }

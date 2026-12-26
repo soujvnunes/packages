@@ -21,6 +21,7 @@ For a size of height `h`, rounding down or up to a multiple of 4:
 - **Gap:** a fifth of the height, rounded down, and never under 4.
 - **Square shape:** the width equals the height, with no padding.
 - **Standard shape padding,** on every side: the gap plus 4. Its height hugs the content.
+- **Standard shape radius:** three quarters of the radius of its size, rounded up, so 12, 16 and 24 at the default radius base. The square and wide shapes draw the radius of the size itself.
 
 Every derived value is a default with a variable of its own, so a theme changes a base and nothing else. Text is a type variant, never derived: a chip or a button takes `text-label` at every size.
 
@@ -32,7 +33,7 @@ Each table below derives the three sizes of one height base, at the default radi
 
 ## Nesting
 
-A `square` or a `wide` Structure publishes its radius and its height, and a nested child subtracts from that radius the smaller of half the height difference and a quarter of the parent's height, never below zero. A container with no height, the `standard` shape or a dialog, publishes its radius minus its padding.
+A `square` or a `wide` Structure publishes its radius and its height, and a nested child subtracts from that radius the smaller of half the height difference and a quarter of the parent's height, never below zero. A container with no height, the `standard` shape or a dialog, publishes its radius minus its padding: a `standard` one publishes 4 at `sm` and `md` and 8 at `lg`, at the default bases.
 
 - A **close** child attached to the parent's edge shares the parent's own radius on the touching side.
 - An **outside** sibling keeps the default radius of its size.

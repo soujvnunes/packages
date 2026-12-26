@@ -49,7 +49,7 @@ The product then sets one base colour per role, the height base and the radius b
 
 Each base gives three light and three dark tones, mixed in sRGB with white and black at `--palette-mix-<tone>`, and the Palette paints them. The colour classes of the theme are the five roles, `neutral` and their alpha steps (`bg-main`, `text-neutral-60`), `surface`, for a panel a product paints with no Palette, and `backdrop`, which the Dialog and the Sheet dim the page with. Dark is the default, and the light values apply under `prefers-color-scheme: light`. The theme also sets the one-pixel spacing base, the one breakpoint at 64rem, the radius steps from 4 to 48 and the eight type variants, three of which grow at the breakpoint.
 
-An `md` Structure is `--structure-height-base` high, and the `sm` and `lg` ones are 0.6 and 1.6 times that, rounded down to a multiple of 4. The radius takes the same two factors from `--structure-radius-base`, rounded up. Each derived value has a variable of its own, `--structure-<size>-<value>`, where the value is `height`, `px`, `slot-px`, `p`, `gap`, `icon-size` or `radius`. A product changes a base and leaves the rest to follow, or sets one of them in a plain `:root` block, never in `@theme`:
+An `md` Structure is `--structure-height-base` high, and the `sm` and `lg` ones are 0.6 and 1.6 times that, rounded down to a multiple of 4. The radius takes the same two factors from `--structure-radius-base`, rounded up, and the `standard` shape draws three quarters of the radius of its size, rounded up too. Each derived value has a variable of its own, `--structure-<size>-<value>`, where the value is `height`, `px`, `slot-px`, `p`, `gap`, `icon-size`, `radius` or `standard-radius`. The `standard` radius follows the `radius` of its size when a product sets that one alone. A product changes a base and leaves the rest to follow, or sets one of them in a plain `:root` block, never in `@theme`:
 
 ```css
 :root {
@@ -167,6 +167,8 @@ A `button` that shapes. Its props are the native ones and:
 | `leftSlot`, `rightSlot` | any node | an item at each side of the content |
 | `asChild` | `true` | the class, the attributes and the slots go to the child |
 
+At the default base the `square` and `wide` shapes draw a radius of 12, 20 and 32 at `sm`, `md` and `lg`, and the `standard` shape 12, 16 and 24.
+
 No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
 
 A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` with no `size`, as a direct child or a slot, takes the icon box of the Structure, 12, 20 or 32, and a `size` it is given wins.
@@ -193,7 +195,7 @@ export const Search = () => (
 
 A `label` never matches `:focus-visible` or `:disabled`, so an input reads both from the control inside it, as above. A chip is the `sm` Structure around a `span`, and a bar the `lg` one around a `div`.
 
-A Structure hands its radius down to its direct children, so an inner corner follows the outer one: an `md` Structure inside an `lg` one takes 20, an `sm` one inside an `md` one takes 12, and a child of a `standard` one takes its radius minus its padding.
+A Structure hands its radius down to its direct children, so an inner corner follows the outer one: an `md` Structure inside an `lg` one takes 20, an `sm` one inside an `md` one takes 12, and a child of a `standard` one takes its radius minus its padding, 4 inside an `md` one and 8 inside an `lg` one.
 
 ### Dialog and Sheet
 

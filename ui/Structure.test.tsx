@@ -8,9 +8,29 @@ import { STRUCTURE_ALIGNS, STRUCTURE_SHAPES, STRUCTURE_SIZES, Structure } from '
 import { Typography } from './Typography'
 const PLUS: IconNode = [['path', { d: 'M12 5v14M5 12h14', key: 'plus' }]]
 const SHAPE_CLASSES = {
-  square: ['inline-flex', 'items-center', 'justify-center', 'shrink-0', 'size-(--structure-height)'],
-  wide: ['inline-flex', 'items-center', 'min-h-(--structure-height)', 'px-(--structure-px)'],
-  standard: ['inline-flex', 'flex-col', 'items-start', 'text-start', 'p-(--structure-p)'],
+  square: [
+    'inline-flex',
+    'items-center',
+    'justify-center',
+    'shrink-0',
+    'size-(--structure-height)',
+    'rounded-(--structure-radius)',
+  ],
+  wide: [
+    'inline-flex',
+    'items-center',
+    'min-h-(--structure-height)',
+    'px-(--structure-px)',
+    'rounded-(--structure-radius)',
+  ],
+  standard: [
+    'inline-flex',
+    'flex-col',
+    'items-start',
+    'text-start',
+    'p-(--structure-p)',
+    'rounded-(--structure-standard-radius)',
+  ],
 } as const
 const PUBLISHERS = {
   square: 'structure-parent',
@@ -94,7 +114,6 @@ describe('Structure', () => {
           PUBLISHERS[shape],
           `structure-size-${size}`,
           'gap-(--structure-gap)',
-          'rounded-(--structure-radius)',
         ].sort(),
       )
     },

@@ -17,6 +17,7 @@ const sizesOf = (base: number) => ({
 const derive = ({ height, radius }: { height: number; radius: number }) => {
   const gap = Math.max(STEP, down(height / 5))
   const padding = gap + STEP
+  const standardRadius = up((radius * 3) / 4)
   return {
     height,
     inline: down(height / 2),
@@ -24,7 +25,8 @@ const derive = ({ height, radius }: { height: number; radius: number }) => {
     gap,
     padding,
     radius,
-    inner: Math.max(0, radius - padding),
+    standardRadius,
+    inner: Math.max(0, standardRadius - padding),
   }
 }
 const COLUMNS = {
@@ -34,6 +36,7 @@ const COLUMNS = {
   gap: 'Gap',
   padding: 'Standard padding',
   radius: 'Radius',
+  standardRadius: 'Standard radius',
   inner: 'Radius inside standard',
 } as const
 const COLUMN_KEYS = Object.keys(COLUMNS) as readonly (keyof typeof COLUMNS)[]

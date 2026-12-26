@@ -38,11 +38,8 @@ const structureVariants = cva('', {
   compoundVariants: [
     { shape: EVERY_SHAPE, className: 'inline-flex' },
     { shape: ['square', 'wide'], className: 'structure-parent items-center' },
-    {
-      shape: EVERY_SHAPE,
-      size: EVERY_SIZE,
-      className: 'gap-(--structure-gap) rounded-(--structure-radius)',
-    },
+    { shape: EVERY_SHAPE, size: EVERY_SIZE, className: 'gap-(--structure-gap)' },
+    { shape: ['square', 'wide'], size: EVERY_SIZE, className: 'rounded-(--structure-radius)' },
     { shape: 'square', size: EVERY_SIZE, className: 'size-(--structure-height)' },
     { shape: 'wide', size: EVERY_SIZE, className: 'min-h-(--structure-height)' },
     { shape: 'wide', size: EVERY_SIZE, filled: 'none', className: 'px-(--structure-px)' },
@@ -61,7 +58,11 @@ const structureVariants = cva('', {
       centred: false,
       className: 'pe-(--structure-px)',
     },
-    { shape: 'standard', size: EVERY_SIZE, className: 'p-(--structure-p)' },
+    {
+      shape: 'standard',
+      size: EVERY_SIZE,
+      className: 'rounded-(--structure-standard-radius) p-(--structure-p)',
+    },
     { shape: ['square', 'wide'], align: 'left', className: 'justify-start' },
     { shape: ['square', 'wide'], align: 'center', className: 'justify-center' },
     { shape: ['square', 'wide'], align: 'right', className: 'justify-end' },
