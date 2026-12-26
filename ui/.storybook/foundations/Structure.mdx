@@ -1,0 +1,142 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import * as StructureStories from '../../Structure.stories'
+import { AlignedRows } from './AlignedRows'
+import * as FoundationsStories from './Structure.stories'
+
+<Meta of={FoundationsStories} />
+
+# Structure
+
+A Structure gives an element its height, its padding, its corners and the place of what it holds. It sets no colour and no type, so put a [Palette](?path=/docs/foundations-palette--docs) and a [Typography](?path=/docs/foundations-typography--docs) beside it:
+
+```tsx
+import { Palette, Structure, Typography } from '@soujvnunes/ui'
+
+export const PlaceBid = () => (
+  <Palette asChild responsive color="main" variant="filled">
+    <Structure shape="wide" size="md">
+      <Typography asChild variant="label">
+        <span>Place a bid</span>
+      </Typography>
+    </Structure>
+  </Palette>
+)
+```
+
+It renders a `button`. With `asChild` it shapes the element you put inside it, such as a `label`, an `a` or a `header`.
+
+## Shapes and sizes
+
+`shape` says what the element is, and `size` says how big it is. In a `square` or a `wide` one, `sm` is 24 high, `md` is 40 and `lg` is 64. A `standard` one is as high as its content, and its size sets the padding and the corners.
+
+<Story of={FoundationsStories.Shapes} />
+
+Start with `md` for a button or an input, take `sm` for a chip and `lg` for a bar. Add `w-full` where the element fills its row.
+
+## Slots and align
+
+`leftSlot` and `rightSlot` hold an item at each side, such as an icon, a chip or another button. `align` places the content between them, at the left when you leave it out.
+
+<AlignedRows />
+
+One slot is enough, and centred content stays in the middle with one or with two. In a `standard` Structure the slots share a row above the content.
+
+## A Structure inside another
+
+Leave `size` out and a Structure takes the size below the one around it: `md` inside an `lg` one, `sm` inside an `md` one. In each drawing only the outer one names a size, and the numbers are the heights from the outside in. The first drawing is the theme as it comes, and the other two change it, as the section on the two bases says.
+
+<Story of={FoundationsStories.NestedSizes} />
+
+Its corners follow the ones around it too, so an element inside another needs no radius class. Here the numbers are the outer corner, then the inner one:
+
+<Story of={FoundationsStories.NestedRadius} />
+
+Both work for a direct child and for a slot. Under a plain element, or inside an `sm` Structure, name the `size`.
+
+## The two bases
+
+`--structure-height-base` and `--structure-radius-base` scale every Structure of your product at once, and [Theme](?path=/docs/foundations-theme--docs) says how to set them. These are the same elements with the bases at 48 and 24:
+
+<Story of={FoundationsStories.NestedRadiusAtBase48} />
+
+One size can also have a value of its own. The last drawing of the sizes above sets `--structure-md-height` to 44, and every `md` follows it.
+
+## Use cases
+
+`SEARCH` and `X` in the code below are icon nodes, which the [Icon](?path=/docs/foundations-icon--docs) page shows how to write.
+
+### A chip
+
+An `sm` Structure around a `span`, tinted by its Palette:
+
+```tsx
+<Structure asChild shape="wide" size="sm">
+  <Palette asChild color="accent" variant="tinted">
+    <Typography asChild variant="label">
+      <span>New</span>
+    </Typography>
+  </Palette>
+</Structure>
+```
+
+<Story of={StructureStories.Chip} />
+
+### An input
+
+An `md` Structure around a `label` that holds the `input`, with an icon or a chip in its slots. The focus ring and the disabled look come from the `input` inside, through `has-`:
+
+```tsx
+<Structure asChild shape="wide" size="md" leftSlot={<Icon iconNode={SEARCH} />}>
+  <Palette asChild responsive color="main" variant="outlined">
+    <label className="w-full cursor-text has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-main-60">
+      <input aria-label="Search the lots" className="w-full text-body outline-none" />
+    </label>
+  </Palette>
+</Structure>
+```
+
+<Story of={StructureStories.Input} />
+
+### A bar
+
+An `lg` Structure around a `div`, with a button in each slot and the title between them:
+
+```tsx
+<Structure asChild shape="wide" size="lg" leftSlot={<OpenMenu />} rightSlot={<Search />}>
+  <Palette asChild color="main" variant="elevated">
+    <div className="w-full">
+      <Typography asChild variant="title">
+        <h1>Open lots</h1>
+      </Typography>
+    </div>
+  </Palette>
+</Structure>
+```
+
+<Story of={StructureStories.Bar} />
+
+### A dialog header
+
+A `wide` Structure around the title, with a `square` one in its `rightSlot` around the icon that closes the dialog. The square names no size and takes `md`:
+
+```tsx
+<Structure
+  asChild
+  shape="wide"
+  size="lg"
+  rightSlot={
+    <Palette asChild responsive color="main" variant="flattened">
+      <Structure shape="square" aria-label="Close" onClick={close}>
+        <Icon iconNode={X} />
+      </Structure>
+    </Palette>
+  }>
+  <header className="w-full">
+    <Typography asChild variant="title">
+      <h2>Place a bid</h2>
+    </Typography>
+  </header>
+</Structure>
+```
+
+<Story of={FoundationsStories.DialogHeader} />

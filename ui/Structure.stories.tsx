@@ -260,8 +260,8 @@ export const Bar: Story = {
       rightSlot={<BarAction iconNode={SEARCH} aria-label="Search the lots" />}>
       <Palette asChild color="main" variant="elevated">
         <div data-testid="bar" className="w-full">
-          <Typography asChild variant="title">
-            <h1 className="min-w-0 truncate">Closing today</h1>
+          <Typography variant="title" className="min-w-0 truncate">
+            Open lots
           </Typography>
         </div>
       </Palette>
