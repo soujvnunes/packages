@@ -1,12 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Palette } from '../../Palette'
-interface TypeSpecimenProps {
-  children: React.ReactNode
-  className?: string
-  style?: React.CSSProperties
-}
+import { Typography } from '../../Typography'
+type TypeSpecimenProps = Pick<React.ComponentProps<typeof Typography>, 'variant' | 'style' | 'children'>
 const pixelsOf = (value: string) => Math.round(Number.parseFloat(value))
-export const TypeSpecimen = ({ children, className, style }: TypeSpecimenProps) => {
+export const TypeSpecimen = ({ children, variant, style }: TypeSpecimenProps) => {
   const sample = useRef<HTMLParagraphElement>(null)
   const [metrics, setMetrics] = useState('')
   useLayoutEffect(() => {
@@ -23,9 +20,9 @@ export const TypeSpecimen = ({ children, className, style }: TypeSpecimenProps) 
   }, [])
   return (
     <div className="flex flex-col gap-4">
-      <p ref={sample} className={className} style={style}>
+      <Typography ref={sample} variant={variant} style={style}>
         {children}
-      </p>
+      </Typography>
       <Palette asChild color="main" variant="flattened" className="text-footnote">
         <span>{metrics}</span>
       </Palette>
