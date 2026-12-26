@@ -4,65 +4,19 @@ import { cva } from 'class-variance-authority'
 import { cn } from './cn.js'
 type IconElementName = 'circle' | 'ellipse' | 'g' | 'line' | 'path' | 'polygon' | 'polyline' | 'rect'
 export type IconNode = [elementName: IconElementName, attrs: Record<string, string>][]
-export const ICON_SIZES = [
-  4,
-  8,
-  12,
-  16,
-  20,
-  24,
-  28,
-  32,
-  36,
-  40,
-  44,
-  48,
-  52,
-  56,
-  60,
-  64,
-  68,
-  72,
-  76,
-  80,
-  84,
-  88,
-  92,
-  96,
-  'control',
-] as const
-export type IconSize = (typeof ICON_SIZES)[number]
-const SIZE_CLASSES = {
-  4: 'size-4',
-  8: 'size-8',
-  12: 'size-12',
-  16: 'size-16',
-  20: 'size-20',
-  24: 'size-24',
-  28: 'size-28',
-  32: 'size-32',
-  36: 'size-36',
-  40: 'size-40',
-  44: 'size-44',
-  48: 'size-48',
-  52: 'size-52',
-  56: 'size-56',
-  60: 'size-60',
-  64: 'size-64',
-  68: 'size-68',
-  72: 'size-72',
-  76: 'size-76',
-  80: 'size-80',
-  84: 'size-84',
-  88: 'size-88',
-  92: 'size-92',
-  96: 'size-96',
-  control: 'size-(--structure-icon-size)',
-} satisfies Record<IconSize, string>
-const iconVariants = cva('', { variants: { size: SIZE_CLASSES } })
+export const ICON_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
+type NamedSize = (typeof ICON_SIZES)[number]
+const LINE_CLASSES = {
+  xs: 'size-(--text-label--line-height)',
+  sm: 'size-(--text-body--line-height)',
+  md: 'size-(--text-heading--line-height)',
+  lg: 'size-(--text-headline--line-height)',
+  xl: 'size-(--text-display--line-height)',
+} satisfies Record<NamedSize, string>
+const iconVariants = cva('size-(--ui-parent-icon-size,1lh)', { variants: { size: LINE_CLASSES } })
 type SvgProps = Omit<React.ComponentProps<'svg'>, 'children'>
 type AccessibleName = Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby'>
-type IconProps = SvgProps & { size?: IconSize } & (
+type IconProps = SvgProps & { size?: NamedSize } & (
     | { asChild?: false; iconNode: IconNode; children?: never }
     | { asChild: true; iconNode?: never; children: React.ReactElement<AccessibleName> }
   )
@@ -76,7 +30,7 @@ const renderNode = ([elementName, { key, ...attrs }]: IconNode[number]) =>
     vectorEffect: 'non-scaling-stroke',
     ...attrs,
   })
-export const Icon = ({ size = 24, asChild, iconNode, children, className, ...rest }: IconProps) => {
+export const Icon = ({ size, asChild, iconNode, children, className, ...rest }: IconProps) => {
   const name = [nameOf(rest), asChild ? nameOf(children.props) : undefined].find(Boolean)
   const rootProps = {
     ...accessibilityOf(name),

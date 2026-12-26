@@ -61,7 +61,7 @@ const BarAction = ({
 }: React.ComponentProps<typeof Structure> & { iconNode: IconNode }) => (
   <Palette asChild responsive color="main" variant="flattened">
     <Structure {...props} shape="square" size="md">
-      <Icon iconNode={iconNode} size="control" />
+      <Icon iconNode={iconNode} />
     </Structure>
   </Palette>
 )
@@ -72,7 +72,7 @@ export const Default: Story = {
         <section key={size} aria-label={size} className="flex flex-wrap items-start gap-16">
           <Palette asChild responsive color="main" variant="tinted">
             <Structure shape="square" size={size} aria-label={`square, ${size}`}>
-              <Icon iconNode={PLUS} size="control" />
+              <Icon iconNode={PLUS} />
             </Structure>
           </Palette>
           <Palette asChild responsive color="main" variant="tinted">
@@ -126,7 +126,7 @@ export const Align: Story = {
               size="md"
               align={align}
               className="w-full"
-              leftSlot={<Icon iconNode={PLUS} size="control" />}>
+              leftSlot={<Icon iconNode={PLUS} />}>
               <Label>{align}, left slot</Label>
             </Structure>
           </Palette>
@@ -147,7 +147,7 @@ export const Align: Story = {
               size="md"
               align={align}
               className="w-full"
-              leftSlot={<Icon iconNode={DOT} size="control" />}
+              leftSlot={<Icon iconNode={DOT} />}
               rightSlot={<SmallChip>New</SmallChip>}>
               <article>
                 <Typography asChild variant="title">
@@ -179,7 +179,7 @@ export const Chip: Story = {
   render: () => (
     <div className="flex flex-wrap gap-16">
       <SmallChip>New</SmallChip>
-      <SmallChip leftSlot={<Icon iconNode={DOT} size="control" fill="currentColor" />}>Live</SmallChip>
+      <SmallChip leftSlot={<Icon iconNode={DOT} fill="currentColor" />}>Live</SmallChip>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -195,7 +195,7 @@ export const Input: Story = {
       <TextInput
         aria-label="Search the lots"
         defaultValue="Fusca"
-        leftSlot={<Icon iconNode={SEARCH} size="control" />}
+        leftSlot={<Icon iconNode={SEARCH} />}
         rightSlot={<SmallChip>Live</SmallChip>}
       />
       <TextInput aria-label="Disabled plate" defaultValue="ABC1D23" disabled />

@@ -28,7 +28,7 @@ const MIN_TARGET = 24
 const CLOSE = (
   <Palette asChild responsive color="main" variant="flattened">
     <Structure shape="square" size="md" aria-label={CLOSE_NAME}>
-      <Icon iconNode={CROSS} size="control" />
+      <Icon iconNode={CROSS} />
     </Structure>
   </Palette>
 )
@@ -56,9 +56,7 @@ const SidebarMenus = () =>
       <SidebarMenu>
         {pages.map((page) => (
           <SidebarMenuItem key={page}>
-            <SidebarMenuButton
-              isActive={page === CURRENT_PAGE}
-              leftSlot={<Icon iconNode={DOT} size="control" />}>
+            <SidebarMenuButton isActive={page === CURRENT_PAGE} leftSlot={<Icon iconNode={DOT} />}>
               <SidebarMenuLabel>{page}</SidebarMenuLabel>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -107,7 +105,7 @@ const railStory = (state: SidebarState): Story => ({
           <SidebarTrigger
             aria-label={TRIGGER_NAMES[state]}
             onClick={fn()}
-            leftSlot={<Icon iconNode={PANEL} size="control" />}
+            leftSlot={<Icon iconNode={PANEL} />}
           />
         </SidebarHeader>
         <SidebarContent>
@@ -116,7 +114,7 @@ const railStory = (state: SidebarState): Story => ({
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton leftSlot={<Icon iconNode={DOT} size="control" />}>
+              <SidebarMenuButton leftSlot={<Icon iconNode={DOT} />}>
                 <SidebarMenuLabel>Sign out</SidebarMenuLabel>
               </SidebarMenuButton>
             </SidebarMenuItem>

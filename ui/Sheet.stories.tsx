@@ -10,7 +10,7 @@ const CROSS: IconNode = [['path', { d: 'M6 6l12 12M18 6 6 18', key: 'cross' }]]
 const CLOSE = (
   <Palette asChild responsive color="main" variant="flattened">
     <Structure shape="square" size="md" aria-label="Close">
-      <Icon iconNode={CROSS} size="control" />
+      <Icon iconNode={CROSS} />
     </Structure>
   </Palette>
 )

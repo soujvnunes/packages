@@ -80,15 +80,23 @@ Every root carries `data-slot="<name>"`, and `className` merges after the compon
 
 ### Icon
 
-An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is a multiple of 4 from 4 to 96, `24` by default, or `control`, which follows the icon box of the Structure around it. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
+An `svg` drawn from an `iconNode`, a list of `[element, attributes]` pairs. `size` is `xs`, `sm`, `md`, `lg` or `xl` (`ICON_SIZES`), and each one is the line height of the Typography variants below, so it grows at the breakpoint where they do. An icon with no `size` that is a direct child or a slot of a Structure takes the icon box of that Structure, and anywhere else it is as tall as one line of the text it sits in. An icon with an `aria-label` or `aria-labelledby` is an image, and any other icon is hidden from assistive technology. With `asChild`, the single child is the `svg` and takes the class and the attributes.
 
 ```tsx
 import { Icon, type IconNode } from '@soujvnunes/ui'
 
 const CHECK: IconNode = [['path', { d: 'M20 6 9 17l-5-5', key: 'check' }]]
 
-export const Done = () => <Icon iconNode={CHECK} size={16} aria-label="Done" />
+export const Done = () => <Icon iconNode={CHECK} size="xs" aria-label="Done" />
 ```
+
+| `size` | Line height           | Variants                  |
+| ------ | --------------------- | ------------------------- |
+| `xs`   | 16                    | `footnote`, `label`       |
+| `sm`   | 20                    | `legend`, `body`, `title` |
+| `md`   | 24, and 36 from 64rem | `heading`                 |
+| `lg`   | 40, and 56 from 64rem | `headline`                |
+| `xl`   | 64, and 88 from 64rem | `display`                 |
 
 ### Typography
 
@@ -161,7 +169,7 @@ A `button` that shapes. Its props are the native ones and:
 
 No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
 
-A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` at the `control` size takes the icon box of the Structure around it, 12, 20 or 32.
+A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, the empty slot keeps an invisible copy of the other one, so the content stays in the middle. The copy is drawn in a disabled `fieldset`, so nothing in it is pressed, focused or submitted. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` with no `size`, as a direct child or a slot, takes the icon box of the Structure, 12, 20 or 32, and a `size` it is given wins.
 
 The parts compose in any order, and the slots always land in the innermost element. An input is the `md` Structure around a `label`:
 
@@ -173,7 +181,7 @@ const SEARCH: IconNode = [
 ]
 
 export const Search = () => (
-  <Structure asChild shape="wide" size="md" leftSlot={<Icon iconNode={SEARCH} size="control" />}>
+  <Structure asChild shape="wide" size="md" leftSlot={<Icon iconNode={SEARCH} />}>
     <Palette asChild responsive color="main" variant="outlined">
       <label className="w-full cursor-text has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-main-60">
         <input aria-label="Search the lots" className="w-full text-body outline-none" />
@@ -255,7 +263,7 @@ export const Lot = () => (
   <DialogContent
     close={
       <Structure shape="square" size="md" aria-label="Close">
-        <Icon iconNode={X} size="control" />
+        <Icon iconNode={X} />
       </Structure>
     }>
     <DialogTitle>Lot 12, Fusca 1973</DialogTitle>
@@ -312,7 +320,7 @@ export const Rail = ({ state }: { state: SidebarState }) => (
         <SidebarGroupLabel>Auctions</SidebarGroupLabel>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton isActive leftSlot={<Icon iconNode={DOT} size="control" />}>
+            <SidebarMenuButton isActive leftSlot={<Icon iconNode={DOT} />}>
               <SidebarMenuLabel>Open lots</SidebarMenuLabel>
             </SidebarMenuButton>
           </SidebarMenuItem>
