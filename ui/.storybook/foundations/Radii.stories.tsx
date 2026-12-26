@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
-import { Palette } from '../../Palette'
-import { STRUCTURE_SHAPES, STRUCTURE_SIZES, Structure } from '../../Structure'
+import { STRUCTURE_SHAPES, STRUCTURE_SIZES } from '../../Structure'
 import type { StructureShape, StructureSize } from '../../Structure'
+import { DrawnStructure } from './DrawnStructure'
 import { FoundationsPanel } from './FoundationsPanel'
 import { HeaderCell } from './HeaderCell'
 const SHAPE_RADII = {
@@ -91,35 +91,23 @@ const pixels = (value: number) => `${value}px`
 const meta = { title: 'Foundations/Radii' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
-type DrawnProps = Pick<
-  React.ComponentProps<typeof Structure>,
-  'shape' | 'size' | 'leftSlot' | 'className' | 'children'
-> &
-  Pick<React.ComponentProps<typeof Palette>, 'variant'> & { 'data-testid': string }
-const Drawn = ({ variant, className, children, ...props }: DrawnProps) => (
-  <Palette asChild color="main" variant={variant} className="outline outline-neutral-60">
-    <Structure asChild align="center" className={className} {...props}>
-      <span>{children}</span>
-    </Structure>
-  </Palette>
-)
 const Nested = ({ id }: { id: Nesting }) => {
   const { shape, outer, inner, place } = NESTINGS[id]
   const child = (
-    <Drawn shape="wide" size={inner} variant="filled" data-testid={`${id}-child`}>
+    <DrawnStructure shape="wide" size={inner} variant="filled" data-testid={`${id}-child`}>
       <span className="text-footnote">{inner}</span>
-    </Drawn>
+    </DrawnStructure>
   )
   const content = { child, slot: null, grandchild: <span>{child}</span> }
   return (
-    <Drawn
+    <DrawnStructure
       shape={shape}
       size={outer}
       variant="layered"
       leftSlot={place === 'slot' ? child : undefined}
       data-testid={`${id}-parent`}>
       {content[place]}
-    </Drawn>
+    </DrawnStructure>
   )
 }
 const NestedRadii = ({ base }: { base: Base }) => (
@@ -177,14 +165,14 @@ export const ShapeRadius: Story = {
               <HeaderCell scope="row">{size}</HeaderCell>
               {STRUCTURE_SHAPES.map((shape) => (
                 <td key={shape}>
-                  <Drawn
+                  <DrawnStructure
                     shape={shape}
                     size={size}
                     variant="filled"
                     className={SHAPE_CLASSES[shape]}
                     data-testid={`${shape}-${size}`}>
                     <span className="text-footnote">{SHAPE_RADII[shape][size]}</span>
-                  </Drawn>
+                  </DrawnStructure>
                 </td>
               ))}
             </tr>

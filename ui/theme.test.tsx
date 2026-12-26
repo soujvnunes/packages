@@ -77,6 +77,7 @@ const STRUCTURE_OVERRIDES = {
 }
 const STANDARD_RADII = { sm: 12, md: 16, lg: 24 }
 const ICON_RECEIVED = '--ui-parent-icon-size'
+const STEP_RECEIVED = '--ui-step'
 const SIZE_RECEIVED = [
   '--ui-size-radius',
   '--ui-size-standard-radius',
@@ -84,11 +85,34 @@ const SIZE_RECEIVED = [
   '--ui-size-p',
   ICON_RECEIVED,
 ]
+const CHILDREN = '& > * {'
+const GRANDCHILDREN = '& > * > * {'
+const GREAT_GRANDCHILDREN = '& > * > * > * {'
+const GRANDCHILD_RECEIVED = ['--ui-next-step', '--ui-parent-step']
+const LAST_RECEIVED = '--ui-next-parent-step'
+const STEPS = {
+  sm: { step: 'initial', next: 'initial', parent: 'initial' },
+  md: { step: '2', next: 'initial', parent: '2' },
+  lg: { step: '1', next: '2', parent: '1' },
+}
+const NESTED_SIZES = {
+  md: { share: 'var(--structure-is-md)', parentShare: '(2 - var(--ui-parent-step))' },
+  sm: { share: 'var(--structure-is-sm)', parentShare: '(var(--ui-parent-step) - 1)' },
+}
+const PUBLISHED_OVERRIDES = {
+  '--ui-size-radius': 'radius',
+  '--ui-size-standard-radius': 'standard-radius',
+  '--ui-size-height': 'height',
+  '--ui-size-p': 'p',
+  [ICON_RECEIVED]: 'icon-size',
+}
+const OWN_VALUE =
+  /var\(--structure-(?:height|nesting|(?:own-)?(?:standard-)?radius|p|gap|icon-size)\s*[,)]/
 const RADIUS_RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
 const STRUCTURE_PUBLISHERS = {
   structure: RADIUS_RECEIVED,
   standard: RADIUS_RECEIVED,
-  slots: [...RADIUS_RECEIVED, ICON_RECEIVED],
+  slots: [...RADIUS_RECEIVED, ICON_RECEIVED, STEP_RECEIVED, ...GRANDCHILD_RECEIVED, LAST_RECEIVED],
   dialog: RADIUS_RECEIVED,
 }
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
@@ -102,6 +126,12 @@ const stylesheetsUnder = (directory: string): string[] =>
     return entry.name.endsWith('.css') ? [entry.name] : []
   })
 const flat = (css: string) => css.replaceAll(/\(\s+/g, '(').replaceAll(/\s+/g, ' ')
+const NESTED = blockAfter('@utility structure-nested {')
+const declarationOf = (name: string, css: string) => {
+  const start = css.indexOf(`${name}:`)
+  if (start < 0) throw new Error(`The block declares no ${name}.`)
+  return flat(css.slice(start, css.indexOf(';', start)))
+}
 describe('the default theme', () => {
   it.each(EXPECTED)('declares %s, since the variable names are the contract a product sets', (name) => {
     expect(DECLARED.has(name)).toBe(true)
@@ -177,6 +207,7 @@ describe('the default theme', () => {
   it('names a utility for the Structure and the dialog alone, since a composition is the work of a product', () => {
     const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
     expect(utilities).toEqual([
+      'structure-nested',
       ...STRUCTURE_SIZES.map((size) => `structure-size-${size}`),
       ...Object.keys(STRUCTURE_PUBLISHERS).map((container) => `${container}-parent`),
     ])
@@ -232,18 +263,85 @@ describe('the default theme', () => {
     'publishes from structure-size-%s its two radii, height, padding and icon box to its children, never a value the child declares',
     (size) => {
       const utility = blockAfter(`@utility structure-size-${size} {`)
-      for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
-        const publishing = blockAfter('& > * {', css)
-        expect([...declaredIn(publishing)].sort()).toEqual([...SIZE_RECEIVED].sort())
+      for (const [css, received] of [
+        [utility, [...SIZE_RECEIVED, STEP_RECEIVED]],
+        [blockAfter(ROUND_SUPPORT, utility), SIZE_RECEIVED],
+      ] as const) {
+        const publishing = blockAfter(CHILDREN, css)
+        expect([...declaredIn(publishing)].sort()).toEqual([...received].sort())
         expect(flat(publishing)).toContain(`${ICON_RECEIVED}: var(--structure-${size}-icon-size,`)
-        expect(publishing).not.toMatch(
-          /var\(--structure-(?:height|nesting|(?:own-)?(?:standard-)?radius|p|gap|icon-size)\s*[,)]/,
-        )
+        expect(publishing).not.toMatch(OWN_VALUE)
       }
     },
   )
+  it.each(Object.entries(STEPS))(
+    'publishes from structure-size-%s the step a child with no size takes, and to the children of that child the step they take and the one their parent took',
+    (size, { step, next, parent }) => {
+      const utility = blockAfter(`@utility structure-size-${size} {`)
+      expect(blockAfter(CHILDREN, utility)).toContain(`${STEP_RECEIVED}: ${step};`)
+      expect(flat(blockAfter(GRANDCHILDREN, utility))).toBe(
+        `${GRANDCHILDREN} --ui-next-step: ${next}; --ui-parent-step: ${parent}; }`,
+      )
+    },
+  )
+  it('publishes the step taken two levels down from the lg size alone, the one size with two steps below it', () => {
+    const publishers = STRUCTURE_SIZES.filter((size) =>
+      blockAfter(`@utility structure-size-${size} {`).includes(LAST_RECEIVED),
+    )
+    expect(publishers).toEqual(['lg'])
+    expect(flat(blockAfter(GREAT_GRANDCHILDREN, blockAfter('@utility structure-size-lg {')))).toBe(
+      `${GREAT_GRANDCHILDREN} ${LAST_RECEIVED}: 2; }`,
+    )
+  })
+  it('declares in structure-nested every value a size declares, each one that of md or sm by the step it holds, with the override of that size read first', () => {
+    const derived = blockAfter(ROUND_SUPPORT, NESTED)
+    const staticPart = NESTED.slice(0, NESTED.indexOf(ROUND_SUPPORT))
+    const ownOf = (css: string) =>
+      [...declaredIn(css)].filter((name) => name.startsWith('--structure-') && !name.includes('-is-'))
+    expect(ownOf(NESTED).sort()).toEqual(ownOf(blockAfter('@utility structure-size-md {')).sort())
+    expect(staticPart).toContain('--structure-is-md: calc(2 - var(--ui-step));')
+    expect(staticPart).toContain('--structure-is-sm: calc(var(--ui-step) - 1);')
+    for (const [value, override] of Object.entries(STRUCTURE_OVERRIDES)) {
+      for (const css of [staticPart, derived]) {
+        const declaration = declarationOf(`--structure-${value}`, css)
+        for (const [size, { share }] of Object.entries(NESTED_SIZES)) {
+          expect(declaration).toContain(`var(--structure-${size}-${override},`)
+          expect(declaration).toContain(`* ${share}`)
+        }
+      }
+    }
+  })
+  it('publishes from structure-nested the values of the size it took, read from the step the child holds, never a value the child declares', () => {
+    for (const css of [NESTED, blockAfter(ROUND_SUPPORT, NESTED)]) {
+      const publishing = blockAfter(CHILDREN, css)
+      expect(publishing).not.toMatch(OWN_VALUE)
+      for (const [name, override] of Object.entries(PUBLISHED_OVERRIDES)) {
+        const declaration = declarationOf(name, publishing)
+        for (const [size, { parentShare }] of Object.entries(NESTED_SIZES)) {
+          expect(declaration).toContain(`var(--structure-${size}-${override},`)
+          expect(declaration).toContain(`* ${parentShare}`)
+        }
+      }
+    }
+  })
+  it('hands the next step down from structure-nested, so a chain with no size keeps stepping', () => {
+    expect(blockAfter(CHILDREN, NESTED)).toContain(`${STEP_RECEIVED}: var(--ui-next-step);`)
+    expect(flat(blockAfter(GRANDCHILDREN, NESTED))).toBe(
+      `${GRANDCHILDREN} --ui-parent-step: var(${LAST_RECEIVED}); }`,
+    )
+  })
+  it('passes each step one level further through the slots row, so a slot takes the step a child does', () => {
+    const slots = blockAfter('@utility slots-parent {')
+    expect(blockAfter(CHILDREN, slots)).toContain(`${STEP_RECEIVED}: inherit;`)
+    expect(flat(blockAfter(GRANDCHILDREN, slots))).toBe(
+      `${GRANDCHILDREN} --ui-next-step: inherit; --ui-parent-step: inherit; }`,
+    )
+    expect(flat(blockAfter(GREAT_GRANDCHILDREN, slots))).toBe(
+      `${GREAT_GRANDCHILDREN} ${LAST_RECEIVED}: inherit; }`,
+    )
+  })
   it.each(Object.entries(STRUCTURE_PUBLISHERS))(
-    'publishes from %s-parent to its children alone, and only the slots row passes an icon box on',
+    'publishes from %s-parent its exact values, and only the slots row passes an icon box and the steps on',
     (container, received) => {
       const publishing = blockAfter(`@utility ${container}-parent {`)
       expect(publishing).toContain('& > * {')
@@ -256,12 +354,13 @@ describe('the default theme', () => {
       '--ui-parent-radius: calc(var(--ui-size-standard-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
     )
   })
-  it.each([...RADIUS_RECEIVED, ...SIZE_RECEIVED])(
-    'registers %s as a value of any syntax that does not inherit, so a grandchild never reads it',
+  it.each([...RADIUS_RECEIVED, ...SIZE_RECEIVED, STEP_RECEIVED, ...GRANDCHILD_RECEIVED, LAST_RECEIVED])(
+    'registers %s as a value of any syntax that does not inherit, so a grandchild never reads it, and with no initial value, so nothing derives from one nobody published',
     (name) => {
       const registration = blockAfter(`@property ${name} {`)
       expect(registration).toContain("syntax: '*';")
       expect(registration).toContain('inherits: false;')
+      expect(registration).not.toContain('initial-value')
     },
   )
   it('is the one stylesheet the package holds, since every part is Tailwind classes alone', () => {

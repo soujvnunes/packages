@@ -336,6 +336,227 @@
   inherits: false;
 }
 
+@property --ui-step {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --ui-next-step {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --ui-parent-step {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --ui-next-parent-step {
+  syntax: '*';
+  inherits: false;
+}
+
+@utility structure-nested {
+  --structure-is-md: calc(2 - var(--ui-step));
+  --structure-is-sm: calc(var(--ui-step) - 1);
+  --structure-height: calc(
+    var(--structure-md-height, calc(var(--spacing) * 40)) * var(--structure-is-md) +
+      var(--structure-sm-height, calc(var(--spacing) * 24)) * var(--structure-is-sm)
+  );
+  --structure-px: calc(
+    var(--structure-md-px, calc(var(--spacing) * 20)) * var(--structure-is-md) +
+      var(--structure-sm-px, calc(var(--spacing) * 12)) * var(--structure-is-sm)
+  );
+  --structure-slot-px: calc(
+    var(--structure-md-slot-px, calc(var(--spacing) * 10)) * var(--structure-is-md) +
+      var(--structure-sm-slot-px, calc(var(--spacing) * 6)) * var(--structure-is-sm)
+  );
+  --structure-p: calc(
+    var(--structure-md-p, calc(var(--spacing) * 12)) * var(--structure-is-md) +
+      var(--structure-sm-p, calc(var(--spacing) * 8)) * var(--structure-is-sm)
+  );
+  --structure-gap: calc(
+    var(--structure-md-gap, calc(var(--spacing) * 8)) * var(--structure-is-md) +
+      var(--structure-sm-gap, calc(var(--spacing) * 4)) * var(--structure-is-sm)
+  );
+  --structure-icon-size: calc(
+    var(--structure-md-icon-size, calc(var(--spacing) * 20)) * var(--structure-is-md) +
+      var(--structure-sm-icon-size, calc(var(--spacing) * 12)) * var(--structure-is-sm)
+  );
+  --structure-own-radius: calc(
+    var(--structure-md-radius, calc(var(--spacing) * 20)) * var(--structure-is-md) +
+      var(--structure-sm-radius, calc(var(--spacing) * 12)) * var(--structure-is-sm)
+  );
+  --structure-own-standard-radius: calc(
+    var(--structure-md-standard-radius, calc(var(--spacing) * 16)) * var(--structure-is-md) +
+      var(--structure-sm-standard-radius, calc(var(--spacing) * 12)) * var(--structure-is-sm)
+  );
+  --structure-nesting: min(
+    (var(--ui-parent-height, var(--structure-height)) - var(--structure-height)) / 2,
+    var(--ui-parent-height, var(--structure-height)) / 4
+  );
+  --structure-radius: max(
+    0px,
+    var(--ui-parent-radius, var(--structure-own-radius)) - var(--structure-nesting)
+  );
+  --structure-standard-radius: max(
+    0px,
+    var(--ui-parent-radius, var(--structure-own-standard-radius)) - var(--structure-nesting)
+  );
+
+  & > * {
+    --ui-step: var(--ui-next-step);
+    --ui-size-radius: calc(
+      var(--structure-md-radius, calc(var(--spacing) * 20)) * (2 - var(--ui-parent-step)) +
+        var(--structure-sm-radius, calc(var(--spacing) * 12)) * (var(--ui-parent-step) - 1)
+    );
+    --ui-size-standard-radius: calc(
+      var(--structure-md-standard-radius, calc(var(--spacing) * 16)) * (2 - var(--ui-parent-step)) +
+        var(--structure-sm-standard-radius, calc(var(--spacing) * 12)) * (var(--ui-parent-step) - 1)
+    );
+    --ui-size-height: calc(
+      var(--structure-md-height, calc(var(--spacing) * 40)) * (2 - var(--ui-parent-step)) +
+        var(--structure-sm-height, calc(var(--spacing) * 24)) * (var(--ui-parent-step) - 1)
+    );
+    --ui-size-p: calc(
+      var(--structure-md-p, calc(var(--spacing) * 12)) * (2 - var(--ui-parent-step)) +
+        var(--structure-sm-p, calc(var(--spacing) * 8)) * (var(--ui-parent-step) - 1)
+    );
+    --ui-parent-icon-size: calc(
+      var(--structure-md-icon-size, calc(var(--spacing) * 20)) * (2 - var(--ui-parent-step)) +
+        var(--structure-sm-icon-size, calc(var(--spacing) * 12)) * (var(--ui-parent-step) - 1)
+    );
+  }
+
+  & > * > * {
+    --ui-parent-step: var(--ui-next-parent-step);
+  }
+
+  @supports (width: round(down, 1px, 1px)) {
+    --structure-height: calc(
+      var(--structure-md-height, var(--structure-height-base)) * var(--structure-is-md) +
+        var(
+          --structure-sm-height,
+          round(down, var(--structure-height-base) * 3 / 5, var(--spacing) * 4)
+        ) *
+        var(--structure-is-sm)
+    );
+    --structure-px: calc(
+      var(--structure-md-px, round(down, var(--structure-height) / 2, var(--spacing) * 4)) *
+        var(--structure-is-md) +
+        var(--structure-sm-px, round(down, var(--structure-height) / 2, var(--spacing) * 4)) *
+        var(--structure-is-sm)
+    );
+    --structure-slot-px: calc(
+      var(--structure-md-slot-px, calc(var(--structure-height) / 4)) * var(--structure-is-md) +
+        var(--structure-sm-slot-px, calc(var(--structure-height) / 4)) * var(--structure-is-sm)
+    );
+    --structure-p: calc(
+      var(--structure-md-p, calc(var(--structure-gap) + var(--spacing) * 4)) * var(--structure-is-md) +
+        var(--structure-sm-p, calc(var(--structure-gap) + var(--spacing) * 4)) * var(--structure-is-sm)
+    );
+    --structure-gap: calc(
+      var(
+          --structure-md-gap,
+          max(var(--spacing) * 4, round(down, var(--structure-height) / 5, var(--spacing) * 4))
+        ) *
+        var(--structure-is-md) +
+        var(
+          --structure-sm-gap,
+          max(var(--spacing) * 4, round(down, var(--structure-height) / 5, var(--spacing) * 4))
+        ) *
+        var(--structure-is-sm)
+    );
+    --structure-icon-size: calc(
+      var(--structure-md-icon-size, round(down, var(--structure-height) / 2, var(--spacing) * 4)) *
+        var(--structure-is-md) +
+        var(--structure-sm-icon-size, round(down, var(--structure-height) / 2, var(--spacing) * 4)) *
+        var(--structure-is-sm)
+    );
+    --structure-own-radius: calc(
+      var(--structure-md-radius, var(--structure-radius-base)) * var(--structure-is-md) +
+        var(
+          --structure-sm-radius,
+          round(up, var(--structure-radius-base) * 3 / 5, var(--spacing) * 4)
+        ) *
+        var(--structure-is-sm)
+    );
+    --structure-own-standard-radius: calc(
+      var(
+          --structure-md-standard-radius,
+          round(up, var(--structure-own-radius) * 3 / 4, var(--spacing) * 4)
+        ) *
+        var(--structure-is-md) +
+        var(
+          --structure-sm-standard-radius,
+          round(up, var(--structure-own-radius) * 3 / 4, var(--spacing) * 4)
+        ) *
+        var(--structure-is-sm)
+    );
+
+    & > * {
+      --ui-size-radius: calc(
+        var(--structure-md-radius, var(--structure-radius-base)) * (2 - var(--ui-parent-step)) +
+          var(
+            --structure-sm-radius,
+            round(up, var(--structure-radius-base) * 3 / 5, var(--spacing) * 4)
+          ) *
+          (var(--ui-parent-step) - 1)
+      );
+      --ui-size-standard-radius: calc(
+        var(
+            --structure-md-standard-radius,
+            round(up, var(--ui-size-radius) * 3 / 4, var(--spacing) * 4)
+          ) *
+          (2 - var(--ui-parent-step)) +
+          var(
+            --structure-sm-standard-radius,
+            round(up, var(--ui-size-radius) * 3 / 4, var(--spacing) * 4)
+          ) *
+          (var(--ui-parent-step) - 1)
+      );
+      --ui-size-height: calc(
+        var(--structure-md-height, var(--structure-height-base)) * (2 - var(--ui-parent-step)) +
+          var(
+            --structure-sm-height,
+            round(down, var(--structure-height-base) * 3 / 5, var(--spacing) * 4)
+          ) *
+          (var(--ui-parent-step) - 1)
+      );
+      --ui-size-p: calc(
+        var(
+            --structure-md-p,
+            calc(
+              var(
+                  --structure-md-gap,
+                  max(var(--spacing) * 4, round(down, var(--ui-size-height) / 5, var(--spacing) * 4))
+                ) +
+                var(--spacing) * 4
+            )
+          ) *
+          (2 - var(--ui-parent-step)) +
+          var(
+            --structure-sm-p,
+            calc(
+              var(
+                  --structure-sm-gap,
+                  max(var(--spacing) * 4, round(down, var(--ui-size-height) / 5, var(--spacing) * 4))
+                ) +
+                var(--spacing) * 4
+            )
+          ) *
+          (var(--ui-parent-step) - 1)
+      );
+      --ui-parent-icon-size: calc(
+        var(--structure-md-icon-size, round(down, var(--ui-size-height) / 2, var(--spacing) * 4)) *
+          (2 - var(--ui-parent-step)) +
+          var(--structure-sm-icon-size, round(down, var(--ui-size-height) / 2, var(--spacing) * 4)) *
+          (var(--ui-parent-step) - 1)
+      );
+    }
+  }
+}
+
 @utility structure-size-sm {
   --structure-height: var(--structure-sm-height, calc(var(--spacing) * 24));
   --structure-px: var(--structure-sm-px, calc(var(--spacing) * 12));
@@ -364,6 +585,12 @@
     --ui-size-height: var(--structure-sm-height, calc(var(--spacing) * 24));
     --ui-size-p: var(--structure-sm-p, calc(var(--spacing) * 8));
     --ui-parent-icon-size: var(--structure-sm-icon-size, calc(var(--spacing) * 12));
+    --ui-step: initial;
+  }
+
+  & > * > * {
+    --ui-next-step: initial;
+    --ui-parent-step: initial;
   }
 
   @supports (width: round(down, 1px, 1px)) {
@@ -453,6 +680,12 @@
     --ui-size-height: var(--structure-md-height, calc(var(--spacing) * 40));
     --ui-size-p: var(--structure-md-p, calc(var(--spacing) * 12));
     --ui-parent-icon-size: var(--structure-md-icon-size, calc(var(--spacing) * 20));
+    --ui-step: 2;
+  }
+
+  & > * > * {
+    --ui-next-step: initial;
+    --ui-parent-step: 2;
   }
 
   @supports (width: round(down, 1px, 1px)) {
@@ -530,6 +763,16 @@
     --ui-size-height: var(--structure-lg-height, calc(var(--spacing) * 64));
     --ui-size-p: var(--structure-lg-p, calc(var(--spacing) * 16));
     --ui-parent-icon-size: var(--structure-lg-icon-size, calc(var(--spacing) * 32));
+    --ui-step: 1;
+  }
+
+  & > * > * {
+    --ui-next-step: 2;
+    --ui-parent-step: 1;
+  }
+
+  & > * > * > * {
+    --ui-next-parent-step: 2;
   }
 
   @supports (width: round(down, 1px, 1px)) {
@@ -610,6 +853,16 @@
     --ui-parent-radius: inherit;
     --ui-parent-height: inherit;
     --ui-parent-icon-size: inherit;
+    --ui-step: inherit;
+  }
+
+  & > * > * {
+    --ui-next-step: inherit;
+    --ui-parent-step: inherit;
+  }
+
+  & > * > * > * {
+    --ui-next-parent-step: inherit;
   }
 }
 
