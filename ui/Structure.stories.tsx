@@ -225,6 +225,11 @@ export const Input: Story = {
     await expect(getComputedStyle(root).height).toBe('40px')
     await expect(getComputedStyle(root).borderTopLeftRadius).toBe('20px')
     await expect(getComputedStyle(canvas.getByText('Live')).borderTopLeftRadius).toBe('12px')
+    const [icon, chip] = [root.querySelector('svg'), canvas.getByText('Live')]
+    if (!icon) throw new Error('The input has no icon in its left slot.')
+    const { left, right } = root.getBoundingClientRect()
+    await expect(icon.getBoundingClientRect().left - left).toBeCloseTo(10, 1)
+    await expect(right - chip.getBoundingClientRect().right).toBeCloseTo(10, 1)
   },
 }
 export const Nested: Story = {

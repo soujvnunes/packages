@@ -14,16 +14,18 @@ export const PALETTE_VARIANTS = [
 ] as const
 export type PaletteColor = (typeof PALETTE_COLORS)[number]
 export type PaletteVariant = (typeof PALETTE_VARIANTS)[number]
-type StateOf<Kind extends string, State = PaletteState> = State extends `${Kind}-${infer Name}`
-  ? Name
-  : never
-type AriaState = StateOf<'aria'>
-type OneAriaState = {
-  [State in AriaState]: Record<State, true> & Partial<Record<Exclude<AriaState, State>, never>>
-}[AriaState]
+type DataValueOf<State> = State extends `data-${infer Value}` ? Value : never
+type AriaAttributeOf<State> = State extends `aria-${infer Attribute}-true` ? Attribute : never
+type AriaAttribute = AriaAttributeOf<PaletteState>
+type VariantPer<Value extends string> = Partial<Record<Value, PaletteVariant>>
+type OneAriaAttribute = {
+  [Attribute in AriaAttribute]: Record<Attribute, VariantPer<'true' | 'false'>> &
+    Partial<Record<Exclude<AriaAttribute, Attribute>, never>>
+}[AriaAttribute]
 export type PaletteStateful =
-  | { data: { state: true | Exclude<StateOf<'data'>, 'true'> }; aria?: never }
-  | { aria: OneAriaState; data?: never }
+  | { data: { state: VariantPer<DataValueOf<PaletteState>> }; aria?: never }
+  | { aria: OneAriaAttribute; data?: never }
+type VariantOrStateful = { variant?: null } | { stateful?: null }
 type PaletteProps = Omit<React.ComponentProps<'div'>, 'color'> & {
   color?: PaletteColor | null
   variant?: PaletteVariant | null
@@ -31,8 +33,13 @@ type PaletteProps = Omit<React.ComponentProps<'div'>, 'color'> & {
   stateful?: PaletteStateful | null
   asChild?: boolean
   'data-slot'?: string
-}
+} & VariantOrStateful
 const PAINTS = {
+  every: {
+    elevated: 'light:bg-(--palette-white)',
+    outlined:
+      'inset-ring forced-colors:not-focus-visible:not-has-focus-visible:outline-1 forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
+  },
   main: {
     ends: 'text-(--palette-main-lightest) light:text-(--palette-main-darkest)',
     layered: 'bg-(--palette-main-darkest) light:bg-(--palette-main-lightest)',
@@ -41,7 +48,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-main-lighter) light:bg-(--palette-main-lighter) light:text-(--palette-main-darker)',
     bare: 'text-(--palette-main-light) light:text-(--palette-main-dark)',
-    outlined: 'border-main',
+    outlined: 'inset-ring-main',
     responsive:
       'hover:from-main-10 hover:to-main-10 focus-visible:outline-main-60 active:from-main-20 active:to-main-20',
   },
@@ -53,7 +60,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-accent-lighter) light:bg-(--palette-accent-lighter) light:text-(--palette-accent-darker)',
     bare: 'text-(--palette-accent-light) light:text-(--palette-accent-dark)',
-    outlined: 'border-accent',
+    outlined: 'inset-ring-accent',
     responsive:
       'hover:from-accent-10 hover:to-accent-10 focus-visible:outline-accent-60 active:from-accent-20 active:to-accent-20',
   },
@@ -65,7 +72,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-success-lighter) light:bg-(--palette-success-lighter) light:text-(--palette-success-darker)',
     bare: 'text-(--palette-success-light) light:text-(--palette-success-dark)',
-    outlined: 'border-success',
+    outlined: 'inset-ring-success',
     responsive:
       'hover:from-success-10 hover:to-success-10 focus-visible:outline-success-60 active:from-success-20 active:to-success-20',
   },
@@ -77,7 +84,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-warning-lighter) light:bg-(--palette-warning-lighter) light:text-(--palette-warning-darker)',
     bare: 'text-(--palette-warning-light) light:text-(--palette-warning-dark)',
-    outlined: 'border-warning',
+    outlined: 'inset-ring-warning',
     responsive:
       'hover:from-warning-10 hover:to-warning-10 focus-visible:outline-warning-60 active:from-warning-20 active:to-warning-20',
   },
@@ -89,72 +96,68 @@ const PAINTS = {
     tinted:
       'text-(--palette-error-lighter) light:bg-(--palette-error-lighter) light:text-(--palette-error-darker)',
     bare: 'text-(--palette-error-light) light:text-(--palette-error-dark)',
-    outlined: 'border-error',
+    outlined: 'inset-ring-error',
     responsive:
       'hover:from-error-10 hover:to-error-10 focus-visible:outline-error-60 active:from-error-20 active:to-error-20',
   },
-} satisfies Record<PaletteColor, Record<string, string>>
-const STATES = Object.keys(PALETTE_STATES) as readonly PaletteState[]
+}
 const EVERY_COLOR: PaletteColor[] = [...PALETTE_COLORS]
 const ENDS: PaletteVariant[] = ['layered', 'elevated', 'filled']
 const RAISED: PaletteVariant[] = ['elevated', 'tinted']
 const BARE: PaletteVariant[] = ['outlined', 'flattened']
+const VARIANTS = {
+  color: { main: '', accent: '', success: '', warning: '', error: '' },
+  variant: { layered: '', elevated: '', filled: '', outlined: '', tinted: '', flattened: '' },
+}
+const compoundVariantsOf = (paints: (typeof PALETTE_STATES)[PaletteState]) => [
+  { color: EVERY_COLOR, variant: 'elevated' as const, className: paints.every.elevated },
+  { color: EVERY_COLOR, variant: 'outlined' as const, className: paints.every.outlined },
+  ...PALETTE_COLORS.flatMap((color) => [
+    { color, variant: ENDS, className: paints[color].ends },
+    { color, variant: 'layered' as const, className: paints[color].layered },
+    { color, variant: RAISED, className: paints[color].raised },
+    { color, variant: 'filled' as const, className: paints[color].filled },
+    { color, variant: 'tinted' as const, className: paints[color].tinted },
+    { color, variant: BARE, className: paints[color].bare },
+    { color, variant: 'outlined' as const, className: paints[color].outlined },
+  ]),
+]
 const paletteVariants = cva('', {
   variants: {
-    color: { main: '', accent: '', success: '', warning: '', error: '' },
-    variant: { layered: '', elevated: '', filled: '', outlined: '', tinted: '', flattened: '' },
+    ...VARIANTS,
     responsive: {
       true: 'cursor-pointer bg-linear-to-b from-transparent to-transparent focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 motion-safe:transition-colors',
     },
-    stateful: {
-      'data-true': '',
-      'data-active': '',
-      'data-on': '',
-      'data-open': '',
-      'data-checked': '',
-      'aria-selected': '',
-      'aria-pressed': '',
-      'aria-current': '',
-      'aria-checked': '',
-      'aria-expanded': '',
-    } satisfies Record<PaletteState, ''>,
   },
   compoundVariants: [
-    { color: EVERY_COLOR, variant: 'elevated', className: 'light:bg-(--palette-white)' },
-    { color: EVERY_COLOR, variant: 'outlined', className: 'border' },
-    ...PALETTE_COLORS.flatMap((color) => [
-      { color, variant: ENDS, className: PAINTS[color].ends },
-      { color, variant: 'layered' as const, className: PAINTS[color].layered },
-      { color, variant: RAISED, className: PAINTS[color].raised },
-      { color, variant: 'filled' as const, className: PAINTS[color].filled },
-      { color, variant: 'tinted' as const, className: PAINTS[color].tinted },
-      { color, variant: BARE, className: PAINTS[color].bare },
-      { color, variant: 'outlined' as const, className: PAINTS[color].outlined },
-    ]),
+    ...compoundVariantsOf(PAINTS),
     ...PALETTE_COLORS.map((color) => ({
       color,
       responsive: true,
       className: PAINTS[color].responsive,
     })),
-    ...STATES.map((stateful) => ({
-      color: EVERY_COLOR,
-      variant: 'outlined' as const,
-      stateful,
-      className: PALETTE_STATES[stateful].outlined,
-    })),
-    ...STATES.flatMap((stateful) =>
-      PALETTE_COLORS.map((color) => ({ color, stateful, className: PALETTE_STATES[stateful][color] })),
-    ),
   ],
 })
-const isState = (key: string): key is PaletteState => Object.hasOwn(PALETTE_STATES, key)
-const stateOf = (stateful: PaletteStateful | null | undefined) => {
-  if (!stateful) return undefined
-  const attribute = stateful.data
-    ? `data-${stateful.data.state}`
-    : `aria-${Object.entries(stateful.aria).find(([, carried]) => carried)?.[0]}`
-  return isState(attribute) ? attribute : undefined
-}
+const stateVariants = new Map(
+  Object.entries(PALETTE_STATES).map(([state, paints]) => [
+    state,
+    cva('', { variants: VARIANTS, compoundVariants: compoundVariantsOf(paints) }),
+  ]),
+)
+const paintsPer = (
+  color: PaletteProps['color'],
+  attribute: string,
+  variants: VariantPer<string> = {},
+) =>
+  Object.entries(variants).map(([value, variant]) =>
+    stateVariants.get(`${attribute}-${value}`)?.({ color, variant }),
+  )
+const statePaintsOf = (color: PaletteProps['color'], stateful: PaletteStateful) =>
+  stateful.data
+    ? paintsPer(color, 'data', stateful.data.state)
+    : Object.entries<VariantPer<string> | undefined>(stateful.aria).map(([attribute, variants]) =>
+        paintsPer(color, `aria-${attribute}`, variants),
+      )
 const PaletteSlot = createSlot<HTMLDivElement, Omit<React.ComponentProps<'div'>, 'color'>>('Palette')
 export const Palette = ({
   color,
@@ -168,12 +171,13 @@ export const Palette = ({
   ...rest
 }: PaletteProps) => {
   const Root = asChild ? PaletteSlot : 'div'
-  const paint = paletteVariants({ color, variant, responsive, stateful: stateOf(stateful) })
+  const paint = paletteVariants({ color, variant, responsive })
+  const statePaints = stateful && statePaintsOf(color, stateful)
   return (
     <Root
       {...rest}
       data-slot={dataSlot}
-      className={cn(paint, className, asChild && classNameOf(children)) || undefined}>
+      className={cn(paint, statePaints, className, asChild && classNameOf(children)) || undefined}>
       {children}
     </Root>
   )
