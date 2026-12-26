@@ -36,7 +36,11 @@ type PaletteProps = Omit<React.ComponentProps<'div'>, 'color'> &
     'data-slot'?: string
   }
 const PAINTS = {
-  every: { elevated: 'light:bg-(--palette-white)', outlined: 'border' },
+  every: {
+    elevated: 'light:bg-(--palette-white)',
+    outlined:
+      'inset-ring forced-colors:not-focus-visible:not-has-focus-visible:outline-1 forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
+  },
   main: {
     ends: 'text-(--palette-main-lightest) light:text-(--palette-main-darkest)',
     layered: 'bg-(--palette-main-darkest) light:bg-(--palette-main-lightest)',
@@ -45,7 +49,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-main-lighter) light:bg-(--palette-main-lighter) light:text-(--palette-main-darker)',
     bare: 'text-(--palette-main-light) light:text-(--palette-main-dark)',
-    outlined: 'border-main',
+    outlined: 'inset-ring-main',
     responsive:
       'hover:from-main-10 hover:to-main-10 focus-visible:outline-main-60 active:from-main-20 active:to-main-20',
   },
@@ -57,7 +61,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-accent-lighter) light:bg-(--palette-accent-lighter) light:text-(--palette-accent-darker)',
     bare: 'text-(--palette-accent-light) light:text-(--palette-accent-dark)',
-    outlined: 'border-accent',
+    outlined: 'inset-ring-accent',
     responsive:
       'hover:from-accent-10 hover:to-accent-10 focus-visible:outline-accent-60 active:from-accent-20 active:to-accent-20',
   },
@@ -69,7 +73,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-success-lighter) light:bg-(--palette-success-lighter) light:text-(--palette-success-darker)',
     bare: 'text-(--palette-success-light) light:text-(--palette-success-dark)',
-    outlined: 'border-success',
+    outlined: 'inset-ring-success',
     responsive:
       'hover:from-success-10 hover:to-success-10 focus-visible:outline-success-60 active:from-success-20 active:to-success-20',
   },
@@ -81,7 +85,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-warning-lighter) light:bg-(--palette-warning-lighter) light:text-(--palette-warning-darker)',
     bare: 'text-(--palette-warning-light) light:text-(--palette-warning-dark)',
-    outlined: 'border-warning',
+    outlined: 'inset-ring-warning',
     responsive:
       'hover:from-warning-10 hover:to-warning-10 focus-visible:outline-warning-60 active:from-warning-20 active:to-warning-20',
   },
@@ -93,7 +97,7 @@ const PAINTS = {
     tinted:
       'text-(--palette-error-lighter) light:bg-(--palette-error-lighter) light:text-(--palette-error-darker)',
     bare: 'text-(--palette-error-light) light:text-(--palette-error-dark)',
-    outlined: 'border-error',
+    outlined: 'inset-ring-error',
     responsive:
       'hover:from-error-10 hover:to-error-10 focus-visible:outline-error-60 active:from-error-20 active:to-error-20',
   },

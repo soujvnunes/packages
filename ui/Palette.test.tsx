@@ -61,7 +61,11 @@ const STATES = [
 ]
 const toneOf = (color: Color, tone: string) =>
   tone === 'white' ? '(--palette-white)' : `(--palette-${color}-${tone})`
-const lineOf = (color: Color, state: string) => [`${state}border`, `${state}border-${color}`]
+const FORCED = 'forced-colors:not-focus-visible:not-has-focus-visible:'
+const lineOf = (color: Color, state: string) =>
+  ['inset-ring', `inset-ring-${color}`, `${FORCED}outline-1`, `${FORCED}-outline-offset-1`].map(
+    (name) => `${state}${name}`,
+  )
 const paintOf = (color: Color, variant: Variant, state = '') => [
   ...Object.entries(TABLE[variant]).flatMap(([scheme, [background, text]]) => {
     const prefix = `${scheme === 'light' ? 'light:' : ''}${state}`
@@ -113,6 +117,19 @@ describe('Palette', () => {
     )
     expect(classesOf(rootOf(container))).toEqual(paintOf(color, variant).sort())
   })
+  it.each(PALETTE_COLORS)(
+    'draws the line of an outlined %s element with no border, which would add to its size',
+    (color) => {
+      const { container } = render(
+        <Palette color={color} variant="outlined">
+          Lot 12
+        </Palette>,
+      )
+      const classes = classesOf(rootOf(container))
+      expect(classes).toEqual(expect.arrayContaining(lineOf(color, '')))
+      expect(classes.filter((name) => /(^|:)border/.test(name))).toEqual([])
+    },
+  )
   it.each(PALETTE_COLORS)(
     'lays the 10 step of %s on hover and the 20 step on press over the paint, and outlines the focus at 60',
     (color) => {

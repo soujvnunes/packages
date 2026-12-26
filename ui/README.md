@@ -116,14 +116,16 @@ export const Title = () => (
 
 A `div` that paints. `color` names a role, `main`, `accent`, `success`, `warning` or `error` (`PALETTE_COLORS`), and `variant` says where the role paints (`PALETTE_VARIANTS`). Each cell below is a tone of the role, in the light scheme first and in the dark scheme second:
 
-| `variant`   | Background        | Text              | Border           |
-| ----------- | ----------------- | ----------------- | ---------------- |
-| `layered`   | lightest, darkest | darkest, lightest | none             |
-| `elevated`  | white, darker     | darkest, lightest | none             |
-| `filled`    | light, dark       | darkest, lightest | none             |
-| `tinted`    | lighter, darker   | darker, lighter   | none             |
-| `flattened` | none              | dark, light       | none             |
-| `outlined`  | none              | dark, light       | the base in both |
+| `variant` | Background | Text | Border |
+| --- | --- | --- | --- |
+| `layered` | lightest, darkest | darkest, lightest | none |
+| `elevated` | white, darker | darkest, lightest | none |
+| `filled` | light, dark | darkest, lightest | none |
+| `tinted` | lighter, darker | darker, lighter | none |
+| `flattened` | none | dark, light | none |
+| `outlined` | none | dark, light | the base in both, a line of 1 inside the edge that adds nothing to the size of the element |
+
+In forced colours, where the browser draws no shadow, the line of `outlined` is an outline inside the edge, and it gives way to the focus ring while the element or something inside it holds the keyboard focus.
 
 No prop has a default, and an absent, `null` or `undefined` one sets no class, so a Palette paints once it has a `color` and either a `variant` or a `stateful` object, which names a variant per state. With `asChild` the child takes the paint, so the page itself is a Palette:
 

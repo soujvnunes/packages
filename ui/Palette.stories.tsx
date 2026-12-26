@@ -175,6 +175,9 @@ export const Stateful: Story = {
       const cellOf = (variant: PaletteVariant) => within(region).getByText(variant)
       const paints = () =>
         Object.fromEntries(PALETTE_VARIANTS.map((variant) => [variant, paintOf(cellOf(variant))]))
+      const boxes = () =>
+        [control, ...PALETTE_VARIANTS.map(cellOf)].map((element) => element.getBoundingClientRect())
+      const boxesOff = boxes()
       const unpainted = { backgroundColor: TRANSPARENT, color: getComputedStyle(region).color }
       const off = Object.fromEntries(PALETTE_VARIANTS.map((variant) => [variant, unpainted]))
       await expect(control).toHaveAttribute('aria-checked', 'false')
@@ -189,6 +192,11 @@ export const Stateful: Story = {
       await expect(new Set([layered?.color, tinted?.color, flattened?.color]).size).toBe(3)
       await expect(flattened?.backgroundColor).toBe(TRANSPARENT)
       await expect(outlined).toEqual(flattened)
+      await expect(getComputedStyle(cellOf('outlined')).boxShadow).not.toBe('none')
+      await expect(boxes()).toEqual(boxesOff)
+      await expect(cellOf('outlined').getBoundingClientRect().height).toBe(
+        cellOf('tinted').getBoundingClientRect().height,
+      )
       await waitFor(() => expect(paintOf(control)).toEqual(filled))
       await userEvent.click(control)
       await expect(control).toHaveAttribute('aria-checked', 'false')

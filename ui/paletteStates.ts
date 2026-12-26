@@ -2,7 +2,8 @@ export const PALETTE_STATES = {
   'data-true': {
     every: {
       elevated: 'light:data-[state=true]:bg-(--palette-white)',
-      outlined: 'data-[state=true]:border',
+      outlined:
+        'data-[state=true]:inset-ring data-[state=true]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=true]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=true]:text-(--palette-main-lightest) light:data-[state=true]:text-(--palette-main-darkest)',
@@ -14,7 +15,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=true]:text-(--palette-main-lighter) light:data-[state=true]:bg-(--palette-main-lighter) light:data-[state=true]:text-(--palette-main-darker)',
       bare: 'data-[state=true]:text-(--palette-main-light) light:data-[state=true]:text-(--palette-main-dark)',
-      outlined: 'data-[state=true]:border-main',
+      outlined: 'data-[state=true]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=true]:text-(--palette-accent-lightest) light:data-[state=true]:text-(--palette-accent-darkest)',
@@ -26,7 +27,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=true]:text-(--palette-accent-lighter) light:data-[state=true]:bg-(--palette-accent-lighter) light:data-[state=true]:text-(--palette-accent-darker)',
       bare: 'data-[state=true]:text-(--palette-accent-light) light:data-[state=true]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=true]:border-accent',
+      outlined: 'data-[state=true]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=true]:text-(--palette-success-lightest) light:data-[state=true]:text-(--palette-success-darkest)',
@@ -38,7 +39,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=true]:text-(--palette-success-lighter) light:data-[state=true]:bg-(--palette-success-lighter) light:data-[state=true]:text-(--palette-success-darker)',
       bare: 'data-[state=true]:text-(--palette-success-light) light:data-[state=true]:text-(--palette-success-dark)',
-      outlined: 'data-[state=true]:border-success',
+      outlined: 'data-[state=true]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=true]:text-(--palette-warning-lightest) light:data-[state=true]:text-(--palette-warning-darkest)',
@@ -50,7 +51,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=true]:text-(--palette-warning-lighter) light:data-[state=true]:bg-(--palette-warning-lighter) light:data-[state=true]:text-(--palette-warning-darker)',
       bare: 'data-[state=true]:text-(--palette-warning-light) light:data-[state=true]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=true]:border-warning',
+      outlined: 'data-[state=true]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=true]:text-(--palette-error-lightest) light:data-[state=true]:text-(--palette-error-darkest)',
@@ -62,13 +63,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=true]:text-(--palette-error-lighter) light:data-[state=true]:bg-(--palette-error-lighter) light:data-[state=true]:text-(--palette-error-darker)',
       bare: 'data-[state=true]:text-(--palette-error-light) light:data-[state=true]:text-(--palette-error-dark)',
-      outlined: 'data-[state=true]:border-error',
+      outlined: 'data-[state=true]:inset-ring-error',
     },
   },
   'data-active': {
     every: {
       elevated: 'light:data-[state=active]:bg-(--palette-white)',
-      outlined: 'data-[state=active]:border',
+      outlined:
+        'data-[state=active]:inset-ring data-[state=active]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=active]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=active]:text-(--palette-main-lightest) light:data-[state=active]:text-(--palette-main-darkest)',
@@ -80,7 +82,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=active]:text-(--palette-main-lighter) light:data-[state=active]:bg-(--palette-main-lighter) light:data-[state=active]:text-(--palette-main-darker)',
       bare: 'data-[state=active]:text-(--palette-main-light) light:data-[state=active]:text-(--palette-main-dark)',
-      outlined: 'data-[state=active]:border-main',
+      outlined: 'data-[state=active]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=active]:text-(--palette-accent-lightest) light:data-[state=active]:text-(--palette-accent-darkest)',
@@ -92,7 +94,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=active]:text-(--palette-accent-lighter) light:data-[state=active]:bg-(--palette-accent-lighter) light:data-[state=active]:text-(--palette-accent-darker)',
       bare: 'data-[state=active]:text-(--palette-accent-light) light:data-[state=active]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=active]:border-accent',
+      outlined: 'data-[state=active]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=active]:text-(--palette-success-lightest) light:data-[state=active]:text-(--palette-success-darkest)',
@@ -104,7 +106,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=active]:text-(--palette-success-lighter) light:data-[state=active]:bg-(--palette-success-lighter) light:data-[state=active]:text-(--palette-success-darker)',
       bare: 'data-[state=active]:text-(--palette-success-light) light:data-[state=active]:text-(--palette-success-dark)',
-      outlined: 'data-[state=active]:border-success',
+      outlined: 'data-[state=active]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=active]:text-(--palette-warning-lightest) light:data-[state=active]:text-(--palette-warning-darkest)',
@@ -116,7 +118,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=active]:text-(--palette-warning-lighter) light:data-[state=active]:bg-(--palette-warning-lighter) light:data-[state=active]:text-(--palette-warning-darker)',
       bare: 'data-[state=active]:text-(--palette-warning-light) light:data-[state=active]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=active]:border-warning',
+      outlined: 'data-[state=active]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=active]:text-(--palette-error-lightest) light:data-[state=active]:text-(--palette-error-darkest)',
@@ -128,13 +130,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=active]:text-(--palette-error-lighter) light:data-[state=active]:bg-(--palette-error-lighter) light:data-[state=active]:text-(--palette-error-darker)',
       bare: 'data-[state=active]:text-(--palette-error-light) light:data-[state=active]:text-(--palette-error-dark)',
-      outlined: 'data-[state=active]:border-error',
+      outlined: 'data-[state=active]:inset-ring-error',
     },
   },
   'data-on': {
     every: {
       elevated: 'light:data-[state=on]:bg-(--palette-white)',
-      outlined: 'data-[state=on]:border',
+      outlined:
+        'data-[state=on]:inset-ring data-[state=on]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=on]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=on]:text-(--palette-main-lightest) light:data-[state=on]:text-(--palette-main-darkest)',
@@ -146,7 +149,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=on]:text-(--palette-main-lighter) light:data-[state=on]:bg-(--palette-main-lighter) light:data-[state=on]:text-(--palette-main-darker)',
       bare: 'data-[state=on]:text-(--palette-main-light) light:data-[state=on]:text-(--palette-main-dark)',
-      outlined: 'data-[state=on]:border-main',
+      outlined: 'data-[state=on]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=on]:text-(--palette-accent-lightest) light:data-[state=on]:text-(--palette-accent-darkest)',
@@ -158,7 +161,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=on]:text-(--palette-accent-lighter) light:data-[state=on]:bg-(--palette-accent-lighter) light:data-[state=on]:text-(--palette-accent-darker)',
       bare: 'data-[state=on]:text-(--palette-accent-light) light:data-[state=on]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=on]:border-accent',
+      outlined: 'data-[state=on]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=on]:text-(--palette-success-lightest) light:data-[state=on]:text-(--palette-success-darkest)',
@@ -170,7 +173,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=on]:text-(--palette-success-lighter) light:data-[state=on]:bg-(--palette-success-lighter) light:data-[state=on]:text-(--palette-success-darker)',
       bare: 'data-[state=on]:text-(--palette-success-light) light:data-[state=on]:text-(--palette-success-dark)',
-      outlined: 'data-[state=on]:border-success',
+      outlined: 'data-[state=on]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=on]:text-(--palette-warning-lightest) light:data-[state=on]:text-(--palette-warning-darkest)',
@@ -182,7 +185,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=on]:text-(--palette-warning-lighter) light:data-[state=on]:bg-(--palette-warning-lighter) light:data-[state=on]:text-(--palette-warning-darker)',
       bare: 'data-[state=on]:text-(--palette-warning-light) light:data-[state=on]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=on]:border-warning',
+      outlined: 'data-[state=on]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=on]:text-(--palette-error-lightest) light:data-[state=on]:text-(--palette-error-darkest)',
@@ -194,13 +197,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=on]:text-(--palette-error-lighter) light:data-[state=on]:bg-(--palette-error-lighter) light:data-[state=on]:text-(--palette-error-darker)',
       bare: 'data-[state=on]:text-(--palette-error-light) light:data-[state=on]:text-(--palette-error-dark)',
-      outlined: 'data-[state=on]:border-error',
+      outlined: 'data-[state=on]:inset-ring-error',
     },
   },
   'data-open': {
     every: {
       elevated: 'light:data-[state=open]:bg-(--palette-white)',
-      outlined: 'data-[state=open]:border',
+      outlined:
+        'data-[state=open]:inset-ring data-[state=open]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=open]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=open]:text-(--palette-main-lightest) light:data-[state=open]:text-(--palette-main-darkest)',
@@ -212,7 +216,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=open]:text-(--palette-main-lighter) light:data-[state=open]:bg-(--palette-main-lighter) light:data-[state=open]:text-(--palette-main-darker)',
       bare: 'data-[state=open]:text-(--palette-main-light) light:data-[state=open]:text-(--palette-main-dark)',
-      outlined: 'data-[state=open]:border-main',
+      outlined: 'data-[state=open]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=open]:text-(--palette-accent-lightest) light:data-[state=open]:text-(--palette-accent-darkest)',
@@ -224,7 +228,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=open]:text-(--palette-accent-lighter) light:data-[state=open]:bg-(--palette-accent-lighter) light:data-[state=open]:text-(--palette-accent-darker)',
       bare: 'data-[state=open]:text-(--palette-accent-light) light:data-[state=open]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=open]:border-accent',
+      outlined: 'data-[state=open]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=open]:text-(--palette-success-lightest) light:data-[state=open]:text-(--palette-success-darkest)',
@@ -236,7 +240,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=open]:text-(--palette-success-lighter) light:data-[state=open]:bg-(--palette-success-lighter) light:data-[state=open]:text-(--palette-success-darker)',
       bare: 'data-[state=open]:text-(--palette-success-light) light:data-[state=open]:text-(--palette-success-dark)',
-      outlined: 'data-[state=open]:border-success',
+      outlined: 'data-[state=open]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=open]:text-(--palette-warning-lightest) light:data-[state=open]:text-(--palette-warning-darkest)',
@@ -248,7 +252,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=open]:text-(--palette-warning-lighter) light:data-[state=open]:bg-(--palette-warning-lighter) light:data-[state=open]:text-(--palette-warning-darker)',
       bare: 'data-[state=open]:text-(--palette-warning-light) light:data-[state=open]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=open]:border-warning',
+      outlined: 'data-[state=open]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=open]:text-(--palette-error-lightest) light:data-[state=open]:text-(--palette-error-darkest)',
@@ -260,13 +264,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=open]:text-(--palette-error-lighter) light:data-[state=open]:bg-(--palette-error-lighter) light:data-[state=open]:text-(--palette-error-darker)',
       bare: 'data-[state=open]:text-(--palette-error-light) light:data-[state=open]:text-(--palette-error-dark)',
-      outlined: 'data-[state=open]:border-error',
+      outlined: 'data-[state=open]:inset-ring-error',
     },
   },
   'data-checked': {
     every: {
       elevated: 'light:data-[state=checked]:bg-(--palette-white)',
-      outlined: 'data-[state=checked]:border',
+      outlined:
+        'data-[state=checked]:inset-ring data-[state=checked]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=checked]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=checked]:text-(--palette-main-lightest) light:data-[state=checked]:text-(--palette-main-darkest)',
@@ -278,7 +283,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=checked]:text-(--palette-main-lighter) light:data-[state=checked]:bg-(--palette-main-lighter) light:data-[state=checked]:text-(--palette-main-darker)',
       bare: 'data-[state=checked]:text-(--palette-main-light) light:data-[state=checked]:text-(--palette-main-dark)',
-      outlined: 'data-[state=checked]:border-main',
+      outlined: 'data-[state=checked]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=checked]:text-(--palette-accent-lightest) light:data-[state=checked]:text-(--palette-accent-darkest)',
@@ -290,7 +295,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=checked]:text-(--palette-accent-lighter) light:data-[state=checked]:bg-(--palette-accent-lighter) light:data-[state=checked]:text-(--palette-accent-darker)',
       bare: 'data-[state=checked]:text-(--palette-accent-light) light:data-[state=checked]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=checked]:border-accent',
+      outlined: 'data-[state=checked]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=checked]:text-(--palette-success-lightest) light:data-[state=checked]:text-(--palette-success-darkest)',
@@ -302,7 +307,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=checked]:text-(--palette-success-lighter) light:data-[state=checked]:bg-(--palette-success-lighter) light:data-[state=checked]:text-(--palette-success-darker)',
       bare: 'data-[state=checked]:text-(--palette-success-light) light:data-[state=checked]:text-(--palette-success-dark)',
-      outlined: 'data-[state=checked]:border-success',
+      outlined: 'data-[state=checked]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=checked]:text-(--palette-warning-lightest) light:data-[state=checked]:text-(--palette-warning-darkest)',
@@ -314,7 +319,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=checked]:text-(--palette-warning-lighter) light:data-[state=checked]:bg-(--palette-warning-lighter) light:data-[state=checked]:text-(--palette-warning-darker)',
       bare: 'data-[state=checked]:text-(--palette-warning-light) light:data-[state=checked]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=checked]:border-warning',
+      outlined: 'data-[state=checked]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=checked]:text-(--palette-error-lightest) light:data-[state=checked]:text-(--palette-error-darkest)',
@@ -326,13 +331,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=checked]:text-(--palette-error-lighter) light:data-[state=checked]:bg-(--palette-error-lighter) light:data-[state=checked]:text-(--palette-error-darker)',
       bare: 'data-[state=checked]:text-(--palette-error-light) light:data-[state=checked]:text-(--palette-error-dark)',
-      outlined: 'data-[state=checked]:border-error',
+      outlined: 'data-[state=checked]:inset-ring-error',
     },
   },
   'data-false': {
     every: {
       elevated: 'light:data-[state=false]:bg-(--palette-white)',
-      outlined: 'data-[state=false]:border',
+      outlined:
+        'data-[state=false]:inset-ring data-[state=false]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=false]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=false]:text-(--palette-main-lightest) light:data-[state=false]:text-(--palette-main-darkest)',
@@ -344,7 +350,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=false]:text-(--palette-main-lighter) light:data-[state=false]:bg-(--palette-main-lighter) light:data-[state=false]:text-(--palette-main-darker)',
       bare: 'data-[state=false]:text-(--palette-main-light) light:data-[state=false]:text-(--palette-main-dark)',
-      outlined: 'data-[state=false]:border-main',
+      outlined: 'data-[state=false]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=false]:text-(--palette-accent-lightest) light:data-[state=false]:text-(--palette-accent-darkest)',
@@ -356,7 +362,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=false]:text-(--palette-accent-lighter) light:data-[state=false]:bg-(--palette-accent-lighter) light:data-[state=false]:text-(--palette-accent-darker)',
       bare: 'data-[state=false]:text-(--palette-accent-light) light:data-[state=false]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=false]:border-accent',
+      outlined: 'data-[state=false]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=false]:text-(--palette-success-lightest) light:data-[state=false]:text-(--palette-success-darkest)',
@@ -368,7 +374,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=false]:text-(--palette-success-lighter) light:data-[state=false]:bg-(--palette-success-lighter) light:data-[state=false]:text-(--palette-success-darker)',
       bare: 'data-[state=false]:text-(--palette-success-light) light:data-[state=false]:text-(--palette-success-dark)',
-      outlined: 'data-[state=false]:border-success',
+      outlined: 'data-[state=false]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=false]:text-(--palette-warning-lightest) light:data-[state=false]:text-(--palette-warning-darkest)',
@@ -380,7 +386,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=false]:text-(--palette-warning-lighter) light:data-[state=false]:bg-(--palette-warning-lighter) light:data-[state=false]:text-(--palette-warning-darker)',
       bare: 'data-[state=false]:text-(--palette-warning-light) light:data-[state=false]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=false]:border-warning',
+      outlined: 'data-[state=false]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=false]:text-(--palette-error-lightest) light:data-[state=false]:text-(--palette-error-darkest)',
@@ -392,13 +398,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=false]:text-(--palette-error-lighter) light:data-[state=false]:bg-(--palette-error-lighter) light:data-[state=false]:text-(--palette-error-darker)',
       bare: 'data-[state=false]:text-(--palette-error-light) light:data-[state=false]:text-(--palette-error-dark)',
-      outlined: 'data-[state=false]:border-error',
+      outlined: 'data-[state=false]:inset-ring-error',
     },
   },
   'data-inactive': {
     every: {
       elevated: 'light:data-[state=inactive]:bg-(--palette-white)',
-      outlined: 'data-[state=inactive]:border',
+      outlined:
+        'data-[state=inactive]:inset-ring data-[state=inactive]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=inactive]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=inactive]:text-(--palette-main-lightest) light:data-[state=inactive]:text-(--palette-main-darkest)',
@@ -410,7 +417,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=inactive]:text-(--palette-main-lighter) light:data-[state=inactive]:bg-(--palette-main-lighter) light:data-[state=inactive]:text-(--palette-main-darker)',
       bare: 'data-[state=inactive]:text-(--palette-main-light) light:data-[state=inactive]:text-(--palette-main-dark)',
-      outlined: 'data-[state=inactive]:border-main',
+      outlined: 'data-[state=inactive]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=inactive]:text-(--palette-accent-lightest) light:data-[state=inactive]:text-(--palette-accent-darkest)',
@@ -422,7 +429,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=inactive]:text-(--palette-accent-lighter) light:data-[state=inactive]:bg-(--palette-accent-lighter) light:data-[state=inactive]:text-(--palette-accent-darker)',
       bare: 'data-[state=inactive]:text-(--palette-accent-light) light:data-[state=inactive]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=inactive]:border-accent',
+      outlined: 'data-[state=inactive]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=inactive]:text-(--palette-success-lightest) light:data-[state=inactive]:text-(--palette-success-darkest)',
@@ -434,7 +441,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=inactive]:text-(--palette-success-lighter) light:data-[state=inactive]:bg-(--palette-success-lighter) light:data-[state=inactive]:text-(--palette-success-darker)',
       bare: 'data-[state=inactive]:text-(--palette-success-light) light:data-[state=inactive]:text-(--palette-success-dark)',
-      outlined: 'data-[state=inactive]:border-success',
+      outlined: 'data-[state=inactive]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=inactive]:text-(--palette-warning-lightest) light:data-[state=inactive]:text-(--palette-warning-darkest)',
@@ -446,7 +453,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=inactive]:text-(--palette-warning-lighter) light:data-[state=inactive]:bg-(--palette-warning-lighter) light:data-[state=inactive]:text-(--palette-warning-darker)',
       bare: 'data-[state=inactive]:text-(--palette-warning-light) light:data-[state=inactive]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=inactive]:border-warning',
+      outlined: 'data-[state=inactive]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=inactive]:text-(--palette-error-lightest) light:data-[state=inactive]:text-(--palette-error-darkest)',
@@ -458,13 +465,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=inactive]:text-(--palette-error-lighter) light:data-[state=inactive]:bg-(--palette-error-lighter) light:data-[state=inactive]:text-(--palette-error-darker)',
       bare: 'data-[state=inactive]:text-(--palette-error-light) light:data-[state=inactive]:text-(--palette-error-dark)',
-      outlined: 'data-[state=inactive]:border-error',
+      outlined: 'data-[state=inactive]:inset-ring-error',
     },
   },
   'data-off': {
     every: {
       elevated: 'light:data-[state=off]:bg-(--palette-white)',
-      outlined: 'data-[state=off]:border',
+      outlined:
+        'data-[state=off]:inset-ring data-[state=off]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=off]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=off]:text-(--palette-main-lightest) light:data-[state=off]:text-(--palette-main-darkest)',
@@ -476,7 +484,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=off]:text-(--palette-main-lighter) light:data-[state=off]:bg-(--palette-main-lighter) light:data-[state=off]:text-(--palette-main-darker)',
       bare: 'data-[state=off]:text-(--palette-main-light) light:data-[state=off]:text-(--palette-main-dark)',
-      outlined: 'data-[state=off]:border-main',
+      outlined: 'data-[state=off]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=off]:text-(--palette-accent-lightest) light:data-[state=off]:text-(--palette-accent-darkest)',
@@ -488,7 +496,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=off]:text-(--palette-accent-lighter) light:data-[state=off]:bg-(--palette-accent-lighter) light:data-[state=off]:text-(--palette-accent-darker)',
       bare: 'data-[state=off]:text-(--palette-accent-light) light:data-[state=off]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=off]:border-accent',
+      outlined: 'data-[state=off]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=off]:text-(--palette-success-lightest) light:data-[state=off]:text-(--palette-success-darkest)',
@@ -500,7 +508,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=off]:text-(--palette-success-lighter) light:data-[state=off]:bg-(--palette-success-lighter) light:data-[state=off]:text-(--palette-success-darker)',
       bare: 'data-[state=off]:text-(--palette-success-light) light:data-[state=off]:text-(--palette-success-dark)',
-      outlined: 'data-[state=off]:border-success',
+      outlined: 'data-[state=off]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=off]:text-(--palette-warning-lightest) light:data-[state=off]:text-(--palette-warning-darkest)',
@@ -512,7 +520,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=off]:text-(--palette-warning-lighter) light:data-[state=off]:bg-(--palette-warning-lighter) light:data-[state=off]:text-(--palette-warning-darker)',
       bare: 'data-[state=off]:text-(--palette-warning-light) light:data-[state=off]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=off]:border-warning',
+      outlined: 'data-[state=off]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=off]:text-(--palette-error-lightest) light:data-[state=off]:text-(--palette-error-darkest)',
@@ -524,13 +532,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=off]:text-(--palette-error-lighter) light:data-[state=off]:bg-(--palette-error-lighter) light:data-[state=off]:text-(--palette-error-darker)',
       bare: 'data-[state=off]:text-(--palette-error-light) light:data-[state=off]:text-(--palette-error-dark)',
-      outlined: 'data-[state=off]:border-error',
+      outlined: 'data-[state=off]:inset-ring-error',
     },
   },
   'data-closed': {
     every: {
       elevated: 'light:data-[state=closed]:bg-(--palette-white)',
-      outlined: 'data-[state=closed]:border',
+      outlined:
+        'data-[state=closed]:inset-ring data-[state=closed]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=closed]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=closed]:text-(--palette-main-lightest) light:data-[state=closed]:text-(--palette-main-darkest)',
@@ -542,7 +551,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=closed]:text-(--palette-main-lighter) light:data-[state=closed]:bg-(--palette-main-lighter) light:data-[state=closed]:text-(--palette-main-darker)',
       bare: 'data-[state=closed]:text-(--palette-main-light) light:data-[state=closed]:text-(--palette-main-dark)',
-      outlined: 'data-[state=closed]:border-main',
+      outlined: 'data-[state=closed]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=closed]:text-(--palette-accent-lightest) light:data-[state=closed]:text-(--palette-accent-darkest)',
@@ -554,7 +563,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=closed]:text-(--palette-accent-lighter) light:data-[state=closed]:bg-(--palette-accent-lighter) light:data-[state=closed]:text-(--palette-accent-darker)',
       bare: 'data-[state=closed]:text-(--palette-accent-light) light:data-[state=closed]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=closed]:border-accent',
+      outlined: 'data-[state=closed]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=closed]:text-(--palette-success-lightest) light:data-[state=closed]:text-(--palette-success-darkest)',
@@ -566,7 +575,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=closed]:text-(--palette-success-lighter) light:data-[state=closed]:bg-(--palette-success-lighter) light:data-[state=closed]:text-(--palette-success-darker)',
       bare: 'data-[state=closed]:text-(--palette-success-light) light:data-[state=closed]:text-(--palette-success-dark)',
-      outlined: 'data-[state=closed]:border-success',
+      outlined: 'data-[state=closed]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=closed]:text-(--palette-warning-lightest) light:data-[state=closed]:text-(--palette-warning-darkest)',
@@ -578,7 +587,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=closed]:text-(--palette-warning-lighter) light:data-[state=closed]:bg-(--palette-warning-lighter) light:data-[state=closed]:text-(--palette-warning-darker)',
       bare: 'data-[state=closed]:text-(--palette-warning-light) light:data-[state=closed]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=closed]:border-warning',
+      outlined: 'data-[state=closed]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=closed]:text-(--palette-error-lightest) light:data-[state=closed]:text-(--palette-error-darkest)',
@@ -590,13 +599,14 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=closed]:text-(--palette-error-lighter) light:data-[state=closed]:bg-(--palette-error-lighter) light:data-[state=closed]:text-(--palette-error-darker)',
       bare: 'data-[state=closed]:text-(--palette-error-light) light:data-[state=closed]:text-(--palette-error-dark)',
-      outlined: 'data-[state=closed]:border-error',
+      outlined: 'data-[state=closed]:inset-ring-error',
     },
   },
   'data-unchecked': {
     every: {
       elevated: 'light:data-[state=unchecked]:bg-(--palette-white)',
-      outlined: 'data-[state=unchecked]:border',
+      outlined:
+        'data-[state=unchecked]:inset-ring data-[state=unchecked]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 data-[state=unchecked]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'data-[state=unchecked]:text-(--palette-main-lightest) light:data-[state=unchecked]:text-(--palette-main-darkest)',
@@ -608,7 +618,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=unchecked]:text-(--palette-main-lighter) light:data-[state=unchecked]:bg-(--palette-main-lighter) light:data-[state=unchecked]:text-(--palette-main-darker)',
       bare: 'data-[state=unchecked]:text-(--palette-main-light) light:data-[state=unchecked]:text-(--palette-main-dark)',
-      outlined: 'data-[state=unchecked]:border-main',
+      outlined: 'data-[state=unchecked]:inset-ring-main',
     },
     accent: {
       ends: 'data-[state=unchecked]:text-(--palette-accent-lightest) light:data-[state=unchecked]:text-(--palette-accent-darkest)',
@@ -620,7 +630,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=unchecked]:text-(--palette-accent-lighter) light:data-[state=unchecked]:bg-(--palette-accent-lighter) light:data-[state=unchecked]:text-(--palette-accent-darker)',
       bare: 'data-[state=unchecked]:text-(--palette-accent-light) light:data-[state=unchecked]:text-(--palette-accent-dark)',
-      outlined: 'data-[state=unchecked]:border-accent',
+      outlined: 'data-[state=unchecked]:inset-ring-accent',
     },
     success: {
       ends: 'data-[state=unchecked]:text-(--palette-success-lightest) light:data-[state=unchecked]:text-(--palette-success-darkest)',
@@ -632,7 +642,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=unchecked]:text-(--palette-success-lighter) light:data-[state=unchecked]:bg-(--palette-success-lighter) light:data-[state=unchecked]:text-(--palette-success-darker)',
       bare: 'data-[state=unchecked]:text-(--palette-success-light) light:data-[state=unchecked]:text-(--palette-success-dark)',
-      outlined: 'data-[state=unchecked]:border-success',
+      outlined: 'data-[state=unchecked]:inset-ring-success',
     },
     warning: {
       ends: 'data-[state=unchecked]:text-(--palette-warning-lightest) light:data-[state=unchecked]:text-(--palette-warning-darkest)',
@@ -644,7 +654,7 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=unchecked]:text-(--palette-warning-lighter) light:data-[state=unchecked]:bg-(--palette-warning-lighter) light:data-[state=unchecked]:text-(--palette-warning-darker)',
       bare: 'data-[state=unchecked]:text-(--palette-warning-light) light:data-[state=unchecked]:text-(--palette-warning-dark)',
-      outlined: 'data-[state=unchecked]:border-warning',
+      outlined: 'data-[state=unchecked]:inset-ring-warning',
     },
     error: {
       ends: 'data-[state=unchecked]:text-(--palette-error-lightest) light:data-[state=unchecked]:text-(--palette-error-darkest)',
@@ -656,11 +666,15 @@ export const PALETTE_STATES = {
       tinted:
         'data-[state=unchecked]:text-(--palette-error-lighter) light:data-[state=unchecked]:bg-(--palette-error-lighter) light:data-[state=unchecked]:text-(--palette-error-darker)',
       bare: 'data-[state=unchecked]:text-(--palette-error-light) light:data-[state=unchecked]:text-(--palette-error-dark)',
-      outlined: 'data-[state=unchecked]:border-error',
+      outlined: 'data-[state=unchecked]:inset-ring-error',
     },
   },
   'aria-selected-true': {
-    every: { elevated: 'light:aria-selected:bg-(--palette-white)', outlined: 'aria-selected:border' },
+    every: {
+      elevated: 'light:aria-selected:bg-(--palette-white)',
+      outlined:
+        'aria-selected:inset-ring aria-selected:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 aria-selected:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
+    },
     main: {
       ends: 'aria-selected:text-(--palette-main-lightest) light:aria-selected:text-(--palette-main-darkest)',
       layered:
@@ -670,7 +684,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-selected:text-(--palette-main-lighter) light:aria-selected:bg-(--palette-main-lighter) light:aria-selected:text-(--palette-main-darker)',
       bare: 'aria-selected:text-(--palette-main-light) light:aria-selected:text-(--palette-main-dark)',
-      outlined: 'aria-selected:border-main',
+      outlined: 'aria-selected:inset-ring-main',
     },
     accent: {
       ends: 'aria-selected:text-(--palette-accent-lightest) light:aria-selected:text-(--palette-accent-darkest)',
@@ -682,7 +696,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-selected:text-(--palette-accent-lighter) light:aria-selected:bg-(--palette-accent-lighter) light:aria-selected:text-(--palette-accent-darker)',
       bare: 'aria-selected:text-(--palette-accent-light) light:aria-selected:text-(--palette-accent-dark)',
-      outlined: 'aria-selected:border-accent',
+      outlined: 'aria-selected:inset-ring-accent',
     },
     success: {
       ends: 'aria-selected:text-(--palette-success-lightest) light:aria-selected:text-(--palette-success-darkest)',
@@ -694,7 +708,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-selected:text-(--palette-success-lighter) light:aria-selected:bg-(--palette-success-lighter) light:aria-selected:text-(--palette-success-darker)',
       bare: 'aria-selected:text-(--palette-success-light) light:aria-selected:text-(--palette-success-dark)',
-      outlined: 'aria-selected:border-success',
+      outlined: 'aria-selected:inset-ring-success',
     },
     warning: {
       ends: 'aria-selected:text-(--palette-warning-lightest) light:aria-selected:text-(--palette-warning-darkest)',
@@ -706,7 +720,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-selected:text-(--palette-warning-lighter) light:aria-selected:bg-(--palette-warning-lighter) light:aria-selected:text-(--palette-warning-darker)',
       bare: 'aria-selected:text-(--palette-warning-light) light:aria-selected:text-(--palette-warning-dark)',
-      outlined: 'aria-selected:border-warning',
+      outlined: 'aria-selected:inset-ring-warning',
     },
     error: {
       ends: 'aria-selected:text-(--palette-error-lightest) light:aria-selected:text-(--palette-error-darkest)',
@@ -717,13 +731,14 @@ export const PALETTE_STATES = {
       tinted:
         'aria-selected:text-(--palette-error-lighter) light:aria-selected:bg-(--palette-error-lighter) light:aria-selected:text-(--palette-error-darker)',
       bare: 'aria-selected:text-(--palette-error-light) light:aria-selected:text-(--palette-error-dark)',
-      outlined: 'aria-selected:border-error',
+      outlined: 'aria-selected:inset-ring-error',
     },
   },
   'aria-selected-false': {
     every: {
       elevated: 'light:not-[[aria-selected]:not([aria-selected=false])]:bg-(--palette-white)',
-      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:border',
+      outlined:
+        'not-[[aria-selected]:not([aria-selected=false])]:inset-ring not-[[aria-selected]:not([aria-selected=false])]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 not-[[aria-selected]:not([aria-selected=false])]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-main-lightest) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-main-darkest)',
@@ -735,7 +750,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-main-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:bg-(--palette-main-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-main-darker)',
       bare: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-main-light) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-main-dark)',
-      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:border-main',
+      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:inset-ring-main',
     },
     accent: {
       ends: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-accent-lightest) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-accent-darkest)',
@@ -747,7 +762,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-accent-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:bg-(--palette-accent-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-accent-darker)',
       bare: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-accent-light) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-accent-dark)',
-      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:border-accent',
+      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:inset-ring-accent',
     },
     success: {
       ends: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-success-lightest) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-success-darkest)',
@@ -759,7 +774,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-success-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:bg-(--palette-success-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-success-darker)',
       bare: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-success-light) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-success-dark)',
-      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:border-success',
+      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:inset-ring-success',
     },
     warning: {
       ends: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-warning-lightest) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-warning-darkest)',
@@ -771,7 +786,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-warning-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:bg-(--palette-warning-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-warning-darker)',
       bare: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-warning-light) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-warning-dark)',
-      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:border-warning',
+      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:inset-ring-warning',
     },
     error: {
       ends: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-error-lightest) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-error-darkest)',
@@ -783,11 +798,15 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-error-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:bg-(--palette-error-lighter) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-error-darker)',
       bare: 'not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-error-light) light:not-[[aria-selected]:not([aria-selected=false])]:text-(--palette-error-dark)',
-      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:border-error',
+      outlined: 'not-[[aria-selected]:not([aria-selected=false])]:inset-ring-error',
     },
   },
   'aria-pressed-true': {
-    every: { elevated: 'light:aria-pressed:bg-(--palette-white)', outlined: 'aria-pressed:border' },
+    every: {
+      elevated: 'light:aria-pressed:bg-(--palette-white)',
+      outlined:
+        'aria-pressed:inset-ring aria-pressed:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 aria-pressed:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
+    },
     main: {
       ends: 'aria-pressed:text-(--palette-main-lightest) light:aria-pressed:text-(--palette-main-darkest)',
       layered:
@@ -797,7 +816,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-pressed:text-(--palette-main-lighter) light:aria-pressed:bg-(--palette-main-lighter) light:aria-pressed:text-(--palette-main-darker)',
       bare: 'aria-pressed:text-(--palette-main-light) light:aria-pressed:text-(--palette-main-dark)',
-      outlined: 'aria-pressed:border-main',
+      outlined: 'aria-pressed:inset-ring-main',
     },
     accent: {
       ends: 'aria-pressed:text-(--palette-accent-lightest) light:aria-pressed:text-(--palette-accent-darkest)',
@@ -808,7 +827,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-pressed:text-(--palette-accent-lighter) light:aria-pressed:bg-(--palette-accent-lighter) light:aria-pressed:text-(--palette-accent-darker)',
       bare: 'aria-pressed:text-(--palette-accent-light) light:aria-pressed:text-(--palette-accent-dark)',
-      outlined: 'aria-pressed:border-accent',
+      outlined: 'aria-pressed:inset-ring-accent',
     },
     success: {
       ends: 'aria-pressed:text-(--palette-success-lightest) light:aria-pressed:text-(--palette-success-darkest)',
@@ -820,7 +839,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-pressed:text-(--palette-success-lighter) light:aria-pressed:bg-(--palette-success-lighter) light:aria-pressed:text-(--palette-success-darker)',
       bare: 'aria-pressed:text-(--palette-success-light) light:aria-pressed:text-(--palette-success-dark)',
-      outlined: 'aria-pressed:border-success',
+      outlined: 'aria-pressed:inset-ring-success',
     },
     warning: {
       ends: 'aria-pressed:text-(--palette-warning-lightest) light:aria-pressed:text-(--palette-warning-darkest)',
@@ -832,7 +851,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-pressed:text-(--palette-warning-lighter) light:aria-pressed:bg-(--palette-warning-lighter) light:aria-pressed:text-(--palette-warning-darker)',
       bare: 'aria-pressed:text-(--palette-warning-light) light:aria-pressed:text-(--palette-warning-dark)',
-      outlined: 'aria-pressed:border-warning',
+      outlined: 'aria-pressed:inset-ring-warning',
     },
     error: {
       ends: 'aria-pressed:text-(--palette-error-lightest) light:aria-pressed:text-(--palette-error-darkest)',
@@ -843,13 +862,14 @@ export const PALETTE_STATES = {
       tinted:
         'aria-pressed:text-(--palette-error-lighter) light:aria-pressed:bg-(--palette-error-lighter) light:aria-pressed:text-(--palette-error-darker)',
       bare: 'aria-pressed:text-(--palette-error-light) light:aria-pressed:text-(--palette-error-dark)',
-      outlined: 'aria-pressed:border-error',
+      outlined: 'aria-pressed:inset-ring-error',
     },
   },
   'aria-pressed-false': {
     every: {
       elevated: 'light:not-[[aria-pressed]:not([aria-pressed=false])]:bg-(--palette-white)',
-      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:border',
+      outlined:
+        'not-[[aria-pressed]:not([aria-pressed=false])]:inset-ring not-[[aria-pressed]:not([aria-pressed=false])]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 not-[[aria-pressed]:not([aria-pressed=false])]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-main-lightest) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-main-darkest)',
@@ -861,7 +881,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-main-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:bg-(--palette-main-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-main-darker)',
       bare: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-main-light) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-main-dark)',
-      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:border-main',
+      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:inset-ring-main',
     },
     accent: {
       ends: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-accent-lightest) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-accent-darkest)',
@@ -873,7 +893,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-accent-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:bg-(--palette-accent-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-accent-darker)',
       bare: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-accent-light) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-accent-dark)',
-      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:border-accent',
+      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:inset-ring-accent',
     },
     success: {
       ends: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-success-lightest) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-success-darkest)',
@@ -885,7 +905,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-success-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:bg-(--palette-success-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-success-darker)',
       bare: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-success-light) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-success-dark)',
-      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:border-success',
+      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:inset-ring-success',
     },
     warning: {
       ends: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-warning-lightest) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-warning-darkest)',
@@ -897,7 +917,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-warning-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:bg-(--palette-warning-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-warning-darker)',
       bare: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-warning-light) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-warning-dark)',
-      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:border-warning',
+      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:inset-ring-warning',
     },
     error: {
       ends: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-error-lightest) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-error-darkest)',
@@ -909,13 +929,14 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-error-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:bg-(--palette-error-lighter) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-error-darker)',
       bare: 'not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-error-light) light:not-[[aria-pressed]:not([aria-pressed=false])]:text-(--palette-error-dark)',
-      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:border-error',
+      outlined: 'not-[[aria-pressed]:not([aria-pressed=false])]:inset-ring-error',
     },
   },
   'aria-current-true': {
     every: {
       elevated: 'light:aria-[current]:not-aria-[current=false]:bg-(--palette-white)',
-      outlined: 'aria-[current]:not-aria-[current=false]:border',
+      outlined:
+        'aria-[current]:not-aria-[current=false]:inset-ring aria-[current]:not-aria-[current=false]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 aria-[current]:not-aria-[current=false]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'aria-[current]:not-aria-[current=false]:text-(--palette-main-lightest) light:aria-[current]:not-aria-[current=false]:text-(--palette-main-darkest)',
@@ -927,7 +948,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-[current]:not-aria-[current=false]:text-(--palette-main-lighter) light:aria-[current]:not-aria-[current=false]:bg-(--palette-main-lighter) light:aria-[current]:not-aria-[current=false]:text-(--palette-main-darker)',
       bare: 'aria-[current]:not-aria-[current=false]:text-(--palette-main-light) light:aria-[current]:not-aria-[current=false]:text-(--palette-main-dark)',
-      outlined: 'aria-[current]:not-aria-[current=false]:border-main',
+      outlined: 'aria-[current]:not-aria-[current=false]:inset-ring-main',
     },
     accent: {
       ends: 'aria-[current]:not-aria-[current=false]:text-(--palette-accent-lightest) light:aria-[current]:not-aria-[current=false]:text-(--palette-accent-darkest)',
@@ -939,7 +960,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-[current]:not-aria-[current=false]:text-(--palette-accent-lighter) light:aria-[current]:not-aria-[current=false]:bg-(--palette-accent-lighter) light:aria-[current]:not-aria-[current=false]:text-(--palette-accent-darker)',
       bare: 'aria-[current]:not-aria-[current=false]:text-(--palette-accent-light) light:aria-[current]:not-aria-[current=false]:text-(--palette-accent-dark)',
-      outlined: 'aria-[current]:not-aria-[current=false]:border-accent',
+      outlined: 'aria-[current]:not-aria-[current=false]:inset-ring-accent',
     },
     success: {
       ends: 'aria-[current]:not-aria-[current=false]:text-(--palette-success-lightest) light:aria-[current]:not-aria-[current=false]:text-(--palette-success-darkest)',
@@ -951,7 +972,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-[current]:not-aria-[current=false]:text-(--palette-success-lighter) light:aria-[current]:not-aria-[current=false]:bg-(--palette-success-lighter) light:aria-[current]:not-aria-[current=false]:text-(--palette-success-darker)',
       bare: 'aria-[current]:not-aria-[current=false]:text-(--palette-success-light) light:aria-[current]:not-aria-[current=false]:text-(--palette-success-dark)',
-      outlined: 'aria-[current]:not-aria-[current=false]:border-success',
+      outlined: 'aria-[current]:not-aria-[current=false]:inset-ring-success',
     },
     warning: {
       ends: 'aria-[current]:not-aria-[current=false]:text-(--palette-warning-lightest) light:aria-[current]:not-aria-[current=false]:text-(--palette-warning-darkest)',
@@ -963,7 +984,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-[current]:not-aria-[current=false]:text-(--palette-warning-lighter) light:aria-[current]:not-aria-[current=false]:bg-(--palette-warning-lighter) light:aria-[current]:not-aria-[current=false]:text-(--palette-warning-darker)',
       bare: 'aria-[current]:not-aria-[current=false]:text-(--palette-warning-light) light:aria-[current]:not-aria-[current=false]:text-(--palette-warning-dark)',
-      outlined: 'aria-[current]:not-aria-[current=false]:border-warning',
+      outlined: 'aria-[current]:not-aria-[current=false]:inset-ring-warning',
     },
     error: {
       ends: 'aria-[current]:not-aria-[current=false]:text-(--palette-error-lightest) light:aria-[current]:not-aria-[current=false]:text-(--palette-error-darkest)',
@@ -975,13 +996,14 @@ export const PALETTE_STATES = {
       tinted:
         'aria-[current]:not-aria-[current=false]:text-(--palette-error-lighter) light:aria-[current]:not-aria-[current=false]:bg-(--palette-error-lighter) light:aria-[current]:not-aria-[current=false]:text-(--palette-error-darker)',
       bare: 'aria-[current]:not-aria-[current=false]:text-(--palette-error-light) light:aria-[current]:not-aria-[current=false]:text-(--palette-error-dark)',
-      outlined: 'aria-[current]:not-aria-[current=false]:border-error',
+      outlined: 'aria-[current]:not-aria-[current=false]:inset-ring-error',
     },
   },
   'aria-current-false': {
     every: {
       elevated: 'light:not-[[aria-current]:not([aria-current=false])]:bg-(--palette-white)',
-      outlined: 'not-[[aria-current]:not([aria-current=false])]:border',
+      outlined:
+        'not-[[aria-current]:not([aria-current=false])]:inset-ring not-[[aria-current]:not([aria-current=false])]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 not-[[aria-current]:not([aria-current=false])]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-main-lightest) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-main-darkest)',
@@ -993,7 +1015,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-current]:not([aria-current=false])]:text-(--palette-main-lighter) light:not-[[aria-current]:not([aria-current=false])]:bg-(--palette-main-lighter) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-main-darker)',
       bare: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-main-light) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-main-dark)',
-      outlined: 'not-[[aria-current]:not([aria-current=false])]:border-main',
+      outlined: 'not-[[aria-current]:not([aria-current=false])]:inset-ring-main',
     },
     accent: {
       ends: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-accent-lightest) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-accent-darkest)',
@@ -1005,7 +1027,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-current]:not([aria-current=false])]:text-(--palette-accent-lighter) light:not-[[aria-current]:not([aria-current=false])]:bg-(--palette-accent-lighter) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-accent-darker)',
       bare: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-accent-light) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-accent-dark)',
-      outlined: 'not-[[aria-current]:not([aria-current=false])]:border-accent',
+      outlined: 'not-[[aria-current]:not([aria-current=false])]:inset-ring-accent',
     },
     success: {
       ends: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-success-lightest) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-success-darkest)',
@@ -1017,7 +1039,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-current]:not([aria-current=false])]:text-(--palette-success-lighter) light:not-[[aria-current]:not([aria-current=false])]:bg-(--palette-success-lighter) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-success-darker)',
       bare: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-success-light) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-success-dark)',
-      outlined: 'not-[[aria-current]:not([aria-current=false])]:border-success',
+      outlined: 'not-[[aria-current]:not([aria-current=false])]:inset-ring-success',
     },
     warning: {
       ends: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-warning-lightest) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-warning-darkest)',
@@ -1029,7 +1051,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-current]:not([aria-current=false])]:text-(--palette-warning-lighter) light:not-[[aria-current]:not([aria-current=false])]:bg-(--palette-warning-lighter) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-warning-darker)',
       bare: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-warning-light) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-warning-dark)',
-      outlined: 'not-[[aria-current]:not([aria-current=false])]:border-warning',
+      outlined: 'not-[[aria-current]:not([aria-current=false])]:inset-ring-warning',
     },
     error: {
       ends: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-error-lightest) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-error-darkest)',
@@ -1041,11 +1063,15 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-current]:not([aria-current=false])]:text-(--palette-error-lighter) light:not-[[aria-current]:not([aria-current=false])]:bg-(--palette-error-lighter) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-error-darker)',
       bare: 'not-[[aria-current]:not([aria-current=false])]:text-(--palette-error-light) light:not-[[aria-current]:not([aria-current=false])]:text-(--palette-error-dark)',
-      outlined: 'not-[[aria-current]:not([aria-current=false])]:border-error',
+      outlined: 'not-[[aria-current]:not([aria-current=false])]:inset-ring-error',
     },
   },
   'aria-checked-true': {
-    every: { elevated: 'light:aria-checked:bg-(--palette-white)', outlined: 'aria-checked:border' },
+    every: {
+      elevated: 'light:aria-checked:bg-(--palette-white)',
+      outlined:
+        'aria-checked:inset-ring aria-checked:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 aria-checked:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
+    },
     main: {
       ends: 'aria-checked:text-(--palette-main-lightest) light:aria-checked:text-(--palette-main-darkest)',
       layered:
@@ -1055,7 +1081,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-checked:text-(--palette-main-lighter) light:aria-checked:bg-(--palette-main-lighter) light:aria-checked:text-(--palette-main-darker)',
       bare: 'aria-checked:text-(--palette-main-light) light:aria-checked:text-(--palette-main-dark)',
-      outlined: 'aria-checked:border-main',
+      outlined: 'aria-checked:inset-ring-main',
     },
     accent: {
       ends: 'aria-checked:text-(--palette-accent-lightest) light:aria-checked:text-(--palette-accent-darkest)',
@@ -1066,7 +1092,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-checked:text-(--palette-accent-lighter) light:aria-checked:bg-(--palette-accent-lighter) light:aria-checked:text-(--palette-accent-darker)',
       bare: 'aria-checked:text-(--palette-accent-light) light:aria-checked:text-(--palette-accent-dark)',
-      outlined: 'aria-checked:border-accent',
+      outlined: 'aria-checked:inset-ring-accent',
     },
     success: {
       ends: 'aria-checked:text-(--palette-success-lightest) light:aria-checked:text-(--palette-success-darkest)',
@@ -1078,7 +1104,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-checked:text-(--palette-success-lighter) light:aria-checked:bg-(--palette-success-lighter) light:aria-checked:text-(--palette-success-darker)',
       bare: 'aria-checked:text-(--palette-success-light) light:aria-checked:text-(--palette-success-dark)',
-      outlined: 'aria-checked:border-success',
+      outlined: 'aria-checked:inset-ring-success',
     },
     warning: {
       ends: 'aria-checked:text-(--palette-warning-lightest) light:aria-checked:text-(--palette-warning-darkest)',
@@ -1090,7 +1116,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-checked:text-(--palette-warning-lighter) light:aria-checked:bg-(--palette-warning-lighter) light:aria-checked:text-(--palette-warning-darker)',
       bare: 'aria-checked:text-(--palette-warning-light) light:aria-checked:text-(--palette-warning-dark)',
-      outlined: 'aria-checked:border-warning',
+      outlined: 'aria-checked:inset-ring-warning',
     },
     error: {
       ends: 'aria-checked:text-(--palette-error-lightest) light:aria-checked:text-(--palette-error-darkest)',
@@ -1101,13 +1127,14 @@ export const PALETTE_STATES = {
       tinted:
         'aria-checked:text-(--palette-error-lighter) light:aria-checked:bg-(--palette-error-lighter) light:aria-checked:text-(--palette-error-darker)',
       bare: 'aria-checked:text-(--palette-error-light) light:aria-checked:text-(--palette-error-dark)',
-      outlined: 'aria-checked:border-error',
+      outlined: 'aria-checked:inset-ring-error',
     },
   },
   'aria-checked-false': {
     every: {
       elevated: 'light:not-[[aria-checked]:not([aria-checked=false])]:bg-(--palette-white)',
-      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:border',
+      outlined:
+        'not-[[aria-checked]:not([aria-checked=false])]:inset-ring not-[[aria-checked]:not([aria-checked=false])]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 not-[[aria-checked]:not([aria-checked=false])]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-main-lightest) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-main-darkest)',
@@ -1119,7 +1146,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-main-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:bg-(--palette-main-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-main-darker)',
       bare: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-main-light) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-main-dark)',
-      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:border-main',
+      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:inset-ring-main',
     },
     accent: {
       ends: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-accent-lightest) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-accent-darkest)',
@@ -1131,7 +1158,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-accent-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:bg-(--palette-accent-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-accent-darker)',
       bare: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-accent-light) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-accent-dark)',
-      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:border-accent',
+      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:inset-ring-accent',
     },
     success: {
       ends: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-success-lightest) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-success-darkest)',
@@ -1143,7 +1170,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-success-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:bg-(--palette-success-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-success-darker)',
       bare: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-success-light) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-success-dark)',
-      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:border-success',
+      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:inset-ring-success',
     },
     warning: {
       ends: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-warning-lightest) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-warning-darkest)',
@@ -1155,7 +1182,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-warning-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:bg-(--palette-warning-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-warning-darker)',
       bare: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-warning-light) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-warning-dark)',
-      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:border-warning',
+      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:inset-ring-warning',
     },
     error: {
       ends: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-error-lightest) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-error-darkest)',
@@ -1167,11 +1194,15 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-error-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:bg-(--palette-error-lighter) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-error-darker)',
       bare: 'not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-error-light) light:not-[[aria-checked]:not([aria-checked=false])]:text-(--palette-error-dark)',
-      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:border-error',
+      outlined: 'not-[[aria-checked]:not([aria-checked=false])]:inset-ring-error',
     },
   },
   'aria-expanded-true': {
-    every: { elevated: 'light:aria-expanded:bg-(--palette-white)', outlined: 'aria-expanded:border' },
+    every: {
+      elevated: 'light:aria-expanded:bg-(--palette-white)',
+      outlined:
+        'aria-expanded:inset-ring aria-expanded:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 aria-expanded:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
+    },
     main: {
       ends: 'aria-expanded:text-(--palette-main-lightest) light:aria-expanded:text-(--palette-main-darkest)',
       layered:
@@ -1181,7 +1212,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-expanded:text-(--palette-main-lighter) light:aria-expanded:bg-(--palette-main-lighter) light:aria-expanded:text-(--palette-main-darker)',
       bare: 'aria-expanded:text-(--palette-main-light) light:aria-expanded:text-(--palette-main-dark)',
-      outlined: 'aria-expanded:border-main',
+      outlined: 'aria-expanded:inset-ring-main',
     },
     accent: {
       ends: 'aria-expanded:text-(--palette-accent-lightest) light:aria-expanded:text-(--palette-accent-darkest)',
@@ -1193,7 +1224,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-expanded:text-(--palette-accent-lighter) light:aria-expanded:bg-(--palette-accent-lighter) light:aria-expanded:text-(--palette-accent-darker)',
       bare: 'aria-expanded:text-(--palette-accent-light) light:aria-expanded:text-(--palette-accent-dark)',
-      outlined: 'aria-expanded:border-accent',
+      outlined: 'aria-expanded:inset-ring-accent',
     },
     success: {
       ends: 'aria-expanded:text-(--palette-success-lightest) light:aria-expanded:text-(--palette-success-darkest)',
@@ -1205,7 +1236,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-expanded:text-(--palette-success-lighter) light:aria-expanded:bg-(--palette-success-lighter) light:aria-expanded:text-(--palette-success-darker)',
       bare: 'aria-expanded:text-(--palette-success-light) light:aria-expanded:text-(--palette-success-dark)',
-      outlined: 'aria-expanded:border-success',
+      outlined: 'aria-expanded:inset-ring-success',
     },
     warning: {
       ends: 'aria-expanded:text-(--palette-warning-lightest) light:aria-expanded:text-(--palette-warning-darkest)',
@@ -1217,7 +1248,7 @@ export const PALETTE_STATES = {
       tinted:
         'aria-expanded:text-(--palette-warning-lighter) light:aria-expanded:bg-(--palette-warning-lighter) light:aria-expanded:text-(--palette-warning-darker)',
       bare: 'aria-expanded:text-(--palette-warning-light) light:aria-expanded:text-(--palette-warning-dark)',
-      outlined: 'aria-expanded:border-warning',
+      outlined: 'aria-expanded:inset-ring-warning',
     },
     error: {
       ends: 'aria-expanded:text-(--palette-error-lightest) light:aria-expanded:text-(--palette-error-darkest)',
@@ -1228,13 +1259,14 @@ export const PALETTE_STATES = {
       tinted:
         'aria-expanded:text-(--palette-error-lighter) light:aria-expanded:bg-(--palette-error-lighter) light:aria-expanded:text-(--palette-error-darker)',
       bare: 'aria-expanded:text-(--palette-error-light) light:aria-expanded:text-(--palette-error-dark)',
-      outlined: 'aria-expanded:border-error',
+      outlined: 'aria-expanded:inset-ring-error',
     },
   },
   'aria-expanded-false': {
     every: {
       elevated: 'light:not-[[aria-expanded]:not([aria-expanded=false])]:bg-(--palette-white)',
-      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:border',
+      outlined:
+        'not-[[aria-expanded]:not([aria-expanded=false])]:inset-ring not-[[aria-expanded]:not([aria-expanded=false])]:forced-colors:not-focus-visible:not-has-focus-visible:outline-1 not-[[aria-expanded]:not([aria-expanded=false])]:forced-colors:not-focus-visible:not-has-focus-visible:-outline-offset-1',
     },
     main: {
       ends: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-main-lightest) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-main-darkest)',
@@ -1246,7 +1278,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-main-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:bg-(--palette-main-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-main-darker)',
       bare: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-main-light) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-main-dark)',
-      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:border-main',
+      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:inset-ring-main',
     },
     accent: {
       ends: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-accent-lightest) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-accent-darkest)',
@@ -1258,7 +1290,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-accent-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:bg-(--palette-accent-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-accent-darker)',
       bare: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-accent-light) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-accent-dark)',
-      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:border-accent',
+      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:inset-ring-accent',
     },
     success: {
       ends: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-success-lightest) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-success-darkest)',
@@ -1270,7 +1302,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-success-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:bg-(--palette-success-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-success-darker)',
       bare: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-success-light) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-success-dark)',
-      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:border-success',
+      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:inset-ring-success',
     },
     warning: {
       ends: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-warning-lightest) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-warning-darkest)',
@@ -1282,7 +1314,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-warning-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:bg-(--palette-warning-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-warning-darker)',
       bare: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-warning-light) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-warning-dark)',
-      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:border-warning',
+      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:inset-ring-warning',
     },
     error: {
       ends: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-error-lightest) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-error-darkest)',
@@ -1294,7 +1326,7 @@ export const PALETTE_STATES = {
       tinted:
         'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-error-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:bg-(--palette-error-lighter) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-error-darker)',
       bare: 'not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-error-light) light:not-[[aria-expanded]:not([aria-expanded=false])]:text-(--palette-error-dark)',
-      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:border-error',
+      outlined: 'not-[[aria-expanded]:not([aria-expanded=false])]:inset-ring-error',
     },
   },
 }
