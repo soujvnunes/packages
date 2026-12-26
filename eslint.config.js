@@ -6,13 +6,14 @@ export default createBaseConfig({
   tailwindEntryPoint: '.storybook/theme.css',
   design: {},
   classMergeName: 'cn',
-  ignoreClasses: ['^sb-unstyled$', '^foundations-(block|swatch)$'],
+  ignoreClasses: ['^sb-unstyled$', '^foundations-swatch$'],
   extend: [
     {
       files: [
         'eslint-config/createClassifier.ts',
         'eslint-config/noComments.ts',
         'eslint-config/index.ts',
+        'ui/paletteStates.ts',
       ],
       rules: { 'max-lines': 'off' },
     },

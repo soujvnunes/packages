@@ -1,0 +1,40 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import * as TypographyStories from '../../Typography.stories'
+import { FoundationsPanel } from './FoundationsPanel'
+import { GrowingVariants } from './GrowingVariants'
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+A Typography sets the size, the line height and the weight of a text. Name the `variant` that fits what the text does on the page:
+
+```tsx
+import { Typography } from '@soujvnunes/ui'
+
+export const Title = () => (
+  <Typography asChild variant="heading">
+    <h1>Classic cars closing this week</h1>
+  </Typography>
+)
+```
+
+It renders a `p`. With `asChild` it styles the element you put inside it, so a heading stays a heading. With no `variant` the text keeps the type of the element around it.
+
+## The eight variants
+
+Each one is named with the place it is for, and drawn under it:
+
+<FoundationsPanel label="The eight variants and what each is for">
+  <Story of={TypographyStories.Variants} />
+</FoundationsPanel>
+
+On a card, the name is a `title`, the line under it a `body` and the time a `footnote`. The text of a button, a tab or a chip is a `label`, which writes itself in capitals. The text a person types is a `body`, and the name of its field a `legend`. A page has one `display` at most.
+
+A Typography sets no colour. The text takes the one of the [Palette](?path=/docs/foundations-palette--docs) around it.
+
+## The three that grow
+
+`heading`, `headline` and `display` are larger from `lg`, with no class to add. Each pair is the variant on a phone, then on a screen of 1024 or more, with its size over its line height in pixels:
+
+<GrowingVariants />

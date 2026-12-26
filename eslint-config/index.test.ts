@@ -98,8 +98,10 @@ describe('createBaseConfig', () => {
     expect(plugins).not.toHaveProperty('@next/next')
     expect(plugins).not.toHaveProperty('jsx-a11y')
   })
-  it('stays on the built-in resolver, so a library needs no resolver wiring', () => {
-    expect(mainBlock(createBaseConfig()).settings).toEqual({})
+  it('wires the import-x node resolver as an object, so a package whose types import other packages never loads a resolver by bare name', () => {
+    expect(mainBlock(createBaseConfig()).settings).toEqual({
+      'import-x/resolver-next': [expect.objectContaining({ name: 'eslint-plugin-import-x:node' })],
+    })
   })
   it('skips the Next file-convention exemption, which only applies to an app', () => {
     const override = createBaseConfig().find((entry) =>
@@ -776,7 +778,7 @@ describe('design class rules', () => {
     expect(restrictions({ design: false })).toHaveLength(1)
     expect(flagged('md:flex')).toBe(false)
     expect(flagged('text-sm')).toBe(false)
-    expect(flagged('dark:bg-surface')).toBe(false)
+    expect(flagged('dark:bg-main')).toBe(false)
   })
   it('appends the nine design entries after the arbitrary-value entry with design: true', () => {
     const [arbitrary, ...design] = restrictions({ design: true })
@@ -787,12 +789,12 @@ describe('design class rules', () => {
   it('flags a class of each entry once the option is set', () => {
     for (const className of [
       'md:flex',
-      'dark:bg-surface',
+      'dark:bg-main',
       'transition',
       'text-sm',
       'p-10',
       'w-100',
-      'bg-surface/50',
+      'bg-main/50',
       'max-w-xl',
       'w-1/2',
     ]) {
@@ -810,20 +812,20 @@ describe('design class rules', () => {
       'w-304',
       'max-w-1280',
       'w-full',
-      'bg-surface',
+      'bg-main',
     ]) {
       expect(flagged(className, { design: true })).toBe(false)
     }
   })
   it('drops the dark entry and only it with design: { dark: true }', () => {
-    expect(flagged('dark:bg-surface', { design: true })).toBe(true)
-    expect(flagged('dark:bg-surface', { design: { dark: true } })).toBe(false)
+    expect(flagged('dark:bg-main', { design: true })).toBe(true)
+    expect(flagged('dark:bg-main', { design: { dark: true } })).toBe(false)
     expect(restrictions({ design: { dark: true } })).toHaveLength(9)
     expect(flagged('md:flex', { design: { dark: true } })).toBe(true)
   })
   it('keeps the dark entry for design: {} and design: { dark: false }', () => {
-    expect(flagged('dark:bg-surface', { design: {} })).toBe(true)
-    expect(flagged('dark:bg-surface', { design: { dark: false } })).toBe(true)
+    expect(flagged('dark:bg-main', { design: {} })).toBe(true)
+    expect(flagged('dark:bg-main', { design: { dark: false } })).toBe(true)
   })
   it('does nothing when tailwindEntryPoint is unset', () => {
     expect(mainBlock(createNextConfig({ design: true })).rules).not.toHaveProperty(
@@ -883,7 +885,7 @@ describe('base config with an entry point and no Next.js', () => {
     expect(
       Object.keys(block.rules ?? {}).filter((name) => name.startsWith('better-tailwindcss/')),
     ).toEqual([])
-    expect(block.settings).toEqual({})
+    expect(block.settings).not.toHaveProperty('better-tailwindcss')
     expect(selectorsOf(block)).not.toEqual(
       expect.arrayContaining([expect.stringContaining("callee.name='cn'")]),
     )

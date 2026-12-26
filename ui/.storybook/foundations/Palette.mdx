@@ -1,48 +1,157 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import { ColourMatrix } from './ColourMatrix'
-import { ContrastTable } from './ContrastTable'
+import { AlphaSteps } from './AlphaSteps'
+import { PageSample } from './PageSample'
+import { ResponsiveButtons } from './ResponsiveButtons'
+import { RoleList } from './RoleList'
+import { StatefulSwitch } from './StatefulSwitch'
+import { StatefulTabs } from './StatefulTabs'
+import { VariantTiles } from './VariantTiles'
 
 <Meta title="Foundations/Palette" />
 
 # Palette
 
-A class names what a colour does, never what it is. A product sets one base colour per role, the CSS derives every tone from it, and the theme assigns the result to aliases named by job, so a rebrand is a change of five base values.
+A Palette paints an element: its background, its text and its line, in the dark and in the light scheme. Give it a `color`, which says what the element means, and a `variant`, which says how loud it is:
+
+```tsx
+import { Palette } from '@soujvnunes/ui'
+
+export const Refused = () => (
+  <Palette asChild color="error" variant="flattened">
+    <p>The card was refused</p>
+  </Palette>
+)
+```
+
+It renders a `div`. With `asChild` it paints the element you put inside it.
 
 ## Roles
 
-The UX roles carry meaning:
+`color` is one of five roles. Pick it by what the element says to the reader:
 
-- `main`: a call to action, and high-emphasis text such as a display, headline, heading or title.
-- `accent`: the companion of a call to action, a less important alternative beside it.
-- `success`: a done or accepted state.
-- `warning`: a state that needs attention before it becomes an error.
-- `error`: a failed or refused state.
+<RoleList />
 
-The UI roles replace plain black and white. `background` and `surface` are tones of `main`, and `neutral` is white in the dark scheme and black in the light one:
+## The page and its panels
 
-- `background`: the app ground only, `main` darkest in the dark scheme and lightest in the light one.
-- `surface`: a card, a panel, a sheet, anything that sits on the ground, `main` darker or lighter.
-- `neutral`: running text and a dismissible action. On an element that paints a role, it is that role's on colour.
+The page, its text and its panels come from the roles too, so your product has no other colour to name:
 
-The overlay backdrop is black at 70 in every scheme, one token of its own (`bg-backdrop`), since a dimmed screen reads the same in both.
+- **Background:** what a `layered` Palette paints, the ground of the page.
+- **Neutral:** the text of that same Palette. Everything inside inherits it, so running text needs no colour of its own.
+- **Surface:** what an `elevated` Palette paints, for a card, a panel or a dialog on that ground. It takes the role that suits it.
 
-## The base and its six tones
+One Palette around the `body` sets the ground and the running text of the whole page:
 
-Each role's base blends with white into three light tones and with black into three dark ones, in elevenths. Every swatch below reads its tone from the theme, so the matrix follows a product's own bases.
+```tsx
+<Palette asChild color="main" variant="layered">
+  <body>{children}</body>
+</Palette>
+```
 
-<ColourMatrix />
+A panel is the same component with `elevated`, in a role of its own:
 
-A tone never appears in an alias name. The class says `text-error-text`, and the theme decides whether that is the light tone (the dark scheme) or the dark tone (the light scheme).
+```tsx
+<Palette asChild color="accent" variant="elevated">
+  <aside>{related}</aside>
+</Palette>
+```
 
-## Contrast
+<PageSample />
 
-Text passes 4.5 to 1 at full on every ground it sits on. The table measures, from the text of the theme's stylesheet, each role's text alias on the page and on a surface in both schemes, and each role's on colour on a fill of its base. A role whose tone fails moves that tone one or more elevenths further out through its own fraction, and a product runs the same measure on its own bases.
+The layer behind an open dialog takes the class `bg-backdrop`, which dims the page in both schemes.
 
-<ContrastTable />
+## Variants
 
-## Usage
+`variant` is one of six, and each works in any role. Below, `layered` is the ground and the other five sit on it:
 
-- **One call to action per view is `bg-main`.** Its alternative beside it is `bg-accent` or a toned `bg-main-60`, and a third button on the same row is `neutral`, since it dismisses.
-- **Text on a role takes `neutral`.** The element that paints `bg-main` carries `data-tone="main"`, where the theme re-declares `neutral` for that ground, so the label is `text-neutral`.
-- **No class carries a scheme variant.** The aliases change value with the scheme, so `bg-surface` is right in both and no `dark:` stands beside it.
-- **State colours are for state.** `text-error-text` belongs to a refused field, and a decorative colour is `main` or `accent`.
+<VariantTiles />
+
+The text comes with the variant, so a button needs no text class, and a coloured line of text is a `flattened` Palette. On an `elevated` panel, give a `tinted` element another role: in the same one the two have one background in the dark scheme.
+
+## Alpha steps
+
+Each role is also a class at six steps, for a fill, a border or a shadow you draw yourself. The number is how opaque it is, and the full colour has none: `bg-main`, `bg-main-80`, `border-accent-60`, `shadow-main-20`.
+
+<AlphaSteps />
+
+A selected row sits on `bg-main-10`, and the line around a field is `border-main-60`.
+
+## Hover, focus and press
+
+Add `responsive` to an element that is pressed, and the Palette paints its states with the same steps: 10 over the paint on hover, 20 while it is pressed, an outline at 60 on keyboard focus, and the whole element at 40 when it is disabled. Try them:
+
+<ResponsiveButtons />
+
+## States
+
+`stateful` names a variant for each state of an element, in the place of `variant`. It reads one attribute of the element, and your code or the library around it sets that attribute.
+
+- **`aria`** takes one of `checked`, `selected`, `pressed`, `expanded` and `current`, each with `true` and `false`. An element without the attribute counts as `false`, and any value of `aria-current` but `false` counts as `true`.
+- **`data`** takes `state`, with `on` and `off`, `active` and `inactive`, `open` and `closed`, `checked` and `unchecked`, or `true` and `false`.
+
+A state you leave out paints nothing.
+
+### A switch
+
+Outlined while it is off, filled while it is on:
+
+```tsx
+const [on, setOn] = useState(false)
+const thumb = <Icon iconNode={[['circle', { cx: '12', cy: '12', r: '10' }]]} fill="currentColor" />
+
+<Palette
+  asChild
+  responsive
+  color="main"
+  stateful={{ aria: { checked: { true: 'filled', false: 'outlined' } } }}>
+  <Structure
+    shape="wide"
+    size="md"
+    role="switch"
+    aria-checked={on}
+    aria-label="E-mail me when I am outbid"
+    leftSlot={!on && thumb}
+    rightSlot={on && thumb}
+    className="w-64"
+    onClick={() => setOn(!on)}
+  />
+</Palette>
+```
+
+<StatefulSwitch />
+
+### Tabs
+
+Each tab of the list is filled while it is selected, and flattened while it is not:
+
+```tsx
+const [selected, setSelected] = useState('bids')
+
+<Palette
+  asChild
+  responsive
+  color="main"
+  stateful={{ aria: { selected: { true: 'filled', false: 'flattened' } } }}>
+  <Structure
+    shape="wide"
+    size="md"
+    role="tab"
+    aria-selected={selected === 'bids'}
+    onClick={() => setSelected('bids')}>
+    Bids
+  </Structure>
+</Palette>
+```
+
+<StatefulTabs />
+
+The tabs of Radix set `data-state` themselves, so there you name its values:
+
+```tsx
+<Palette
+  asChild
+  responsive
+  color="main"
+  stateful={{ data: { state: { active: 'filled', inactive: 'flattened' } } }}>
+  <Tabs.Trigger value="bids">Bids</Tabs.Trigger>
+</Palette>
+```

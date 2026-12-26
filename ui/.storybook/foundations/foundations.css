@@ -1,20 +1,11 @@
-@reference '../theme.css';
-
 .foundations-swatch {
   background-image:
     linear-gradient(var(--swatch), var(--swatch)),
-    repeating-conic-gradient(var(--color-neutral-20) 0 25%, var(--color-surface) 0 50%);
+    repeating-conic-gradient(
+      color-mix(in oklab, currentcolor 20%, transparent) 0 25%,
+      transparent 0 50%
+    );
   background-size:
     auto,
     calc(var(--spacing) * 8) calc(var(--spacing) * 8);
-}
-
-.foundations-block {
-  padding: calc(var(--spacing) * 16);
-  border: var(--spacing) solid var(--color-main-40);
-  border-radius: var(--radius-16);
-  background: var(--color-surface);
-  color: var(--color-neutral);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }

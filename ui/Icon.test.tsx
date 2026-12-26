@@ -13,6 +13,14 @@ type ProductIconProps = Omit<React.ComponentProps<'svg'>, 'children'> & {
   name: keyof typeof NODES
   size?: (typeof ICON_SIZES)[number]
 }
+const OWN_BOX = 'size-(--ui-parent-icon-size,1lh)'
+const LINE_CLASSES = [
+  ['xs', 'size-(--text-label--line-height)'],
+  ['sm', 'size-(--text-body--line-height)'],
+  ['md', 'size-(--text-heading--line-height)'],
+  ['lg', 'size-(--text-headline--line-height)'],
+  ['xl', 'size-(--text-display--line-height)'],
+] as const
 const ProductIcon = ({ name, ...props }: ProductIconProps) => <Icon iconNode={NODES[name]} {...props} />
 const rootOf = (container: HTMLElement) => {
   const root = container.querySelector('[data-slot="icon"]')
@@ -35,17 +43,32 @@ describe('Icon', () => {
       'M12 5v14',
     ])
   })
-  it('defaults to the md size', () => {
+  it('takes the box its Structure hands it with no size, and one line of the text around it elsewhere', () => {
     const { container } = render(<ProductIcon name="check" />)
-    expect(rootOf(container).getAttribute('data-size')).toBe('md')
+    expect(rootOf(container).getAttribute('class')).toBe(OWN_BOX)
   })
-  it.each(ICON_SIZES)(
-    'carries the %s size as its data-size attribute, for the stylesheet to read',
-    (size) => {
+  it('names five sizes, one for each line height of the type variants', () => {
+    expect(ICON_SIZES).toEqual(LINE_CLASSES.map(([size]) => size))
+  })
+  it.each(LINE_CLASSES)(
+    'sizes its box at %s with %s alone, so it wins over the box of a Structure too',
+    (size, name) => {
       const { container } = render(<ProductIcon name="check" size={size} />)
-      expect(rootOf(container).getAttribute('data-size')).toBe(size)
+      expect(rootOf(container).getAttribute('class')).toBe(name)
     },
   )
+  it('lets a product size class replace its own, so className wins over the size', () => {
+    const { container } = render(<ProductIcon name="check" size="sm" className="size-32" />)
+    expect(rootOf(container).getAttribute('class')).toBe('size-32')
+  })
+  it('keeps its stroke at its own width whatever its size, so an xl icon draws no heavier line', () => {
+    const { container } = render(<ProductIcon name="plus" size="xl" />)
+    const shapes = [...rootOf(container).querySelectorAll('path')]
+    expect(shapes.map((shape) => shape.getAttribute('vector-effect'))).toEqual([
+      'non-scaling-stroke',
+      'non-scaling-stroke',
+    ])
+  })
   it('stays hidden from assistive technology when it has no label, since it only decorates', () => {
     const { container } = render(<ProductIcon name="check" />)
     expect(rootOf(container).getAttribute('aria-hidden')).toBe('true')
@@ -90,7 +113,7 @@ describe('Icon', () => {
   it('passes className and the remaining svg props through to the root', () => {
     const { container } = render(<ProductIcon name="check" className="text-main" strokeWidth={1.5} />)
     const root = rootOf(container)
-    expect(root.getAttribute('class')).toBe('text-main')
+    expect(root.getAttribute('class')).toBe(`${OWN_BOX} text-main`)
     expect(root.getAttribute('stroke-width')).toBe('1.5')
   })
   it('hands its ref to the svg root, so a ref or a trigger wrapping the icon gets the element', () => {
@@ -140,7 +163,7 @@ describe('Icon', () => {
     rerender(<Icon iconNode={[line, circle]} />)
     expect(root.querySelector('circle')).toBe(circleElement)
   })
-  it('gives the slot, size and accessibility attributes to a product svg passed with asChild', () => {
+  it('gives the slot, size class and accessibility attributes to a product svg passed with asChild', () => {
     render(
       <Icon asChild size="lg" aria-label="Logo" className="text-main">
         <svg viewBox="0 0 10 10" className="fill-current">
@@ -150,9 +173,13 @@ describe('Icon', () => {
     )
     const root = screen.getByRole('img', { name: 'Logo' })
     expect(root.getAttribute('data-slot')).toBe('icon')
-    expect(root.getAttribute('data-size')).toBe('lg')
+    expect(root.getAttribute('data-size')).toBeNull()
     expect(root.getAttribute('viewBox')).toBe('0 0 10 10')
-    expect(root.getAttribute('class')?.split(' ').sort()).toEqual(['fill-current', 'text-main'])
+    expect(root.getAttribute('class')?.split(' ').sort()).toEqual([
+      'fill-current',
+      'size-(--text-headline--line-height)',
+      'text-main',
+    ])
     expect(root.querySelector('circle')).not.toBeNull()
   })
 })

@@ -1,28 +1,18 @@
 import { FoundationsPanel } from './FoundationsPanel'
-import { HeaderCell } from './HeaderCell'
-interface StepLadderProps {
-  label: string
-  units: readonly number[]
-}
-export const StepLadder = ({ label, units }: StepLadderProps) => (
-  <FoundationsPanel label={label}>
-    <table className="border-separate border-spacing-8">
-      <tbody>
-        {units.map((unit) => (
-          <tr key={unit}>
-            <HeaderCell align="end" scope="row">
-              {unit}
-            </HeaderCell>
-            <td>
-              <span
-                aria-hidden="true"
-                className="block h-12 rounded-4 bg-main"
-                style={{ inlineSize: `calc(var(--spacing) * ${unit})` }}
-              />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+import { SPACING_UNITS } from './units'
+export const StepLadder = () => (
+  <FoundationsPanel label="The spacing steps, from 4 to 96">
+    <ol className="flex flex-wrap items-end gap-8">
+      {SPACING_UNITS.map((unit) => (
+        <li key={unit} className="flex flex-col items-center gap-4 text-footnote">
+          <span
+            aria-hidden="true"
+            className="block w-16 bg-main"
+            style={{ blockSize: `calc(var(--spacing) * ${unit})` }}
+          />
+          {unit}
+        </li>
+      ))}
+    </ol>
   </FoundationsPanel>
 )
