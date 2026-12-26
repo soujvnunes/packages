@@ -251,7 +251,7 @@ describe('Structure', () => {
     expect(childSlotsOf(button)).toEqual(['icon', 'right-slot'])
     const twin = button.lastElementChild
     expect(twin?.getAttribute('aria-hidden')).toBe('true')
-    expect(classesOf(twin)).toEqual(['invisible'])
+    expect(classesOf(twin)).toEqual(['invisible', 'slots-parent'])
     expect(twin?.firstElementChild?.tagName).toBe('svg')
   })
   it('sets the twin of a lone right slot after the content and draws it first, hidden from assistive technology', () => {
@@ -267,6 +267,19 @@ describe('Structure', () => {
     expect(twin?.getAttribute('aria-hidden')).toBe('true')
     expect(twin?.textContent).toBe('km')
     expect(classesOf(button).filter((name) => name.startsWith('*:first:'))).toEqual([])
+  })
+  it('hands the twin what the slot it copies receives, so an icon in either measures the same', () => {
+    const icon = <Icon iconNode={PLUS} />
+    const twinOf = (leftSlot: React.ReactNode) => {
+      const { container } = render(
+        <Structure shape="wide" size="md" align="center" leftSlot={leftSlot}>
+          Bid
+        </Structure>,
+      )
+      return classesOf(rootOf(container).querySelector('fieldset'))
+    }
+    expect(twinOf(icon)).toContain('slots-parent')
+    expect(twinOf(<>{icon}</>)).not.toContain('slots-parent')
   })
   it('gives a label around an input to the input, so neither the twin of a button names it nor a press reaches the button', () => {
     const clear = vi.fn()

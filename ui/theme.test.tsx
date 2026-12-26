@@ -74,9 +74,15 @@ const STRUCTURE_OVERRIDES = {
   'icon-size': 'icon-size',
   'own-radius': 'radius',
 }
-const STRUCTURE_PUBLISHERS = ['structure', 'standard', 'slots', 'dialog']
-const SIZE_RECEIVED = ['--ui-size-radius', '--ui-size-height', '--ui-size-p']
-const RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
+const ICON_RECEIVED = '--ui-parent-icon-size'
+const SIZE_RECEIVED = ['--ui-size-radius', '--ui-size-height', '--ui-size-p', ICON_RECEIVED]
+const RADIUS_RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
+const STRUCTURE_PUBLISHERS = {
+  structure: RADIUS_RECEIVED,
+  standard: RADIUS_RECEIVED,
+  slots: [...RADIUS_RECEIVED, ICON_RECEIVED],
+  dialog: RADIUS_RECEIVED,
+}
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
 const NOT_SHIPPED = new Set(['node_modules', 'dist', 'storybook-static', '.storybook'])
 const stylesheetsUnder = (directory: string): string[] =>
@@ -164,7 +170,7 @@ describe('the default theme', () => {
     const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
     expect(utilities).toEqual([
       ...STRUCTURE_SIZES.map((size) => `structure-size-${size}`),
-      ...STRUCTURE_PUBLISHERS.map((container) => `${container}-parent`),
+      ...Object.keys(STRUCTURE_PUBLISHERS).map((container) => `${container}-parent`),
     ])
   })
   it.each(STRUCTURE_SIZES)(
@@ -182,22 +188,25 @@ describe('the default theme', () => {
     },
   )
   it.each(STRUCTURE_SIZES)(
-    'publishes from structure-size-%s its own radius, height and padding to its children, never a value the child declares',
+    'publishes from structure-size-%s its own radius, height, padding and icon box to its children, never a value the child declares',
     (size) => {
       const utility = blockAfter(`@utility structure-size-${size} {`)
       for (const css of [utility, blockAfter(ROUND_SUPPORT, utility)]) {
         const publishing = blockAfter('& > * {', css)
         expect([...declaredIn(publishing)].sort()).toEqual([...SIZE_RECEIVED].sort())
-        expect(publishing).not.toMatch(/var\(--structure-(?:height|radius|own-radius|p|gap)\s*[,)]/)
+        expect(flat(publishing)).toContain(`${ICON_RECEIVED}: var(--structure-${size}-icon-size,`)
+        expect(publishing).not.toMatch(
+          /var\(--structure-(?:height|radius|own-radius|p|gap|icon-size)\s*[,)]/,
+        )
       }
     },
   )
-  it.each(STRUCTURE_PUBLISHERS)(
-    'publishes from %s-parent a radius and a height to its children alone',
-    (container) => {
+  it.each(Object.entries(STRUCTURE_PUBLISHERS))(
+    'publishes from %s-parent to its children alone, and only the slots row passes an icon box on',
+    (container, received) => {
       const publishing = blockAfter(`@utility ${container}-parent {`)
       expect(publishing).toContain('& > * {')
-      expect([...declaredIn(publishing)].sort()).toEqual([...RECEIVED].sort())
+      expect([...declaredIn(publishing)].sort()).toEqual([...received].sort())
     },
   )
   it('takes the padding of a standard Structure off the radius it publishes, since it has no height', () => {
@@ -206,8 +215,8 @@ describe('the default theme', () => {
       '--ui-parent-radius: calc(var(--ui-size-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
     )
   })
-  it.each([...RECEIVED, ...SIZE_RECEIVED])(
-    'registers %s as a value of any syntax that does not inherit, so a grandchild reads its own radius',
+  it.each([...RADIUS_RECEIVED, ...SIZE_RECEIVED])(
+    'registers %s as a value of any syntax that does not inherit, so a grandchild never reads it',
     (name) => {
       const registration = blockAfter(`@property ${name} {`)
       expect(registration).toContain("syntax: '*';")

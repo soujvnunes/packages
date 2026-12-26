@@ -311,6 +311,11 @@
   inherits: false;
 }
 
+@property --ui-parent-icon-size {
+  syntax: '*';
+  inherits: false;
+}
+
 @property --ui-size-radius {
   syntax: '*';
   inherits: false;
@@ -347,6 +352,7 @@
     --ui-size-radius: var(--structure-sm-radius, calc(var(--spacing) * 12));
     --ui-size-height: var(--structure-sm-height, calc(var(--spacing) * 24));
     --ui-size-p: var(--structure-sm-p, calc(var(--spacing) * 8));
+    --ui-parent-icon-size: var(--structure-sm-icon-size, calc(var(--spacing) * 12));
   }
 
   @supports (width: round(down, 1px, 1px)) {
@@ -392,6 +398,10 @@
             var(--spacing) * 4
         )
       );
+      --ui-parent-icon-size: var(
+        --structure-sm-icon-size,
+        round(down, var(--ui-size-height) / 2, var(--spacing) * 4)
+      );
     }
   }
 }
@@ -417,6 +427,7 @@
     --ui-size-radius: var(--structure-md-radius, calc(var(--spacing) * 20));
     --ui-size-height: var(--structure-md-height, calc(var(--spacing) * 40));
     --ui-size-p: var(--structure-md-p, calc(var(--spacing) * 12));
+    --ui-parent-icon-size: var(--structure-md-icon-size, calc(var(--spacing) * 20));
   }
 
   @supports (width: round(down, 1px, 1px)) {
@@ -450,6 +461,10 @@
             var(--spacing) * 4
         )
       );
+      --ui-parent-icon-size: var(
+        --structure-md-icon-size,
+        round(down, var(--ui-size-height) / 2, var(--spacing) * 4)
+      );
     }
   }
 }
@@ -475,6 +490,7 @@
     --ui-size-radius: var(--structure-lg-radius, calc(var(--spacing) * 32));
     --ui-size-height: var(--structure-lg-height, calc(var(--spacing) * 64));
     --ui-size-p: var(--structure-lg-p, calc(var(--spacing) * 16));
+    --ui-parent-icon-size: var(--structure-lg-icon-size, calc(var(--spacing) * 32));
   }
 
   @supports (width: round(down, 1px, 1px)) {
@@ -520,6 +536,10 @@
             var(--spacing) * 4
         )
       );
+      --ui-parent-icon-size: var(
+        --structure-lg-icon-size,
+        round(down, var(--ui-size-height) / 2, var(--spacing) * 4)
+      );
     }
   }
 }
@@ -542,6 +562,7 @@
   & > * {
     --ui-parent-radius: inherit;
     --ui-parent-height: inherit;
+    --ui-parent-icon-size: inherit;
   }
 }
 

@@ -79,7 +79,10 @@ const structureVariants = cva('', {
   ],
 })
 const twinVariants = cva('invisible', {
-  variants: { side: { left: 'order-first me-auto shrink-0', right: '' } },
+  variants: {
+    side: { left: 'order-first me-auto shrink-0', right: '' },
+    single: { true: 'slots-parent', false: '' },
+  },
 })
 const StructureSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Structure')
 const StructureSlottable = createSlottable('Structure')
@@ -92,7 +95,11 @@ const Side = ({ side, node }: SideProps) =>
   isElement(node) ? node : <span data-slot={`${side}-slot`}>{node}</span>
 const EmptySide = ({ side, centred, node }: SideProps & { centred: boolean }) =>
   centred ? (
-    <fieldset data-slot={`${side}-slot`} disabled aria-hidden className={twinVariants({ side })}>
+    <fieldset
+      data-slot={`${side}-slot`}
+      disabled
+      aria-hidden
+      className={twinVariants({ side, single: isElement(node) })}>
       {copyOf(node)}
     </fieldset>
   ) : (
