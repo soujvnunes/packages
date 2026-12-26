@@ -125,7 +125,7 @@ A `div` that paints. `color` names a role, `main`, `accent`, `success`, `warning
 | `flattened` | none              | dark, light       | none             |
 | `outlined`  | none              | dark, light       | the base in both |
 
-No prop has a default, and an absent, `null` or `undefined` one sets no class, so a Palette paints once it has both a `color` and a `variant`. With `asChild` the child takes the paint, so the page itself is a Palette:
+No prop has a default, and an absent, `null` or `undefined` one sets no class, so a Palette paints once it has a `color` and either a `variant` or a `stateful` object, which names a variant per state. With `asChild` the child takes the paint, so the page itself is a Palette:
 
 ```tsx
 import { Palette } from '@soujvnunes/ui'
@@ -139,13 +139,24 @@ export const Page = ({ children }: { children: React.ReactNode }) => (
 
 `responsive` turns on the pointer and focus states. Each one lays an alpha step of the role over the variant's own paint: 10 on hover and 20 while pressed. A focused element takes an outline at 60, and a disabled one, `disabled` or `aria-disabled`, dims to 40 and takes no pointer. The hover step applies on hover-capable pointers alone, since Tailwind wraps its `hover:` variant in `@media (hover: hover)`.
 
-`stateful` names one attribute pair the element answers to, `{ data: { state: true } }` for `data-state="true"` or `{ aria: { selected: true } }` for `aria-selected="true"`. The list is closed: `data-state` with `true`, `active`, `on`, `open` or `checked`, and `aria-selected`, `aria-pressed`, `aria-current`, `aria-checked` and `aria-expanded`. While the element carries the pair, it takes the `filled` paint of its colour in place of the variant's, and the steps of `responsive` still lie over it. `aria-current` answers to every value but `false`, such as `page`. The Palette never sets the attribute: the caller does, or the library around it.
+`stateful` names one attribute and the variant the element paints for each value of it, as in `{ data: { state: { on: 'filled', off: 'flattened' } } }` or `{ aria: { checked: { true: 'filled', false: 'flattened' } } }`. It stands in place of `variant`, and the types refuse the two together. While the element carries a value, it paints what the variant of that value paints as a prop, and the steps of `responsive` lie over it. A value the object does not name paints nothing. The list is closed:
+
+| Attribute | Keys |
+| --- | --- |
+| `data-state` | `true`, `active`, `on`, `open` and `checked`, and their opposites `false`, `inactive`, `off`, `closed` and `unchecked` |
+| `aria-selected`, `aria-pressed`, `aria-current`, `aria-checked`, `aria-expanded` | `true` and `false` |
+
+The key `false` of an aria attribute matches `false` and an element that does not carry the attribute, so `mixed` paints nothing. The key `true` of `aria-current` matches every value but `false`, such as `page`. The Palette never sets the attribute: the caller does, or the library around it.
 
 ```tsx
 import { Palette } from '@soujvnunes/ui'
 
 export const Watch = ({ watching }: { watching: boolean }) => (
-  <Palette asChild color="accent" variant="outlined" responsive stateful={{ aria: { pressed: true } }}>
+  <Palette
+    asChild
+    responsive
+    color="accent"
+    stateful={{ aria: { pressed: { true: 'filled', false: 'outlined' } } }}>
     <button type="button" aria-pressed={watching}>
       Watch
     </button>
@@ -153,7 +164,7 @@ export const Watch = ({ watching }: { watching: boolean }) => (
 )
 ```
 
-A class of your own on the same element replaces the dark value of the paint, and the light value sits under the theme's `light:` variant (`prefers-color-scheme: light`), so an override writes both: `className="bg-surface light:bg-surface"`.
+A class of your own on the same element replaces the dark value of the paint, and the light value sits under the theme's `light:` variant (`prefers-color-scheme: light`), so an override writes both: `className="bg-surface light:bg-surface"`. The paint of a state sits under its attribute, so a class that replaces it is written under the same one: `className="data-[state=on]:bg-surface light:data-[state=on]:bg-surface"` for the `on` of `data-state`. The key `false` of an aria attribute paints under `not-[[aria-checked]:not([aria-checked=false])]:`, with the name of its own attribute.
 
 ### Structure
 

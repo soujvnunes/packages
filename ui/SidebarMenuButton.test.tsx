@@ -19,6 +19,7 @@ const CURRENT_PAINT = [
   'light:aria-[current]:not-aria-[current=false]:bg-(--palette-main-light)',
   'light:aria-[current]:not-aria-[current=false]:text-(--palette-main-darkest)',
 ]
+const AT_REST = 'not-[[aria-current]:not([aria-current=false])]:'
 describe('SidebarMenuButton', () => {
   it('renders the wide Structure across its row, which carries the sidebar-menu-button slot', () => {
     render(
@@ -65,12 +66,13 @@ describe('SidebarMenuButton', () => {
     const classes = [...screen.getByRole('button').classList]
     expect(classes).toEqual(
       expect.arrayContaining([
-        'text-(--palette-main-light)',
-        'light:text-(--palette-main-dark)',
+        `${AT_REST}text-(--palette-main-light)`,
+        `light:${AT_REST}text-(--palette-main-dark)`,
         ...CURRENT_PAINT,
       ]),
     )
-    expect(classes.filter((name) => /^((light:)?bg-\(|border)/.test(name))).toEqual([])
+    const atRest = classes.map((name) => name.replace('light:', '').replace(AT_REST, ''))
+    expect(atRest.filter((name) => /^(bg-\(|border|inset-ring)/.test(name))).toEqual([])
   })
   it('carries the label type, and the pointer, focus and disabled states of a responsive Palette', () => {
     render(<SidebarMenuButton>Purchases</SidebarMenuButton>)
@@ -90,12 +92,16 @@ describe('SidebarMenuButton', () => {
     )
   })
   it('lets a class the caller passes replace the paint and the type it sets', () => {
-    render(<SidebarMenuButton className="text-legend text-accent">Purchases</SidebarMenuButton>)
+    render(
+      <SidebarMenuButton className="text-legend not-[[aria-current]:not([aria-current=false])]:text-accent">
+        Purchases
+      </SidebarMenuButton>,
+    )
     const { classList } = screen.getByRole('button')
     expect(classList.contains('text-legend')).toBe(true)
-    expect(classList.contains('text-accent')).toBe(true)
+    expect(classList.contains(`${AT_REST}text-accent`)).toBe(true)
     expect(classList.contains('text-label')).toBe(false)
-    expect(classList.contains('text-(--palette-main-light)')).toBe(false)
+    expect(classList.contains(`${AT_REST}text-(--palette-main-light)`)).toBe(false)
   })
   it('sets its label beside its left slot, never centred between the two slots', () => {
     render(<SidebarMenuButton leftSlot={<Icon iconNode={DOT} />}>Purchases</SidebarMenuButton>)

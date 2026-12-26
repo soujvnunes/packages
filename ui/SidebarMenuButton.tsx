@@ -20,8 +20,7 @@ export const SidebarMenuButton = ({
     asChild
     responsive
     color="main"
-    variant="flattened"
-    stateful={{ aria: { current: true } }}
+    stateful={{ aria: { current: { true: 'filled', false: 'flattened' } } }}
     data-slot={dataSlot}
     className={cn(sidebarMenuButtonVariants(), className)}>
     <Structure

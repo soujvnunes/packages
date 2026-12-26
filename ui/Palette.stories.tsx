@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+import { Icon, type IconNode } from './Icon'
 import {
   PALETTE_COLORS,
   PALETTE_VARIANTS,
@@ -8,6 +9,9 @@ import {
   type PaletteColor,
   type PaletteVariant,
 } from './Palette'
+import { Structure } from './Structure'
+const THUMB: IconNode = [['circle', { cx: '12', cy: '12', r: '10', key: 'thumb' }]]
+const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 type PaletteMeta = Meta<typeof Palette>
 const meta = {
   title: 'Components/Palette',
@@ -103,24 +107,48 @@ export const Responsive: Story = {
     </div>
   ),
 }
-type ToggleCellProps = { color: PaletteColor; variant: PaletteVariant; startsPressed: boolean }
-const ToggleCell = ({ color, variant, startsPressed }: ToggleCellProps) => {
-  const [pressed, setPressed] = useState(startsPressed)
+const StatefulCells = ({ color }: { color: PaletteColor }) => {
+  const [on, setOn] = useState(false)
+  const thumb = <Icon iconNode={THUMB} fill="currentColor" />
   return (
-    <Palette
-      asChild
-      color={color}
-      variant={variant}
-      stateful={{ aria: { pressed: true } }}
-      className="rounded-12 p-12 text-legend">
-      <button type="button" aria-pressed={pressed} onClick={() => setPressed(!pressed)}>
-        {variant}, {pressed ? 'pressed' : 'at rest'}
-      </button>
-    </Palette>
+    <section aria-label={color} className="flex flex-col gap-12">
+      <div className="flex items-center gap-12">
+        <h2 className="text-title">{color}</h2>
+        <Palette
+          asChild
+          responsive
+          color={color}
+          stateful={{ aria: { checked: { true: 'filled', false: 'outlined' } } }}>
+          <Structure
+            shape="wide"
+            size="md"
+            role="switch"
+            aria-checked={on}
+            aria-label={color}
+            leftSlot={!on && thumb}
+            rightSlot={on && thumb}
+            className="w-64"
+            onClick={() => setOn(!on)}
+          />
+        </Palette>
+      </div>
+      <ul className="grid grid-cols-2 items-start gap-12 lg:grid-cols-3">
+        {PALETTE_VARIANTS.map((variant) => (
+          <Palette
+            key={variant}
+            asChild
+            color={color}
+            stateful={{ data: { state: { on: variant } } }}
+            className="rounded-12 p-12 text-legend">
+            <li data-state={on ? 'on' : 'off'}>{variant}</li>
+          </Palette>
+        ))}
+      </ul>
+    </section>
   )
 }
-const paintOf = (cell: Element) => {
-  const { backgroundColor, color } = getComputedStyle(cell)
+const paintOf = (element: Element) => {
+  const { backgroundColor, color } = getComputedStyle(element)
   return { backgroundColor, color }
 }
 export const Stateful: Story = {
@@ -128,53 +156,44 @@ export const Stateful: Story = {
     docs: {
       description: {
         story:
-          'A pressed cell takes the filled paint of its colour, so the filled variant reads the same at rest and pressed.',
+          'Each switch turns on the state of the six cells under it, and each cell paints its variant while that state is on.',
       },
     },
   },
   render: () => (
-    <div className="flex flex-col gap-24">
+    <div className="flex flex-col gap-32">
       {PALETTE_COLORS.map((color) => (
-        <section key={color} aria-label={color}>
-          <ul className="grid gap-12 lg:grid-cols-3">
-            {PALETTE_VARIANTS.map((variant) => (
-              <li key={variant} data-testid={`${color}-${variant}`} className="grid grid-cols-2 gap-4">
-                <ToggleCell color={color} variant={variant} startsPressed={false} />
-                <ToggleCell color={color} variant={variant} startsPressed />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <StatefulCells key={color} color={color} />
       ))}
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     for (const color of PALETTE_COLORS) {
-      const cellsOf = (variant: PaletteVariant) => {
-        const pair = within(canvas.getByTestId(`${color}-${variant}`))
-        const [atRest, carried] = pair.getAllByRole('button')
-        if (!atRest || !carried) throw new Error(`The ${variant} pair of ${color} is missing.`)
-        return { atRest, carried }
-      }
-      const filled = paintOf(cellsOf('filled').carried)
-      for (const variant of PALETTE_VARIANTS) {
-        const { atRest, carried } = cellsOf(variant)
-        const rest = paintOf(atRest)
-        await expect(atRest).toHaveAttribute('aria-pressed', 'false')
-        await expect(carried).toHaveAttribute('aria-pressed', 'true')
-        await expect(paintOf(carried)).toEqual(filled)
-        await expect(rest.backgroundColor === filled.backgroundColor).toBe(variant === 'filled')
-        await userEvent.click(atRest)
-        await userEvent.click(carried)
-        await expect(atRest).toHaveAttribute('aria-pressed', 'true')
-        await expect(carried).toHaveAttribute('aria-pressed', 'false')
-        await expect(paintOf(atRest)).toEqual(filled)
-        await expect(paintOf(carried)).toEqual(rest)
-        await userEvent.click(atRest)
-        await userEvent.click(carried)
-        carried.blur()
-      }
+      const region = canvas.getByRole('region', { name: color })
+      const control = within(region).getByRole('switch', { name: color })
+      const cellOf = (variant: PaletteVariant) => within(region).getByText(variant)
+      const paints = () =>
+        Object.fromEntries(PALETTE_VARIANTS.map((variant) => [variant, paintOf(cellOf(variant))]))
+      const unpainted = { backgroundColor: TRANSPARENT, color: getComputedStyle(region).color }
+      const off = Object.fromEntries(PALETTE_VARIANTS.map((variant) => [variant, unpainted]))
+      await expect(control).toHaveAttribute('aria-checked', 'false')
+      await expect(paints()).toEqual(off)
+      await userEvent.click(control)
+      await expect(control).toHaveAttribute('aria-checked', 'true')
+      const { layered, elevated, filled, outlined, tinted, flattened } = paints()
+      const grounds = [layered, elevated, filled].map((paint) => paint?.backgroundColor)
+      await expect(new Set([TRANSPARENT, ...grounds]).size).toBe(4)
+      await expect(tinted?.backgroundColor).not.toBe(TRANSPARENT)
+      await expect([elevated?.color, filled?.color]).toEqual([layered?.color, layered?.color])
+      await expect(new Set([layered?.color, tinted?.color, flattened?.color]).size).toBe(3)
+      await expect(flattened?.backgroundColor).toBe(TRANSPARENT)
+      await expect(outlined).toEqual(flattened)
+      await waitFor(() => expect(paintOf(control)).toEqual(filled))
+      await userEvent.click(control)
+      await expect(control).toHaveAttribute('aria-checked', 'false')
+      await expect(paints()).toEqual(off)
+      control.blur()
     }
   },
 }

@@ -13,6 +13,7 @@ export default createBaseConfig({
         'eslint-config/createClassifier.ts',
         'eslint-config/noComments.ts',
         'eslint-config/index.ts',
+        'ui/paletteStates.ts',
       ],
       rules: { 'max-lines': 'off' },
     },
