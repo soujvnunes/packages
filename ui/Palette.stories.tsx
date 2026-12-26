@@ -175,8 +175,14 @@ export const Stateful: Story = {
       const cellOf = (variant: PaletteVariant) => within(region).getByText(variant)
       const paints = () =>
         Object.fromEntries(PALETTE_VARIANTS.map((variant) => [variant, paintOf(cellOf(variant))]))
-      const boxes = () =>
-        [control, ...PALETTE_VARIANTS.map(cellOf)].map((element) => element.getBoundingClientRect())
+      const boxes = () => {
+        const { left, top, height } = region.getBoundingClientRect()
+        const inside = [control, ...PALETTE_VARIANTS.map(cellOf)].map((element) => {
+          const box = element.getBoundingClientRect()
+          return { left: box.left - left, top: box.top - top, width: box.width, height: box.height }
+        })
+        return { height, inside }
+      }
       const boxesOff = boxes()
       const unpainted = { backgroundColor: TRANSPARENT, color: getComputedStyle(region).color }
       const off = Object.fromEntries(PALETTE_VARIANTS.map((variant) => [variant, unpainted]))
