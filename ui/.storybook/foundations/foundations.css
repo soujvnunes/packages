@@ -1,5 +1,3 @@
-@reference '../theme.css';
-
 .foundations-swatch {
   background-image:
     linear-gradient(var(--swatch), var(--swatch)),
