@@ -113,7 +113,6 @@ const STRUCTURE_PUBLISHERS = {
   structure: RADIUS_RECEIVED,
   standard: RADIUS_RECEIVED,
   slots: [...RADIUS_RECEIVED, ICON_RECEIVED, STEP_RECEIVED, ...GRANDCHILD_RECEIVED, LAST_RECEIVED],
-  dialog: RADIUS_RECEIVED,
 }
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
 const NOT_SHIPPED = new Set(['node_modules', 'dist', 'storybook-static', '.storybook'])
@@ -204,7 +203,7 @@ describe('the default theme', () => {
     expect(THEME).toContain('--structure-height-base: 2.5rem;')
     expect(THEME).toContain('--structure-radius-base: 1.25rem;')
   })
-  it('names a utility for the Structure and the dialog alone, since a composition is the work of a product', () => {
+  it('names a utility for the Structure alone, since a composition is the work of a product', () => {
     const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
     expect(utilities).toEqual([
       'structure-nested',

@@ -865,10 +865,3 @@
     --ui-next-parent-step: inherit;
   }
 }
-
-@utility dialog-parent {
-  & > * {
-    --ui-parent-radius: calc(var(--spacing) * (32 - 12));
-    --ui-parent-height: initial;
-  }
-}
