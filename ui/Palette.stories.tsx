@@ -112,7 +112,7 @@ const StatefulCells = ({ color }: { color: PaletteColor }) => {
   const thumb = <Icon iconNode={THUMB} fill="currentColor" />
   return (
     <section aria-label={color} className="flex flex-col gap-12">
-      <div className="flex items-center gap-12">
+      <header className="flex items-center gap-12">
         <h2 className="text-title">{color}</h2>
         <Palette
           asChild
@@ -131,7 +131,7 @@ const StatefulCells = ({ color }: { color: PaletteColor }) => {
             onClick={() => setOn(!on)}
           />
         </Palette>
-      </div>
+      </header>
       <ul className="grid grid-cols-2 items-start gap-12 lg:grid-cols-3">
         {PALETTE_VARIANTS.map((variant) => (
           <Palette
