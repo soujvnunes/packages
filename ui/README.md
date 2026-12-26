@@ -216,7 +216,7 @@ export const Offer = () => (
 )
 ```
 
-The button is an `md` one here, and turns `sm` when the card does `md`. A size taken this way follows the two bases and the variables a product sets for `md` and `sm`, each a finite length, so `62.5rem` and never `calc(infinity * 1px)`.
+The button is an `md` one here, and turns `sm` when the card does `md`. A size taken this way follows the two bases and the variables a product sets for `md` and `sm`, each a finite length with its unit, so `0px` and never `0`, and `62.5rem` and never `calc(infinity * 1px)`.
 
 A Structure hands its radius down to its direct children, so an inner corner follows the outer one: an `md` Structure inside an `lg` one takes 20, an `sm` one inside an `md` one takes 12, and a child of a `standard` one takes its radius minus its padding, 4 inside an `md` one and 8 inside an `lg` one.
 
