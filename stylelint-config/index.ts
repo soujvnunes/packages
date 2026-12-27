@@ -48,7 +48,10 @@ type CssRoot = Parameters<ReturnType<stylelint.RuleBase>>[0]
 type CssResult = Parameters<ReturnType<stylelint.RuleBase>>[1]
 type CssNode = Parameters<Parameters<CssRoot['each']>[0]>[0]
 const ATTRIBUTE_OR_CLASS = /\[|\.(?:[-_a-z]|\P{ASCII}|\\)/iu
-const checkLooks = (node: CssNode, held: boolean, result: CssResult) => {
+type LookOptions = { ignoreUtilities?: string[] }
+type LookCheck = { result: CssResult; ignoredUtilities: string[] }
+const checkLooks = (node: CssNode, held: boolean, check: LookCheck) => {
+  const { result, ignoredUtilities } = check
   const report = (message: string) => {
     stylelint.utils.report({ result, ruleName: LOOK_RULE_NAME, message, node })
   }
@@ -63,25 +66,32 @@ const checkLooks = (node: CssNode, held: boolean, result: CssResult) => {
     }
     const holds =
       held ||
-      UTILITY_AT_RULES.includes(node.name) ||
+      (UTILITY_AT_RULES.includes(node.name) && !ignoredUtilities.includes(node.params)) ||
       (node.name === 'scope' && ATTRIBUTE_OR_CLASS.test(node.params))
     node.each((child) => {
-      checkLooks(child, holds, result)
+      checkLooks(child, holds, check)
     })
     return
   }
   if (node.type === 'rule') {
     const holds = held || ATTRIBUTE_OR_CLASS.test(node.selector)
     node.each((child) => {
-      checkLooks(child, holds, result)
+      checkLooks(child, holds, check)
     })
   }
 }
-const lookRule: stylelint.RuleBase<unknown> = (primary) => (root, result) => {
-  if (!stylelint.utils.validateOptions(result, LOOK_RULE_NAME, { actual: primary, possible: [true] }))
-    return
+const isName = (value: unknown) => typeof value === 'string'
+const lookRule: stylelint.RuleBase<unknown, LookOptions> = (primary, options) => (root, result) => {
+  const valid = stylelint.utils.validateOptions(
+    result,
+    LOOK_RULE_NAME,
+    { actual: primary, possible: [true] },
+    { actual: options, possible: { ignoreUtilities: [isName] }, optional: true },
+  )
+  if (!valid) return
+  const check = { result, ignoredUtilities: options?.ignoreUtilities ?? [] }
   root.each((node) => {
-    checkLooks(node, false, result)
+    checkLooks(node, false, check)
   })
 }
 const lookPlugin = stylelint.createPlugin(

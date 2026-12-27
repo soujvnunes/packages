@@ -7,7 +7,7 @@ import * as FoundationsStories from './Structure.stories'
 
 # Structure
 
-A Structure gives an element its height, its padding, its corners and the place of what it holds. It sets no colour and no type, so put a [Palette](?path=/docs/foundations-palette--docs) and a [Typography](?path=/docs/foundations-typography--docs) beside it:
+A Structure gives an element its height, its padding, its corners and the place of what it holds. It sets no colour and no type, so put a [Palette](?path=/docs/foundations-palette--docs) and a [Typography](?path=/docs/foundations-typography--docs) beside it. A Typography with no `variant` takes the type of the size:
 
 ```tsx
 import { Palette, Structure, Typography } from '@soujvnunes/ui'
@@ -15,7 +15,7 @@ import { Palette, Structure, Typography } from '@soujvnunes/ui'
 export const PlaceBid = () => (
   <Palette asChild responsive color="main" variant="filled">
     <Structure shape="wide" size="md">
-      <Typography asChild variant="label">
+      <Typography asChild>
         <span>Place a bid</span>
       </Typography>
     </Structure>
@@ -27,7 +27,7 @@ It renders a `button`. With `asChild` it shapes the element you put inside it, s
 
 ## Shapes and sizes
 
-`shape` says what the element is, and `size` says how big it is. In a `square` or a `wide` one, `sm` is 24 high, `md` is 40 and `lg` is 64. A `standard` one is as high as its content, and its size sets the padding and the corners.
+`shape` says what the element is, and `size` says how big it is. In a `square` or a `wide` one, `sm` is 24 high, `md` is 40 and `lg` is 64. A `standard` one is as high as its content, and its size sets its padding, its gap, its corners, its icon and its text.
 
 <Story of={FoundationsStories.Shapes} />
 
@@ -39,7 +39,7 @@ Start with `md` for a button or an input, take `sm` for a chip and `lg` for a ba
 
 <AlignedRows />
 
-One slot is enough, and centred content then stays in the middle. With two, it sits halfway between them, so give both slots the same width to keep it in the middle. In a `standard` Structure the slots share a row above the content.
+Centred content sits in the middle of the element with one slot filled or both, whatever the width of each item. In a `standard` Structure the slots share a row above the content.
 
 ## A Structure inside another
 
@@ -59,7 +59,7 @@ Both work for a direct child and for a slot. Under a plain element, or inside an
 
 <Story of={FoundationsStories.NestedRadiusAtBase48} />
 
-One size can also have values of its own. The last drawing of the sizes above sets `--structure-md-height` to 44 and `--structure-md-radius` to 22, and every `md` follows them.
+One size can also have values of its own. The last drawing of the sizes above sets `--structure-md-height` to 44 and `--structure-md-radius` to 22, and every `md` follows them, while the corners of `sm` and `lg` stay in proportion to the new ones.
 
 ## Use cases
 

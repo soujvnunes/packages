@@ -8,4 +8,5 @@ export const TYPOGRAPHY_VARIANTS = {
   headline: 'text-headline',
   display: 'text-display',
 } as const
+export const STRUCTURE_TYPE = 'structure-type'
 export type TypographyVariant = keyof typeof TYPOGRAPHY_VARIANTS

@@ -2,4 +2,4 @@
 '@soujvnunes/ui': patch
 ---
 
-The `standard` shape of the `Structure` draws a radius of its own, 12, 16 and 24 at `sm`, `md` and `lg`: three quarters of the radius of its size, rounded up to a multiple of 4. A product sets it with `--structure-<size>-standard-radius`. The `square` and `wide` shapes keep 12, 20 and 32, and a child of a `standard` Structure takes 4 inside an `md` one and 8 inside an `lg` one.
+The `standard` shape of the `Structure` draws a radius of its own, 11, 16 and 21 at `sm`, `md` and `lg`. At `md` it is three quarters of the radius base, rounded up to a multiple of 4, and `sm` and `lg` keep the share of the padding of the shape that `md` has. A product sets it with `--structure-<size>-standard-radius`. A child of a `standard` Structure takes 3 inside an `sm` one, 4 inside an `md` one and 5 inside an `lg` one.

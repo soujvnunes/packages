@@ -142,6 +142,23 @@ describe('createConfig with refuseLooks', () => {
 `),
     ).resolves.toHaveLength(1)
   })
+  it('lets the utility a config names set a look, and still refuses the look of another utility and of a class nested in it', async () => {
+    const config = createConfig(
+      { rules: { [LOOK_RULE]: [true, { ignoreUtilities: ['parent-type'] }] } },
+      { refuseLooks: true },
+    )
+    const refusedIn = async (code: string) => {
+      const { results } = await stylelint.lint({ code, config })
+      return results.flatMap(({ warnings }) => warnings).filter(({ rule }) => rule === LOOK_RULE)
+    }
+    await expect(
+      refusedIn('@utility parent-type {\n  font-size: var(--parent-size);\n}\n'),
+    ).resolves.toEqual([])
+    await expect(refusedIn('@utility control {\n  height: 2rem;\n}\n')).resolves.toHaveLength(1)
+    await expect(
+      refusedIn('@utility parent-type {\n  .card {\n    color: red;\n  }\n}\n'),
+    ).resolves.toHaveLength(1)
+  })
   it('refuses @apply anywhere, an element selector included', async () => {
     await expect(refusedLooks('body {\n  @apply bg-main;\n}\n')).resolves.toEqual([
       `Unexpected "@apply bg-main". Write a look as a utility class on the element. (${LOOK_RULE})`,

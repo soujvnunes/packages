@@ -38,6 +38,16 @@ import { createConfig } from '@soujvnunes/stylelint-config'
 export default createConfig({}, { refuseLooks: true })
 ```
 
+A utility that has to set a property from a custom property no Tailwind class can read, `text-transform` for instance, is named in the options of the rule. Its own declarations then pass, and a class or an attribute nested in it is still refused:
+
+```js
+// stylelint.config.mjs
+export default createConfig(
+  { rules: { 'soujvnunes/no-stylesheet-look': [true, { ignoreUtilities: ['parent-type'] }] } },
+  { refuseLooks: true },
+)
+```
+
 This passes, since it sets theme values:
 
 ```css
