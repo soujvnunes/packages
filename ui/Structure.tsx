@@ -141,10 +141,16 @@ const sidesOf = ({
   const right = rendersNothing(rightSlot) ? null : <Side side="right" node={rightSlot} />
   const filled = filledOf(left, right)
   if (filled === 'none') return { filled, leading: null, trailing: null }
+  if (shape === 'wide' && centred) {
+    const leading = left && (
+      <span data-slot="left-slot" className={stackVariants({ side: 'left' })}>
+        {left}
+      </span>
+    )
+    return { filled, leading, trailing: <CentredTrail left={leftSlot} right={rightSlot} /> }
+  }
   if (shape === 'wide') {
-    const trailing = centred ? (
-      <CentredTrail left={leftSlot} right={rightSlot} />
-    ) : (
+    const trailing = (
       <>
         {left === null && <EmptySide side="left" />}
         {right ?? <EmptySide side="right" />}

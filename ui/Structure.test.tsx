@@ -295,7 +295,8 @@ describe('Structure', () => {
       </Structure>,
     )
     const button = screen.getByRole('button', { name: 'Bid' })
-    expect(childSlotsOf(button)).toEqual(['icon', 'right-slot'])
+    expect(childSlotsOf(button)).toEqual(['left-slot', 'right-slot'])
+    expect([...button.children].map(childSlotsOf)).toEqual([['icon'], ['icon']])
     const twin = button.lastElementChild
     expect(twin?.getAttribute('aria-hidden')).toBe('true')
     expect(classesOf(twin)).toEqual(['invisible', 'slots-parent'])
@@ -392,7 +393,7 @@ describe('Structure', () => {
       </Structure>,
     )
     expect(document.querySelectorAll('#lot-unit')).toHaveLength(1)
-    expect(ref.current).toBe(screen.getByRole('button').firstElementChild)
+    expect(ref.current?.parentElement).toBe(screen.getByRole('button').firstElementChild)
   })
   it('gives each side of a centred content a hidden copy of the item of the other side, so both are as wide as the wider one', () => {
     render(
@@ -406,7 +407,8 @@ describe('Structure', () => {
       </Structure>,
     )
     const button = screen.getByRole('button', { name: /^Distance\s*km$/ })
-    expect(childSlotsOf(button)).toEqual(['icon', 'label', 'left-slot', 'right-slot'])
+    expect(childSlotsOf(button)).toEqual(['left-slot', 'label', 'left-slot', 'right-slot'])
+    expect(childSlotsOf(button.children[0] ?? button)).toEqual(['icon'])
     expect(classesOf(button)).toEqual(
       expect.arrayContaining(['relative', 'justify-start', '*:first:absolute']),
     )
@@ -423,6 +425,18 @@ describe('Structure', () => {
         expect.arrayContaining(['slots-parent', 'grid', '*:col-span-full', '*:row-start-1']),
       )
     }
+  })
+  it('keeps a centred content in the row when the component in the left slot renders nothing, since the wrapper alone leaves it', () => {
+    const Idle = () => null
+    render(
+      <Structure shape="wide" size="md" align="center" leftSlot={<Idle />} rightSlot="km">
+        <span data-slot="label">Distance</span>
+      </Structure>,
+    )
+    const button = screen.getByRole('button', { name: /^Distance\s*km$/ })
+    expect(classesOf(button)).toContain('*:first:absolute')
+    expect(childSlotsOf(button)).toEqual(['left-slot', 'label', 'left-slot', 'right-slot'])
+    expect(button.firstElementChild?.childNodes).toHaveLength(0)
   })
   it('gives a label around an input to the input with both slots filled, since every copy comes after the content', () => {
     const { container } = render(
