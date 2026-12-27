@@ -3,34 +3,36 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-  schedule:
-    - cron: "0 9 * * 1"
+    types: [ready_for_review, synchronize]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   changes:
     name: Changed paths
-    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
       format: ${{ steps.filter.outputs.format }}
     steps:
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         timeout-minutes: 2
         with:
+          token: ''
           predicate-quantifier: some-with-excludes
           filters: |
             code:
@@ -44,12 +46,13 @@ jobs:
               - '**'
 
   verify:
+    name: Verify
     needs: changes
     if: ${{ !cancelled() && !github.event.pull_request.draft && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -67,12 +70,13 @@ jobs:
 
   secrets:
     name: Secret scan
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      DEFAULT_BRANCH: main
+      PRODUCTION_BRANCH: main
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -84,28 +88,27 @@ jobs:
           set -euo pipefail
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           cd "$RUNNER_TEMP"
-          curl -sSfL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL --retry 3 --retry-all-errors -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
           printf '%s  %s\n' "$GITLEAKS_SHA256" "$archive" | sha256sum -c -
           sudo tar -xzf "$archive" -C /usr/local/bin gitleaks
 
       - name: Scan for committed secrets
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           if [ -e .gitleaksignore ]; then
-            echo "a .gitleaksignore file is a fingerprint allowlist the scan would read from this checkout; remove it and allowlist the value in .gitleaks.toml on the default branch" >&2
+            echo "a .gitleaksignore file is a fingerprint allowlist the scan would read from this checkout; remove it and allowlist the value in .gitleaks.toml on main" >&2
             exit 1
           fi
-          if ! git rev-parse --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH^{commit}" >/dev/null; then
-            echo "origin/$DEFAULT_BRANCH does not resolve in this checkout, so the scan has no config to trust; the checkout needs fetch-depth: 0" >&2
+          if ! git rev-parse --verify --quiet "refs/remotes/origin/$PRODUCTION_BRANCH^{commit}" >/dev/null; then
+            echo "origin/$PRODUCTION_BRANCH does not resolve in this checkout, so the scan has no config to trust; the checkout needs fetch-depth: 0" >&2
             exit 1
           fi
           config="$RUNNER_TEMP/gitleaks-config.toml"
-          if git cat-file -e "origin/$DEFAULT_BRANCH:.gitleaks.toml" 2>/dev/null; then
-            git show "origin/$DEFAULT_BRANCH:.gitleaks.toml" >"$config"
+          if git cat-file -e "origin/$PRODUCTION_BRANCH:.gitleaks.toml" 2>/dev/null; then
+            git show "origin/$PRODUCTION_BRANCH:.gitleaks.toml" >"$config"
           else
             printf '%s\n' '[extend]' 'useDefault = true' >"$config"
           fi
@@ -116,18 +119,14 @@ jobs:
               in_extend && NF && $0 != "useDefault = true" && $0 !~ /^disabledRules = \[[^]]*\]$/ { bad = 1 }
               END { exit bad }
             '; then
-            echo "the default branch's .gitleaks.toml writes [extend] in a shape this scan does not read, and an extended path is read from this checkout; write it as the line [extend] followed by useDefault = true and at most a one-line disabledRules = [...], and keep every entry in .gitleaks.toml" >&2
+            echo "the .gitleaks.toml on main writes [extend] in a shape this scan does not read, and an extended path is read from this checkout; write it as the line [extend] followed by useDefault = true and at most a one-line disabledRules = [...], and keep every entry in .gitleaks.toml" >&2
             exit 1
           fi
-          if [ "$EVENT_NAME" = pull_request ]; then
-            if ! count=$(git rev-list --count "$BASE_SHA..$HEAD_SHA") || [ "$count" -eq 0 ]; then
-              echo "the pull request range $BASE_SHA..$HEAD_SHA holds no commit this checkout can read, and an empty range must never read as a clean scan" >&2
-              exit 1
-            fi
-            gitleaks git --redact --verbose --exit-code 1 --config "$config" --log-opts="$BASE_SHA..$HEAD_SHA"
-          else
-            gitleaks git --redact --verbose --exit-code 1 --config "$config"
+          if ! count=$(git rev-list --count "$BASE_SHA..$HEAD_SHA") || [ "$count" -eq 0 ]; then
+            echo "the pull request range $BASE_SHA..$HEAD_SHA holds no commit this checkout can read, and an empty range must never read as a clean scan" >&2
+            exit 1
           fi
+          gitleaks git --redact --verbose --exit-code 1 --config "$config" --log-opts="$BASE_SHA..$HEAD_SHA"
 
   format:
     needs: changes

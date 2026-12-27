@@ -2,3 +2,8 @@
 @import '../theme.css';
 @source '../*.tsx';
 @source './foundations';
+@source './preview.ts';
+
+.sbdocs.sbdocs-wrapper {
+  background: none;
+}

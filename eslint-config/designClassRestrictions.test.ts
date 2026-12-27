@@ -13,7 +13,7 @@ describe('designClassRestrictions', () => {
     const restrictions = designClassRestrictions({ dark: true })
     expect(restrictions).toHaveLength(ENTRY_KEYS.length - 1)
     expect(restrictions).not.toContain(DESIGN_CLASS_RESTRICTIONS.darkVariant)
-    expect(restrictions.some((entry) => 'dark:bg-surface'.match(entry.pattern))).toBe(false)
+    expect(restrictions.some((entry) => 'dark:bg-main'.match(entry.pattern))).toBe(false)
   })
   describe('responsive variants other than lg', () => {
     it.each(['sm:flex', 'md:flex', 'max-sm:hidden', 'max-md:hidden', 'hover:md:flex', 'lg:sm:flex'])(
@@ -26,11 +26,10 @@ describe('designClassRestrictions', () => {
     )
   })
   describe('the dark variant', () => {
-    it.each(['dark:bg-surface', 'hover:dark:bg-surface', 'lg:dark:bg-surface'])(
-      'flags %s',
-      (className) => expect(flags('darkVariant', className)).toBe(true),
+    it.each(['dark:bg-main', 'hover:dark:bg-main', 'lg:dark:bg-main'])('flags %s', (className) =>
+      expect(flags('darkVariant', className)).toBe(true),
     )
-    it.each(['bg-surface', 'lg:bg-surface', 'hover:bg-surface'])('passes %s', (className) =>
+    it.each(['bg-main', 'lg:bg-main', 'hover:bg-main'])('passes %s', (className) =>
       expect(flags('darkVariant', className)).toBe(false),
     )
   })
@@ -169,7 +168,7 @@ describe('designClassRestrictions', () => {
   })
   describe('opacity modifiers on a colour', () => {
     it.each([
-      'bg-surface/50',
+      'bg-main/50',
       'text-foreground/70',
       'border-line/20',
       'ring-focus/40',
@@ -178,18 +177,18 @@ describe('designClassRestrictions', () => {
       'stroke-icon/60',
       'divide-line/20',
       'shadow-shade/30',
-      'from-surface/50',
-      'via-surface/50',
-      'to-surface/50',
-      'hover:bg-surface/50',
+      'from-main/50',
+      'via-main/50',
+      'to-main/50',
+      'hover:bg-main/50',
       'lg:hover:text-foreground/70',
       'bg-(--brand)/50',
     ])('flags %s', (className) => expect(flags('opacity', className)).toBe(true))
     it.each([
-      'bg-surface',
-      'bg-surface-alpha-50',
+      'bg-main',
+      'bg-main-80',
       'text-foreground',
-      'hover:bg-surface',
+      'hover:bg-main',
       'w-1/2',
       'translate-x-1/2',
       'aspect-16/9',

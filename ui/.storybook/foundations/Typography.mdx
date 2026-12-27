@@ -1,0 +1,119 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import * as TypographyStories from '../../Typography.stories'
+import { GrowingVariants } from './GrowingVariants'
+import { ScrollingExample } from './ScrollingExample'
+import * as ShowcaseStories from './Typography.stories'
+
+<Meta of={ShowcaseStories} />
+
+# Typography
+
+A Typography sets the size, the line height and the weight of a text. Name the `variant` that fits what the text does on the page:
+
+```tsx
+import { Typography } from '@soujvnunes/ui'
+
+export const Title = () => (
+  <Typography asChild variant="heading">
+    <h1>Classic cars closing this week</h1>
+  </Typography>
+)
+```
+
+It renders a `p`. With `asChild` it styles the element you put inside it, so a heading stays a heading.
+
+## The eight variants
+
+Each one is named with the place it is for, and drawn under it:
+
+<ScrollingExample label="The eight variants and what each is for">
+  <Story of={TypographyStories.Variants} />
+</ScrollingExample>
+
+On a card, the name is a `title`, the line under it a `body` and the time a `footnote`. A `label` writes itself in capitals. The text a person types is a `body`, and the name of its field a `legend`. A page has one `display` at most.
+
+A Typography sets no colour. The text takes the one of the [Palette](?path=/docs/foundations-palette--docs) around it.
+
+## In a Structure
+
+Leave `variant` out for the text of a button, a tab or a chip. It then takes the type of the [Structure](?path=/docs/foundations-structure--docs) it sits in: a `footnote` in an `sm` one, a `label` in an `md` one and a `legend` in an `lg` one. It works as a direct child, in a slot and on the same element:
+
+```tsx
+<Structure shape="wide" size="lg">
+  <Typography asChild>
+    <span>Open lots</span>
+  </Typography>
+</Structure>
+```
+
+<ScrollingExample label="A Typography with no variant in a Structure of each size">
+  <Story of={TypographyStories.WithoutVariant} />
+</ScrollingExample>
+
+Outside a Structure, a Typography with no `variant` changes nothing, and the text keeps the type it had.
+
+## The three that grow
+
+`heading`, `headline` and `display` are larger from `lg`, with no class to add. Each pair is the variant on a phone, then on a screen of 1024 or more, with its size over its line height in pixels:
+
+<GrowingVariants />
+
+## Use cases
+
+### A hero
+
+The top of a page: a `label` as its caption, the one `display` of the page, a `body` paragraph and one button. The caption is a paragraph, and the `display` is the `h1`:
+
+```tsx
+<section className="flex flex-col items-start gap-16">
+  <Typography variant="label">Closing this week</Typography>
+  <Typography asChild variant="display">
+    <h1>Classic cars</h1>
+  </Typography>
+  <Typography variant="body" className="max-w-488">
+    Twelve lots, each with its papers and its photos.
+  </Typography>
+  <Palette asChild responsive color="main" variant="filled">
+    <Structure shape="wide" size="lg">
+      <Typography asChild>
+        <span>See the lots</span>
+      </Typography>
+    </Structure>
+  </Palette>
+</section>
+```
+
+<Story of={ShowcaseStories.Hero} />
+
+### An article
+
+A `headline` over the whole, a `heading` over each group of paragraphs and a `title` over one paragraph. The text is a `body`, a link on its own line a `legend` and the note under it a `footnote`:
+
+```tsx
+<article className="flex max-w-576 flex-col gap-32">
+  <Typography asChild variant="headline">
+    <h1>How to read a classic car</h1>
+  </Typography>
+  <section className="flex flex-col gap-12">
+    <Typography asChild variant="heading">
+      <h2 id="papers">Then read the papers</h2>
+    </Typography>
+    <Typography asChild variant="title">
+      <h3>The plate</h3>
+    </Typography>
+    <Typography variant="body">
+      The number on the plate, on the papers and on the frame is one number.
+    </Typography>
+  </section>
+  <footer className="flex flex-col items-start gap-4">
+    <Palette asChild responsive color="main" variant="flattened" className="underline">
+      <Typography asChild variant="legend">
+        <a href="#papers">Back to the papers</a>
+      </Typography>
+    </Palette>
+    <Typography variant="footnote">Read it again next to the photos of the lot</Typography>
+  </footer>
+</article>
+```
+
+<Story of={ShowcaseStories.Article} />
