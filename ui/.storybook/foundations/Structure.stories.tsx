@@ -5,8 +5,8 @@ import type { StructureShape, StructureSize } from '../../Structure'
 import { DrawnDialog } from './DrawnDialog'
 import { DrawnShapes } from './DrawnShapes'
 import { DrawnStructure } from './DrawnStructure'
-import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
+import { ScrollingExample } from './ScrollingExample'
 import { STRUCTURE_HEIGHTS } from './structureHeights'
 import { STRUCTURE_RADII } from './structureRadii'
 const FONT_SIZES = { sm: 12, md: 12, lg: 16 } as const
@@ -67,27 +67,15 @@ const NESTINGS = {
 >
 type Nesting = keyof typeof NESTINGS
 const NESTING_IDS = Object.keys(NESTINGS) as readonly Nesting[]
-const NESTED_RADII = {
-  default: {
-    'sm-in-md': { parent: 20, child: 12 },
-    'md-in-lg': { parent: 32, child: 20 },
-    'sm-in-standard': { parent: 16, child: 4 },
-    'sm-in-standard-slot': { parent: 16, child: 4 },
-    'md-in-standard': { parent: 21, child: 5 },
-    'standard-in-standard': { parent: 21, child: 5 },
-    'md-two-levels-down': { parent: 32, child: 20 },
-  },
-  base48: {
-    'sm-in-md': { parent: 24, child: 14 },
-    'md-in-lg': { parent: 36, child: 22 },
-    'sm-in-standard': { parent: 20, child: 8 },
-    'sm-in-standard-slot': { parent: 20, child: 8 },
-    'md-in-standard': { parent: 27, child: 11 },
-    'standard-in-standard': { parent: 27, child: 11 },
-    'md-two-levels-down': { parent: 36, child: 24 },
-  },
-} as const satisfies Record<string, Record<Nesting, Record<'parent' | 'child', number>>>
-type Base = keyof typeof NESTED_RADII
+const RADII_AT_BASE_48 = {
+  'sm-in-md': { parent: 24, child: 14 },
+  'md-in-lg': { parent: 36, child: 22 },
+  'sm-in-standard': { parent: 20, child: 8 },
+  'sm-in-standard-slot': { parent: 20, child: 8 },
+  'md-in-standard': { parent: 27, child: 11 },
+  'standard-in-standard': { parent: 27, child: 11 },
+  'md-two-levels-down': { parent: 36, child: 24 },
+} as const satisfies Record<Nesting, Record<'parent' | 'child', number>>
 type StructureVariables = React.CSSProperties &
   Partial<Record<`--structure-${'height-base' | 'radius-base' | 'md-height' | 'md-radius'}`, string>>
 const BASE_48: StructureVariables = {
@@ -98,17 +86,7 @@ const MD_44: StructureVariables = {
   '--structure-md-height': '2.75rem',
   '--structure-md-radius': '1.375rem',
 }
-const BASES = {
-  default: { label: 'Nested corners at the default bases', style: undefined },
-  base48: { label: 'Nested corners at a height base of 48 and a radius base of 24', style: BASE_48 },
-} satisfies Record<Base, { label: string; style: React.CSSProperties | undefined }>
 const CHAINS = {
-  default: {
-    label: 'Default',
-    style: undefined,
-    heights: STRUCTURE_HEIGHTS.default,
-    radii: { sm: 12, md: 20, lg: 32 },
-  },
   base48: {
     label: 'Base of 48',
     style: BASE_48,
@@ -141,7 +119,7 @@ const Nested = ({ id }: { id: Nesting }) => {
   return (
     <DrawnStructure
       {...outer}
-      variant="layered"
+      variant="tinted"
       leftSlot={place === 'slot' ? child : undefined}
       className="shrink-0"
       data-testid={`${id}-parent`}>
@@ -149,34 +127,9 @@ const Nested = ({ id }: { id: Nesting }) => {
     </DrawnStructure>
   )
 }
-const NestedRadii = ({ base }: { base: Base }) => (
-  <FoundationsPanel label={BASES[base].label} style={BASES[base].style}>
-    <ul className="grid grid-cols-1 gap-16 lg:grid-cols-3">
-      {NESTING_IDS.map((id) => (
-        <li key={id} className="flex items-center gap-12">
-          <Nested id={id} />
-          <p className="flex flex-col text-footnote">
-            {NESTINGS[id].label}
-            <QuietText>
-              {NESTED_RADII[base][id].parent}, then {NESTED_RADII[base][id].child}
-            </QuietText>
-          </p>
-        </li>
-      ))}
-    </ul>
-  </FoundationsPanel>
-)
-const readNested = async (canvasElement: HTMLElement, base: Base) => {
-  const canvas = within(canvasElement)
-  for (const id of NESTING_IDS) {
-    const { parent, child } = NESTED_RADII[base][id]
-    await expect(radiusOf(canvas.getByTestId(`${id}-parent`))).toBe(pixels(parent))
-    await expect(radiusOf(canvas.getByTestId(`${id}-child`))).toBe(pixels(child))
-  }
-}
 const Chain = ({ id }: { id: keyof typeof CHAINS }) => (
   <figure className="flex w-84 flex-col items-center gap-8 text-center" style={CHAINS[id].style}>
-    <DrawnStructure shape="square" size="lg" variant="layered" data-testid={`${id}-lg`}>
+    <DrawnStructure shape="square" size="lg" variant="filled" data-testid={`${id}-lg`}>
       <DrawnStructure shape="square" variant="tinted" data-testid={`${id}-md`}>
         <DrawnStructure shape="square" variant="filled" data-testid={`${id}-sm`} />
       </DrawnStructure>
@@ -212,13 +165,13 @@ export const Shapes: Story = {
 export const NestedSizes: Story = {
   tags: ['!dev'],
   render: () => (
-    <FoundationsPanel label="The size a Structure takes from its parent">
+    <ScrollingExample label="The size a Structure takes from its parent, at two changed themes">
       <div className="flex flex-wrap gap-24">
         {CHAIN_IDS.map((id) => (
           <Chain key={id} id={id} />
         ))}
       </div>
-    </FoundationsPanel>
+    </ScrollingExample>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -231,15 +184,35 @@ export const NestedSizes: Story = {
     }
   },
 }
-export const NestedRadius: Story = {
-  tags: ['!dev'],
-  render: () => <NestedRadii base="default" />,
-  play: ({ canvasElement }) => readNested(canvasElement, 'default'),
-}
 export const NestedRadiusAtBase48: Story = {
   tags: ['!dev'],
-  render: () => <NestedRadii base="base48" />,
-  play: ({ canvasElement }) => readNested(canvasElement, 'base48'),
+  render: () => (
+    <ScrollingExample
+      label="Nested corners at a height base of 48 and a radius base of 24"
+      style={BASE_48}>
+      <ul className="grid grid-cols-1 gap-16 lg:grid-cols-3">
+        {NESTING_IDS.map((id) => (
+          <li key={id} className="flex items-center gap-12">
+            <Nested id={id} />
+            <p className="flex flex-col text-footnote">
+              {NESTINGS[id].label}
+              <QuietText>
+                {RADII_AT_BASE_48[id].parent}, then {RADII_AT_BASE_48[id].child}
+              </QuietText>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </ScrollingExample>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const id of NESTING_IDS) {
+      const { parent, child } = RADII_AT_BASE_48[id]
+      await expect(radiusOf(canvas.getByTestId(`${id}-parent`))).toBe(pixels(parent))
+      await expect(radiusOf(canvas.getByTestId(`${id}-child`))).toBe(pixels(child))
+    }
+  },
 }
 export const DialogHeader: Story = {
   tags: ['!dev'],

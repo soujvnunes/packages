@@ -1,9 +1,9 @@
 import { Meta, Story } from '@storybook/addon-docs/blocks'
-import * as StructureStories from '../../Structure.stories'
 import { AlignedRows } from './AlignedRows'
-import * as FoundationsStories from './Structure.stories'
+import * as StructureStories from './Structure.stories'
+import * as ShowcaseStories from './StructureShowcases.stories'
 
-<Meta of={FoundationsStories} />
+<Meta of={StructureStories} />
 
 # Structure
 
@@ -29,7 +29,7 @@ It renders a `button`. With `asChild` it shapes the element you put inside it, s
 
 `shape` says what the element is, and `size` says how big it is. In a `square` or a `wide` one, `sm` is 24 high, `md` is 40 and `lg` is 64. A `standard` one is as high as its content, and its size sets its padding, its gap, its corners, its icon and its text.
 
-<Story of={FoundationsStories.Shapes} />
+<Story of={StructureStories.Shapes} />
 
 Start with `md` for a button or an input, take `sm` for a chip and `lg` for a bar. Add `w-full` where the element fills its row.
 
@@ -43,27 +43,49 @@ Centred content sits in the middle of the element with one slot filled or both, 
 
 ## A Structure inside another
 
-Leave `size` out and a Structure takes the size below the one around it: `md` inside an `lg` one, `sm` inside an `md` one. In each drawing only the outer one names a size, and the numbers are the heights from the outside in. The first drawing is the theme as it comes, and the other two change it, as the section on the two bases says.
+Leave `size` out and a Structure takes the size below the one around it: `md` inside an `lg` one, `sm` inside an `md` one. Its corners follow the ones around it too, so an element inside another needs no radius class:
 
-<Story of={FoundationsStories.NestedSizes} />
-
-Its corners follow the ones around it too, so an element inside another needs no radius class. Here the numbers are the outer corner, then the inner one:
-
-<Story of={FoundationsStories.NestedRadius} />
+<Story of={ShowcaseStories.Nested} />
 
 Both work for a direct child and for a slot. Under a plain element, or inside an `sm` Structure, name the `size`.
 
 ## The two bases
 
-`--structure-height-base` and `--structure-radius-base` scale every Structure of your product at once, and [Theme](?path=/docs/foundations-theme--docs) says how to set them. These are the same elements with the bases at 48 and 24:
+`--structure-height-base` and `--structure-radius-base` scale every Structure of your product at once, and [Theme](?path=/docs/foundations-theme--docs) says how to set them. Elements inside one another follow them too. Here the bases are 48 and 24, and the numbers are the outer corner, then the inner one:
 
-<Story of={FoundationsStories.NestedRadiusAtBase48} />
+<Story of={StructureStories.NestedRadiusAtBase48} />
 
-One size can also have values of its own. The last drawing of the sizes above sets `--structure-md-height` to 44 and `--structure-md-radius` to 22, and every `md` follows them, while the corners of `sm` and `lg` stay in proportion to the new ones.
+One size can also have values of its own. Below, the numbers are the heights from the outside in. The first drawing has the same two bases, and the second sets `--structure-md-height` to 44 and `--structure-md-radius` to 22. There every `md` follows them, while the corners of `sm` and `lg` stay in proportion to the new ones.
+
+<Story of={StructureStories.NestedSizes} />
 
 ## Use cases
 
-`SEARCH` and `X` in the code below are icon nodes, which the [Icon](?path=/docs/foundations-icon--docs) page shows how to write.
+`SEARCH`, `MENU` and `X` in the code below are icon nodes, which the [Iconography](?path=/docs/foundations-iconography--docs) page shows how to write.
+
+### A button
+
+A `wide` Structure renders the `button` itself, a `responsive` Palette paints it, and its label is a Typography with no `variant`. An icon goes in a slot. A `square` one holds an icon alone, and its `aria-label` names it:
+
+```tsx
+<Palette asChild responsive color="main" variant="tinted">
+  <Structure shape="wide" size="md" leftSlot={<Icon iconNode={SEARCH} />}>
+    <Typography asChild>
+      <span>Search</span>
+    </Typography>
+  </Structure>
+</Palette>
+
+<Palette asChild responsive color="main" variant="tinted">
+  <Structure shape="square" size="md" aria-label="Open the menu">
+    <Icon iconNode={MENU} />
+  </Structure>
+</Palette>
+```
+
+In one row, take `filled` for the action, `outlined` for the alternative beside it and `flattened` for the one that dismisses. Below are the three sizes, the two of the code and such a row:
+
+<Story of={ShowcaseStories.Button} />
 
 ### A chip
 
@@ -79,7 +101,7 @@ An `sm` Structure around a `span`, tinted by its Palette:
 </Structure>
 ```
 
-<Story of={StructureStories.Chip} />
+<Story of={ShowcaseStories.Chip} />
 
 ### An input
 
@@ -95,7 +117,7 @@ An `md` Structure around a `label` that holds the `input`, with an icon or a chi
 </Structure>
 ```
 
-<Story of={StructureStories.Input} />
+<Story of={ShowcaseStories.Input} />
 
 ### A bar
 
@@ -113,7 +135,7 @@ An `lg` Structure around a `div`, with a button in each slot and the title betwe
 </Structure>
 ```
 
-<Story of={StructureStories.Bar} />
+<Story of={ShowcaseStories.Bar} />
 
 ### A dialog header
 
@@ -139,4 +161,4 @@ A `wide` Structure around the title, at the top of the `elevated` Palette of you
 </Structure>
 ```
 
-<Story of={FoundationsStories.DialogHeader} />
+<Story of={StructureStories.DialogHeader} />

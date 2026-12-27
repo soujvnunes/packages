@@ -30,21 +30,21 @@ const Figure = ({ caption, children }: { caption: string; children: React.ReactN
   </figure>
 )
 export const NestedStructures = () => (
-  <div className="flex flex-wrap items-start gap-32">
+  <div className="flex flex-wrap items-start gap-x-8 gap-y-32 lg:gap-x-32">
     <Figure caption="No size in lg, and no size in that one">
-      <DrawnStructure shape="square" size="lg" variant="layered" data-testid="lg">
+      <DrawnStructure shape="square" size="lg" variant="filled" data-testid="lg">
         <DrawnStructure shape="square" variant="tinted" data-testid="in-lg">
           <InnerSquare data-testid="two-in-lg" />
         </DrawnStructure>
       </DrawnStructure>
     </Figure>
     <Figure caption="No size in md">
-      <DrawnStructure shape="square" size="md" variant="layered" data-testid="md">
+      <DrawnStructure shape="square" size="md" variant="tinted" data-testid="md">
         <InnerSquare data-testid="in-md" />
       </DrawnStructure>
     </Figure>
     <Figure caption="Given sm in lg">
-      <DrawnStructure shape="square" size="lg" variant="layered" data-testid="lg-of-given">
+      <DrawnStructure shape="square" size="lg" variant="tinted" data-testid="lg-of-given">
         <InnerSquare size="sm" data-testid="given-in-lg" />
       </DrawnStructure>
     </Figure>
@@ -57,24 +57,24 @@ export const NestedStructures = () => (
       <DrawnStructure
         shape="standard"
         size="lg"
-        variant="layered"
+        variant="tinted"
         leftSlot={<InnerWide data-testid="slot-of-standard-lg">md</InnerWide>}
         data-testid="standard-lg">
         <InnerWide data-testid="in-standard-lg">md</InnerWide>
       </DrawnStructure>
     </Figure>
     <Figure caption="No size in a standard md">
-      <DrawnStructure shape="standard" size="md" variant="layered" data-testid="standard-md">
+      <DrawnStructure shape="standard" size="md" variant="tinted" data-testid="standard-md">
         <InnerWide data-testid="in-standard-md">sm</InnerWide>
       </DrawnStructure>
     </Figure>
     <Figure caption="No size in a standard sm, with no step left">
-      <DrawnStructure shape="standard" size="sm" variant="layered" data-testid="standard-sm">
+      <DrawnStructure shape="standard" size="sm" variant="tinted" data-testid="standard-sm">
         <Unsized data-testid="in-sm" />
       </DrawnStructure>
     </Figure>
     <Figure caption="No size under a plain element in lg">
-      <DrawnStructure shape="square" size="lg" variant="layered" data-testid="lg-of-plain">
+      <DrawnStructure shape="square" size="lg" variant="tinted" data-testid="lg-of-plain">
         <span className="inline-flex">
           <Unsized data-testid="under-plain" />
         </span>

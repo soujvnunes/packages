@@ -1,5 +1,5 @@
 import { cn } from '../../cn'
-import { FoundationsPanel } from './FoundationsPanel'
+import { ScrollingExample } from './ScrollingExample'
 const CORNERS = {
   4: 'rounded-tl-4',
   8: 'rounded-tl-8',
@@ -15,7 +15,7 @@ const CORNERS = {
   48: 'rounded-tl-48',
 }
 export const RadiusSteps = () => (
-  <FoundationsPanel label="One corner at each radius, from 4 to 48">
+  <ScrollingExample label="One corner at each radius, from 4 to 48">
     <ol className="flex flex-wrap gap-12">
       {Object.entries(CORNERS).map(([radius, corner]) => (
         <li key={radius} className="flex flex-col items-center gap-4 text-footnote">
@@ -27,5 +27,5 @@ export const RadiusSteps = () => (
         </li>
       ))}
     </ol>
-  </FoundationsPanel>
+  </ScrollingExample>
 )
