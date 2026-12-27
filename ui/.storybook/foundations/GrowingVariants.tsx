@@ -1,4 +1,4 @@
-import { FoundationsPanel } from './FoundationsPanel'
+import { ScrollingExample } from './ScrollingExample'
 import { TypeSpecimen } from './TypeSpecimen'
 const GROWING = [
   { variant: 'heading', phone: 20, wide: 28 },
@@ -10,7 +10,7 @@ const styleOf = (size: number): React.CSSProperties => ({
   lineHeight: `var(--type-${size}-line)`,
 })
 export const GrowingVariants = () => (
-  <FoundationsPanel gap={24} label="The three variants that grow, below lg and from it">
+  <ScrollingExample gap={24} label="The three variants that grow, below lg and from it">
     {GROWING.map(({ variant, phone, wide }) => (
       <figure key={variant} className="flex flex-col gap-8">
         <figcaption className="text-legend">{variant}</figcaption>
@@ -22,5 +22,5 @@ export const GrowingVariants = () => (
         </TypeSpecimen>
       </figure>
     ))}
-  </FoundationsPanel>
+  </ScrollingExample>
 )

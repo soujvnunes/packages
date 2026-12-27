@@ -1,6 +1,6 @@
 import { Meta, Story } from '@storybook/addon-docs/blocks'
 import * as TypographyStories from '../../Typography.stories'
-import { FoundationsPanel } from './FoundationsPanel'
+import { ScrollingExample } from './ScrollingExample'
 import { GrowingVariants } from './GrowingVariants'
 
 <Meta title="Foundations/Typography" />
@@ -25,9 +25,9 @@ It renders a `p`. With `asChild` it styles the element you put inside it, so a h
 
 Each one is named with the place it is for, and drawn under it:
 
-<FoundationsPanel label="The eight variants and what each is for">
+<ScrollingExample label="The eight variants and what each is for">
   <Story of={TypographyStories.Variants} />
-</FoundationsPanel>
+</ScrollingExample>
 
 On a card, the name is a `title`, the line under it a `body` and the time a `footnote`. A `label` writes itself in capitals. The text a person types is a `body`, and the name of its field a `legend`. A page has one `display` at most.
 
@@ -45,9 +45,9 @@ Leave `variant` out for the text of a button, a tab or a chip. It then takes the
 </Structure>
 ```
 
-<FoundationsPanel label="A Typography with no variant in a Structure of each size">
+<ScrollingExample label="A Typography with no variant in a Structure of each size">
   <Story of={TypographyStories.WithoutVariant} />
-</FoundationsPanel>
+</ScrollingExample>
 
 Outside a Structure, a Typography with no `variant` changes nothing, and the text keeps the type it had.
 

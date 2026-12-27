@@ -115,7 +115,7 @@ export const WithoutVariant: Story = {
             </Palette>
           </Structure>
         }>
-        <Palette asChild color="main" variant="layered">
+        <Palette asChild color="main" variant="filled">
           <div>
             <Unnamed data-testid="step-lg">Fusca</Unnamed>
           </div>

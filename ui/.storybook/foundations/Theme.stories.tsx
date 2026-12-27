@@ -3,8 +3,8 @@ import { expect, within } from 'storybook/test'
 import { STRUCTURE_SHAPES, STRUCTURE_SIZES } from '../../Structure'
 import type { StructureShape, StructureSize } from '../../Structure'
 import { DrawnStructure } from './DrawnStructure'
-import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
+import { ScrollingExample } from './ScrollingExample'
 import { STRUCTURE_HEIGHTS } from './structureHeights'
 import { STRUCTURE_RADII } from './structureRadii'
 type StructureVariable = 'height-base' | 'radius-base' | 'radius-by-size' | 'md-p' | 'md-px'
@@ -90,7 +90,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 const shapesOf = (values: Values) => STRUCTURE_SHAPES.filter((shape) => values[shape])
 const Bases = ({ label, rows }: { label: string; rows: Rows }) => (
-  <FoundationsPanel gap={24} label={label}>
+  <ScrollingExample gap={24} label={label}>
     {Object.entries(rows).map(([base, { caption, style, values }]) => (
       <figure key={base} className="flex flex-col gap-8" style={style}>
         <figcaption>
@@ -114,7 +114,7 @@ const Bases = ({ label, rows }: { label: string; rows: Rows }) => (
         </div>
       </figure>
     ))}
-  </FoundationsPanel>
+  </ScrollingExample>
 )
 const readRows = async (
   canvasElement: HTMLElement,
@@ -163,7 +163,7 @@ export const EveryRadius: Story = {
 export const FullyRound: Story = {
   tags: ['!dev'],
   render: () => (
-    <FoundationsPanel gap={16} label="Circles and pills at every size, nested ones included">
+    <ScrollingExample gap={16} label="Circles and pills at every size, nested ones included">
       <div className="flex flex-wrap items-end gap-8" style={FULLY_ROUND}>
         {STRUCTURE_SHAPES.flatMap((shape) =>
           STRUCTURE_SIZES.map((size) => (
@@ -171,7 +171,7 @@ export const FullyRound: Story = {
               key={`${shape}-${size}`}
               shape={shape}
               size={size}
-              variant="layered"
+              variant="filled"
               data-testid={`round-${shape}-${size}`}>
               <DrawnStructure
                 shape="square"
@@ -190,7 +190,7 @@ export const FullyRound: Story = {
           )),
         )}
       </div>
-    </FoundationsPanel>
+    </ScrollingExample>
   ),
   play: async ({ canvasElement }) => {
     const drawn = within(canvasElement).getAllByTestId(/^round-/)

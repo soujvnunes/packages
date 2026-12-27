@@ -5,8 +5,8 @@ import type { StructureShape, StructureSize } from '../../Structure'
 import { DrawnDialog } from './DrawnDialog'
 import { DrawnShapes } from './DrawnShapes'
 import { DrawnStructure } from './DrawnStructure'
-import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
+import { ScrollingExample } from './ScrollingExample'
 import { STRUCTURE_HEIGHTS } from './structureHeights'
 import { STRUCTURE_RADII } from './structureRadii'
 const FONT_SIZES = { sm: 12, md: 12, lg: 16 } as const
@@ -119,7 +119,7 @@ const Nested = ({ id }: { id: Nesting }) => {
   return (
     <DrawnStructure
       {...outer}
-      variant="layered"
+      variant="tinted"
       leftSlot={place === 'slot' ? child : undefined}
       className="shrink-0"
       data-testid={`${id}-parent`}>
@@ -129,7 +129,7 @@ const Nested = ({ id }: { id: Nesting }) => {
 }
 const Chain = ({ id }: { id: keyof typeof CHAINS }) => (
   <figure className="flex w-84 flex-col items-center gap-8 text-center" style={CHAINS[id].style}>
-    <DrawnStructure shape="square" size="lg" variant="layered" data-testid={`${id}-lg`}>
+    <DrawnStructure shape="square" size="lg" variant="filled" data-testid={`${id}-lg`}>
       <DrawnStructure shape="square" variant="tinted" data-testid={`${id}-md`}>
         <DrawnStructure shape="square" variant="filled" data-testid={`${id}-sm`} />
       </DrawnStructure>
@@ -165,13 +165,13 @@ export const Shapes: Story = {
 export const NestedSizes: Story = {
   tags: ['!dev'],
   render: () => (
-    <FoundationsPanel label="The size a Structure takes from its parent, at two changed themes">
+    <ScrollingExample label="The size a Structure takes from its parent, at two changed themes">
       <div className="flex flex-wrap gap-24">
         {CHAIN_IDS.map((id) => (
           <Chain key={id} id={id} />
         ))}
       </div>
-    </FoundationsPanel>
+    </ScrollingExample>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -187,7 +187,7 @@ export const NestedSizes: Story = {
 export const NestedRadiusAtBase48: Story = {
   tags: ['!dev'],
   render: () => (
-    <FoundationsPanel
+    <ScrollingExample
       label="Nested corners at a height base of 48 and a radius base of 24"
       style={BASE_48}>
       <ul className="grid grid-cols-1 gap-16 lg:grid-cols-3">
@@ -203,7 +203,7 @@ export const NestedRadiusAtBase48: Story = {
           </li>
         ))}
       </ul>
-    </FoundationsPanel>
+    </ScrollingExample>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
