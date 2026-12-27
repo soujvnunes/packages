@@ -1,12 +1,12 @@
 import { cn } from '../../cn'
-import { PALETTE_COLORS, Palette, type PaletteColor } from '../../Palette'
+import { PALETTE_COLORS, Palette, type PaletteColor, type PaletteVariant } from '../../Palette'
 import { Structure } from '../../Structure'
 import { Typography } from '../../Typography'
 import { Example } from './Example'
 import { LayerName } from './LayerName'
 import { ALPHAS } from './roles'
 const STEPS = [100, 80, 60, 40, 20, 10] as const
-type StepRowProps = { color: PaletteColor; ground: 'layered' | 'elevated' }
+type StepRowProps = { color: PaletteColor; ground: Extract<PaletteVariant, 'layered' | 'elevated'> }
 const StepRow = ({ color, ground }: StepRowProps) => (
   <ul className="flex w-full gap-4 lg:flex-1">
     {STEPS.map((step) => (

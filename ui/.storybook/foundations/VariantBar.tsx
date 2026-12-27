@@ -1,10 +1,10 @@
-import { Palette, type PaletteColor } from '../../Palette'
+import { Palette, type PaletteColor, type PaletteVariant } from '../../Palette'
 import { Structure } from '../../Structure'
 import { LayerElement } from './LayerElement'
 import { LayerName } from './LayerName'
 type VariantBarProps = { color: PaletteColor; companion?: PaletteColor }
 export const VariantBar = ({ color, companion }: VariantBarProps) => {
-  const elementOf = (variant: 'filled' | 'tinted' | 'outlined' | 'flattened') => (
+  const elementOf = (variant: Exclude<PaletteVariant, 'layered' | 'elevated'>) => (
     <LayerElement color={color} variant={variant} className="lg:flex-1">
       {variant}
     </LayerElement>
