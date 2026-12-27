@@ -6,7 +6,7 @@ export default createBaseConfig({
   tailwindEntryPoint: '.storybook/theme.css',
   design: {},
   classMergeName: 'cn',
-  ignoreClasses: ['^sb-unstyled$', '^foundations-swatch$'],
+  ignoreClasses: ['^sb-unstyled$'],
   extend: [
     {
       files: [

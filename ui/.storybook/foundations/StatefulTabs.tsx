@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { Palette } from '../../Palette'
 import { Structure } from '../../Structure'
 import { Typography } from '../../Typography'
-import { FoundationsPanel } from './FoundationsPanel'
+import { Example } from './Example'
 const TABS = {
   bids: { label: 'Bids', panel: 'Twelve bids, the last one two minutes ago.' },
   car: { label: 'Car', panel: 'A 1973 Fusca with its first engine.' },
@@ -25,7 +25,7 @@ export const StatefulTabs = () => {
     document.getElementById(`${id}-${next}`)?.focus()
   }
   return (
-    <FoundationsPanel gap={12} label="Three tabs">
+    <Example label="Three tabs" className="flex flex-col gap-12">
       <div role="tablist" aria-label="Lot 12" className="flex">
         {TAB_IDS.map((tab) => (
           <Palette
@@ -54,6 +54,6 @@ export const StatefulTabs = () => {
       <p role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${selected}`}>
         {TABS[selected].panel}
       </p>
-    </FoundationsPanel>
+    </Example>
   )
 }

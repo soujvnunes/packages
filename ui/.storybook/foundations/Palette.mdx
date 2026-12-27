@@ -27,7 +27,7 @@ It renders a `div`. With `asChild` it paints the element you put inside it.
 
 ## Roles
 
-`color` is one of five roles. Pick it by what the element says to the reader:
+`color` is one of five roles. Pick it by what the element says to the reader. Below, each bar is the ground of one role, with a panel on it and an element on the panel, and each circle is the colour of the text beside it. The bar of `main` shows no edge, since this page stands on the same ground:
 
 <RoleList />
 
@@ -61,7 +61,7 @@ The layer behind an open dialog takes the class `bg-backdrop`, which dims the pa
 
 ## Variants
 
-`variant` is one of six, and each works in any role. Below, `layered` is the ground and the other five sit on it:
+`variant` is one of six, and each works in any role. Below, `layered` is the ground, an `elevated` panel sits on it, and the other four sit on both:
 
 <VariantTiles />
 
@@ -69,7 +69,7 @@ The text comes with the variant, so a button needs no text class, and a coloured
 
 ## Alpha steps
 
-Each role is also a class at six steps, for a fill, a border or a shadow you draw yourself. The number is how opaque it is, and the full colour has none: `bg-main`, `bg-main-80`, `border-accent-60`, `shadow-main-20`.
+Each role is also a class at six steps, for a fill, a border or a shadow you draw yourself. The number is how opaque it is, and the full colour has none: `bg-main`, `bg-main-80`, `border-accent-60`, `shadow-main-20`. A step lets the colour under it through, so it reads differently on the ground and on a panel:
 
 <AlphaSteps />
 
