@@ -9,4 +9,8 @@ const merge = extendTailwindMerge({
     classGroups: { 'font-size': [STRUCTURE_TYPE] },
   },
 })
-export const cn = (...inputs: ClassValue[]) => merge(clsx(inputs))
+const isFallback = (name: string) => name === STRUCTURE_TYPE
+export const cn = (...inputs: ClassValue[]) => {
+  const names = clsx(inputs).split(' ')
+  return merge([...names.filter(isFallback), ...names.filter((name) => !isFallback(name))])
+}

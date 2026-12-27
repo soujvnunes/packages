@@ -66,6 +66,16 @@ describe('Typography', () => {
     const classes = classesOf(screen.getByRole('heading', { level: 1 }))
     expect([...new Set(classes)]).toEqual(['text-heading'])
   })
+  it('gives way to the variant of a Typography it wraps with no variant, so a heading keeps its size', () => {
+    render(
+      <Typography asChild>
+        <Typography asChild variant="heading">
+          <h2>Lots</h2>
+        </Typography>
+      </Typography>,
+    )
+    expect(classesOf(screen.getByRole('heading', { level: 2 }))).toEqual(['text-heading'])
+  })
   it.each(VARIANTS)('maps the %s variant to its own text class', (variant) => {
     const { container } = render(<Typography variant={variant}>Lot 12</Typography>)
     expect(classesOf(typographyOf(container))).toContain(`text-${variant}`)

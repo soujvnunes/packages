@@ -13,9 +13,9 @@ describe('cn', () => {
       expect(textClasses).toEqual(['text-main', 'text-footnote'])
     }
   })
-  it('lets a type variant replace the type taken from a Structure and the reverse, since each sets the whole type', () => {
+  it('lets a type variant replace the type taken from a Structure in any order, since that type is the fallback of a text with none', () => {
     expect(cn('structure-type', 'text-heading')).toBe('text-heading')
-    expect(cn('text-heading text-main', 'structure-type')).toBe('text-main structure-type')
+    expect(cn('text-heading text-main', 'structure-type')).toBe('text-heading text-main')
   })
   it('keeps a type variant beside a role colour, since one is a size and the other a colour', () => {
     expect(cn('text-title', 'text-main')).toBe('text-title text-main')
