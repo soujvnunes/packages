@@ -15,6 +15,7 @@ const SEARCH: IconNode = [
 const HEIGHTS = { sm: 24, md: 40, lg: 64 } as const
 const RADII = { sm: 12, md: 20, lg: 32 } as const
 const STANDARD_RADII = { sm: 11, md: 16, lg: 21 } as const
+const FONT_SIZES = { sm: 12, md: 12, lg: 16 } as const
 const UNSIZED = ['16px', '0px', '0px', 'normal'] as const
 const NESTED_VALUES = {
   'in-lg': ['40px', '0px', '20px', '8px'],
@@ -44,7 +45,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <Typography asChild variant="label">
+  <Typography asChild>
     <span>{children}</span>
   </Typography>
 )
@@ -109,14 +110,9 @@ export const Default: Story = {
               <Label>wide, {size}</Label>
             </Structure>
           </Palette>
-          <Palette asChild color="main" variant="tinted">
-            <Structure asChild shape="standard" size={size}>
-              <article data-testid={`standard-${size}`}>
-                <Typography asChild variant="title">
-                  <h2>standard, {size}</h2>
-                </Typography>
-                <Typography variant="footnote">It hugs its content</Typography>
-              </article>
+          <Palette asChild responsive color="main" variant="tinted">
+            <Structure shape="standard" size={size} leftSlot={<Icon iconNode={DOT} />}>
+              <Label>standard, {size}</Label>
             </Structure>
           </Palette>
         </section>
@@ -128,7 +124,7 @@ export const Default: Story = {
     for (const size of STRUCTURE_SIZES) {
       const square = getComputedStyle(canvas.getByRole('button', { name: `square, ${size}` }))
       const wide = getComputedStyle(canvas.getByRole('button', { name: `wide, ${size}` }))
-      const standard = getComputedStyle(canvas.getByTestId(`standard-${size}`))
+      const standard = getComputedStyle(canvas.getByRole('button', { name: `standard, ${size}` }))
       await expect(square.height).toBe(pixels(HEIGHTS[size]))
       await expect(square.width).toBe(square.height)
       await expect(wide.height).toBe(pixels(HEIGHTS[size]))
@@ -137,6 +133,10 @@ export const Default: Story = {
         await expect(borderTopLeftRadius).toBe(pixels(RADII[size]))
       }
       await expect(standard.borderTopLeftRadius).toBe(pixels(STANDARD_RADII[size]))
+      for (const shape of ['wide', 'standard']) {
+        const label = getComputedStyle(canvas.getByText(`${shape}, ${size}`))
+        await expect(label.fontSize).toBe(pixels(FONT_SIZES[size]))
+      }
     }
   },
 }

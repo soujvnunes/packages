@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { Structure } from './Structure'
 import { Typography } from './Typography'
 import { TYPOGRAPHY_VARIANTS, type TypographyVariant } from './typographyVariants'
 const VARIANTS = Object.keys(TYPOGRAPHY_VARIANTS) as TypographyVariant[]
@@ -31,13 +32,32 @@ describe('Typography', () => {
     expect(typography.textContent).toBe('Lot 12')
   })
   it.each([undefined, null])(
-    'sets no class when the variant is %s, so the text inherits the type around it',
+    'takes the type of the Structure around it when the variant is %s, through one theme class that names no size',
     (variant) => {
       const { container } = render(<Typography variant={variant}>Lot 12</Typography>)
-      expect(typographyOf(container).hasAttribute('class')).toBe(false)
+      expect(classesOf(typographyOf(container))).toEqual(['structure-type'])
     },
   )
-  it('adds no class to a child it wraps with no variant', () => {
+  it('puts that class on the element it shares with a Structure, whichever of the two is outside', () => {
+    render(
+      <>
+        <Structure asChild shape="wide" size="sm">
+          <Typography asChild>
+            <a href="#lot-12">Lot 12</a>
+          </Typography>
+        </Structure>
+        <Typography asChild>
+          <Structure asChild shape="wide" size="sm">
+            <a href="#lot-13">Lot 13</a>
+          </Structure>
+        </Typography>
+      </>,
+    )
+    for (const link of screen.getAllByRole('link')) {
+      expect(classesOf(link)).toEqual(expect.arrayContaining(['structure-type', 'structure-size-sm']))
+    }
+  })
+  it('gives way to the type class of a child it wraps with no variant', () => {
     render(
       <Typography asChild>
         <h1 className="text-heading">Classic cars</h1>

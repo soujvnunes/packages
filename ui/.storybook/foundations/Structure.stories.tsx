@@ -3,31 +3,18 @@ import { expect, within } from 'storybook/test'
 import { STRUCTURE_SHAPES, STRUCTURE_SIZES } from '../../Structure'
 import type { StructureShape, StructureSize } from '../../Structure'
 import { DrawnDialog } from './DrawnDialog'
+import { DrawnShapes } from './DrawnShapes'
 import { DrawnStructure } from './DrawnStructure'
 import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
 import { STRUCTURE_HEIGHTS } from './structureHeights'
 import { STRUCTURE_RADII } from './structureRadii'
-const SHAPES = {
-  square: {
-    use: 'A button that holds one icon.',
-    radii: STRUCTURE_RADII.default.square,
-    className: undefined,
-  },
-  wide: {
-    use: 'A chip, a button, an input or a bar: one row, as wide as what it holds.',
-    radii: STRUCTURE_RADII.default.wide,
-    className: undefined,
-  },
-  standard: {
-    use: 'A card or a message: a column, as high as what it holds.',
-    radii: STRUCTURE_RADII.default.standard,
-    className: 'size-64 justify-center',
-  },
-} as const satisfies Record<
-  StructureShape,
-  { use: string; radii: Record<StructureSize, number>; className: string | undefined }
->
+const FONT_SIZES = { sm: 12, md: 12, lg: 16 } as const
+const STANDARD = {
+  sm: { padding: 8, gap: 4, icon: 12 },
+  md: { padding: 12, gap: 8, icon: 20 },
+  lg: { padding: 16, gap: 12, icon: 32 },
+} as const satisfies Record<StructureSize, Record<'padding' | 'gap' | 'icon', number>>
 const NESTINGS = {
   'sm-in-md': {
     label: 'sm in md',
@@ -202,42 +189,23 @@ const Chain = ({ id }: { id: keyof typeof CHAINS }) => (
 )
 export const Shapes: Story = {
   tags: ['!dev'],
-  render: () => (
-    <FoundationsPanel gap={24} label="The three shapes at the three sizes">
-      {STRUCTURE_SHAPES.map((shape) => (
-        <figure key={shape} className="flex flex-col gap-12">
-          <figcaption className="flex flex-col gap-4">
-            <span className="text-legend">{shape}</span>
-            <span>{SHAPES[shape].use}</span>
-            <QuietText>
-              Corners at sm, md and lg: {Object.values(SHAPES[shape].radii).join(', ')}
-            </QuietText>
-          </figcaption>
-          <span className="flex flex-wrap items-center gap-8">
-            {STRUCTURE_SIZES.map((size) => (
-              <DrawnStructure
-                key={size}
-                shape={shape}
-                size={size}
-                variant="filled"
-                className={SHAPES[shape].className}
-                data-testid={`${shape}-${size}`}>
-                {size}
-              </DrawnStructure>
-            ))}
-          </span>
-        </figure>
-      ))}
-    </FoundationsPanel>
-  ),
+  render: () => <DrawnShapes />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     for (const shape of STRUCTURE_SHAPES) {
       for (const size of STRUCTURE_SIZES) {
-        await expect(radiusOf(canvas.getByTestId(`${shape}-${size}`))).toBe(
-          pixels(SHAPES[shape].radii[size]),
-        )
+        const drawn = canvas.getByTestId(`${shape}-${size}`)
+        await expect(radiusOf(drawn)).toBe(pixels(STRUCTURE_RADII.default[shape][size]))
+        await expect(getComputedStyle(drawn).fontSize).toBe(pixels(FONT_SIZES[size]))
       }
+    }
+    for (const size of STRUCTURE_SIZES) {
+      const drawn = canvas.getByTestId(`standard-${size}`)
+      const icon = drawn.querySelector('svg')
+      if (!icon) throw new Error(`The standard ${size} has no icon above its label.`)
+      await expect(getComputedStyle(drawn).padding).toBe(pixels(STANDARD[size].padding))
+      await expect(getComputedStyle(drawn).rowGap).toBe(pixels(STANDARD[size].gap))
+      await expect(heightOf(icon)).toBe(pixels(STANDARD[size].icon))
     }
   },
 }

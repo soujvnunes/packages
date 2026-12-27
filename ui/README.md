@@ -16,7 +16,7 @@ import { Palette, Structure, Typography } from '@soujvnunes/ui'
 export const PlaceBid = () => (
   <Palette asChild responsive color="main" variant="filled">
     <Structure shape="wide" size="md">
-      <Typography asChild variant="label">
+      <Typography asChild>
         <span>Place a bid</span>
       </Typography>
     </Structure>
@@ -104,7 +104,7 @@ export const Done = () => <Icon iconNode={CHECK} size="xs" aria-label="Done" />
 
 ### Typography
 
-A `p` that sets the type styles of its `variant`: `footnote`, `label`, `legend`, `body`, `title`, `heading`, `headline` or `display` (`TYPOGRAPHY_VARIANTS`). With no `variant` it sets no class, so the text keeps the type of the element around it. It paints no colour, and `label` sets its text in capitals. With `asChild` the child takes the class.
+A `p` that sets the type styles of its `variant`: `footnote`, `label`, `legend`, `body`, `title`, `heading`, `headline` or `display` (`TYPOGRAPHY_VARIANTS`). With no `variant` it takes the type of the Structure it sits in, `footnote` in an `sm` one, `label` in an `md` one and `legend` in an `lg` one, as a direct child, as an item of a slot or on the same element through `asChild`. Outside a Structure it sets nothing, so the text keeps the type it had. The theme utility `structure-type` sets the size, the line height, the weight, the letter spacing and the case from what the Structure publishes, since no Tailwind class reads the case of a text from a variable. It paints no colour, and `label` sets its text in capitals. With `asChild` the child takes the class.
 
 ```tsx
 import { Typography } from '@soujvnunes/ui'
@@ -186,7 +186,7 @@ A `button` that shapes. Its props are the native ones and:
 
 At the default base the `square` and `wide` shapes draw a radius of 12, 20 and 32 at `sm`, `md` and `lg`, and the `standard` shape 11, 16 and 21.
 
-No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. The one exception is a Structure with a `shape` and no `size`, which takes its size from the Structure around it, as [A nested Structure](#a-nested-structure) says. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do.
+No prop has a default: an absent, `null` or `undefined` one sets no class, and a size needs a shape to draw. The one exception is a Structure with a `shape` and no `size`, which takes its size from the Structure around it, as [A nested Structure](#a-nested-structure) says. A `square` centres its one item until an `align` moves it. A Structure sets no width, so a product adds `w-full` where it wants one, and it paints no colour, sets no type and draws no focus: the Palette and the Typography do. A Typography with no `variant` inside it takes the type of its size, and a text with no Typography keeps what it had.
 
 A slot sits inside the padding, at the edge of its side. In the `wide` shape an empty slot takes no room, and its side keeps the padding of a side with no slot. When the content is centred, both sides are as wide as the wider item, so the content sits in the middle of the element: an empty side keeps an invisible copy of the other item, and with both slots filled each side keeps one too, laid over its own item. The left item is then positioned, over an invisible copy of its own that holds its place. A copy is drawn in a disabled `fieldset` hidden from assistive technology, so nothing in it is pressed, focused or submitted, and it comes after the content, so a `label` still names the field it holds. A `p` cannot hold a `fieldset`, so a Structure that keeps a copy is neither a `p` nor inside one. In the `standard` shape the two slots share a row above the content. An `Icon` with no `size`, as a direct child or a slot, takes the icon box of the Structure, 12, 20 or 32, and a `size` it is given wins.
 
@@ -225,7 +225,11 @@ export const Offer = () => (
       <article>
         <Typography variant="title">Fusca 1973</Typography>
         <Palette asChild responsive color="main" variant="filled">
-          <Structure shape="wide">Place a bid</Structure>
+          <Structure shape="wide">
+            <Typography asChild>
+              <span>Place a bid</span>
+            </Typography>
+          </Structure>
         </Palette>
       </article>
     </Palette>
@@ -233,7 +237,7 @@ export const Offer = () => (
 )
 ```
 
-The button is an `md` one here, and turns `sm` when the card does `md`. A size taken this way follows the two bases and the variables a product sets for `md` and `sm`. Each of those variables is a finite length with its unit, so `0px` and never `0`, and `62.5rem` and never `calc(infinity * 1px)`, which `--structure-radius-base` alone takes.
+The button is an `md` one here with a `label` in it, and turns `sm` with a `footnote` when the card does `md`. A size taken this way follows the two bases and the variables a product sets for `md` and `sm`. Each of those variables is a finite length with its unit, so `0px` and never `0`, and `62.5rem` and never `calc(infinity * 1px)`, which `--structure-radius-base` alone takes.
 
 A Structure hands its radius down to its direct children, so an inner corner follows the outer one: an `md` Structure inside an `lg` one takes 20, an `sm` one inside an `md` one takes 12, and a child of a `standard` one takes its radius minus its padding, 3 inside an `sm` one, 4 inside an `md` one and 5 inside an `lg` one. Inside a `square` or a `wide` one, the inner radius is the outer one minus half the difference between the two heights, and never minus more than a quarter of the outer height.
 

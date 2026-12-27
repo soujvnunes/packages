@@ -82,6 +82,28 @@ const SCALED_SIZES = ['structure-nested', 'structure-size-sm', 'structure-size-l
 const BASES = ['px', 'p', 'radius', 'standard-radius'].map((value) => `--structure-base-${value}`)
 const ICON_RECEIVED = '--ui-parent-icon-size'
 const STEP_RECEIVED = '--ui-step'
+const CASE_RECEIVED = '--ui-step-case'
+const TYPE_PROPERTIES = {
+  size: 'font-size',
+  line: 'line-height',
+  weight: 'font-weight',
+  spacing: 'letter-spacing',
+  case: 'text-transform',
+}
+const OWN_TYPE = Object.keys(TYPE_PROPERTIES).map((value) => `--ui-type-${value}`)
+const TYPE_RECEIVED = Object.keys(TYPE_PROPERTIES).map((value) => `--ui-parent-type-${value}`)
+const variantType = (variant: string, spacing: string, textCase: string) => ({
+  size: `var(--text-${variant})`,
+  line: `var(--text-${variant}--line-height)`,
+  weight: `var(--text-${variant}--font-weight)`,
+  spacing,
+  case: textCase,
+})
+const TYPES = {
+  sm: variantType('footnote', 'normal', 'none'),
+  md: variantType('label', 'var(--text-label--letter-spacing)', 'uppercase'),
+  lg: variantType('legend', 'normal', 'none'),
+}
 const SIZE_RECEIVED = [
   '--ui-size-radius',
   '--ui-size-standard-radius',
@@ -93,12 +115,21 @@ const SIZE_RECEIVED = [
 const CHILDREN = '& > * {'
 const GRANDCHILDREN = '& > * > * {'
 const GREAT_GRANDCHILDREN = '& > * > * > * {'
-const GRANDCHILD_RECEIVED = ['--ui-next-step', '--ui-parent-step']
+const GRANDCHILD_RECEIVED = [
+  '--ui-next-step',
+  '--ui-next-step-case',
+  '--ui-parent-step',
+  '--ui-parent-step-case',
+]
 const LAST_RECEIVED = '--ui-next-parent-step'
+const LAST_CASE_RECEIVED = '--ui-next-parent-step-case'
+const NO_STEP = { step: 'initial', case: 'initial' }
+const MD_STEP = { step: '1', case: 'uppercase' }
+const SM_STEP = { step: '2', case: 'none' }
 const STEPS = {
-  sm: { step: 'initial', next: 'initial', parent: 'initial' },
-  md: { step: '2', next: 'initial', parent: '2' },
-  lg: { step: '1', next: '2', parent: '1' },
+  sm: { child: NO_STEP, next: NO_STEP, parent: NO_STEP },
+  md: { child: SM_STEP, next: NO_STEP, parent: SM_STEP },
+  lg: { child: MD_STEP, next: SM_STEP, parent: MD_STEP },
 }
 const NESTED_SIZES = {
   md: { share: 'var(--structure-is-md)', parentShare: '(2 - var(--ui-parent-step))' },
@@ -118,7 +149,16 @@ const RADIUS_RECEIVED = ['--ui-parent-radius', '--ui-parent-height']
 const STRUCTURE_PUBLISHERS = {
   structure: RADIUS_RECEIVED,
   standard: RADIUS_RECEIVED,
-  slots: [...RADIUS_RECEIVED, ICON_RECEIVED, STEP_RECEIVED, ...GRANDCHILD_RECEIVED, LAST_RECEIVED],
+  slots: [
+    ...RADIUS_RECEIVED,
+    ICON_RECEIVED,
+    ...TYPE_RECEIVED,
+    STEP_RECEIVED,
+    CASE_RECEIVED,
+    ...GRANDCHILD_RECEIVED,
+    LAST_RECEIVED,
+    LAST_CASE_RECEIVED,
+  ],
 }
 const ROUND_SUPPORT = '@supports (width: round(down, 1px, 1px))'
 const NOT_SHIPPED = new Set(['node_modules', 'dist', 'storybook-static', '.storybook'])
@@ -204,13 +244,59 @@ describe('the default theme', () => {
     expect(THEME).toContain('--structure-radius-base: 1.25rem;')
     expect(THEME).toContain('--structure-radius-by-size: 1;')
   })
-  it('names a utility for the Structure alone, since a composition is the work of a product', () => {
+  it('names a utility for the Structure alone, and one for the text that takes its type, since a composition is the work of a product', () => {
     const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
     expect(utilities).toEqual([
       'structure-nested',
       ...STRUCTURE_SIZES.map((size) => `structure-size-${size}`),
       ...Object.keys(STRUCTURE_PUBLISHERS).map((container) => `${container}-parent`),
+      'structure-type',
     ])
+  })
+  it('sets in structure-type the type of its own Structure first, then of the one around it, and leaves the lower layers alone with neither', () => {
+    const declarations = Object.entries(TYPE_PROPERTIES).map(
+      ([value, property]) =>
+        `${property}: var(--ui-type-${value}, var(--ui-parent-type-${value}, revert-layer));`,
+    )
+    expect(flat(blockAfter('@utility structure-type {'))).toBe(
+      `@utility structure-type { ${declarations.join(' ')} }`,
+    )
+  })
+  it.each(Object.entries(TYPES))(
+    'holds in structure-size-%s the type of its size and publishes the same to its children, and sets no type itself',
+    (size, type) => {
+      const utility = blockAfter(`@utility structure-size-${size} {`)
+      const publishing = blockAfter(CHILDREN, utility)
+      const own = utility.slice(0, utility.indexOf(CHILDREN))
+      for (const [value, held] of Object.entries(type)) {
+        expect(flat(own)).toContain(`--ui-type-${value}: ${held};`)
+        expect(flat(publishing)).toContain(`--ui-parent-type-${value}: ${held};`)
+      }
+      for (const property of Object.values(TYPE_PROPERTIES)) {
+        expect(flat(utility)).not.toContain(` ${property}:`)
+      }
+    },
+  )
+  it('holds in structure-nested the type of md or sm by the step it took, and publishes it by the step the child holds', () => {
+    const publishing = blockAfter(CHILDREN, NESTED)
+    const own = NESTED.slice(0, NESTED.indexOf(CHILDREN))
+    for (const value of ['size', 'line', 'weight'] as const) {
+      for (const [size, { share, parentShare }] of Object.entries(NESTED_SIZES)) {
+        const held = TYPES[size as keyof typeof NESTED_SIZES][value]
+        expect(declarationOf(`--ui-type-${value}`, own)).toContain(`${held} * ${share}`)
+        expect(declarationOf(`--ui-parent-type-${value}`, publishing)).toContain(
+          `${held} * ${parentShare}`,
+        )
+      }
+    }
+    expect(declarationOf('--ui-type-spacing', own)).toContain(
+      `${TYPES.md.spacing} * ${NESTED_SIZES.md.share}`,
+    )
+    expect(declarationOf('--ui-parent-type-spacing', publishing)).toContain(
+      `${TYPES.md.spacing} * ${NESTED_SIZES.md.parentShare}`,
+    )
+    expect(own).toContain('--ui-type-case: var(--ui-step-case);')
+    expect(publishing).toContain('--ui-parent-type-case: var(--ui-parent-step-case);')
   })
   it.each(STRUCTURE_SIZES)(
     'declares in structure-size-%s the height and each derived value, static first and derived where round() is supported',
@@ -293,11 +379,11 @@ describe('the default theme', () => {
     },
   )
   it.each(STRUCTURE_SIZES)(
-    'publishes from structure-size-%s its two radii, height, padding and icon box to its children, never a value the child declares',
+    'publishes from structure-size-%s its two radii, height, padding, icon box and type to its children, never a value the child declares',
     (size) => {
       const utility = blockAfter(`@utility structure-size-${size} {`)
       for (const [css, received] of [
-        [utility, [...SIZE_RECEIVED, STEP_RECEIVED]],
+        [utility, [...SIZE_RECEIVED, ...TYPE_RECEIVED, STEP_RECEIVED, CASE_RECEIVED]],
         [blockAfter(ROUND_SUPPORT, utility), SIZE_RECEIVED],
       ] as const) {
         const publishing = blockAfter(CHILDREN, css)
@@ -308,12 +394,14 @@ describe('the default theme', () => {
     },
   )
   it.each(Object.entries(STEPS))(
-    'publishes from structure-size-%s the step a child with no size takes, and to the children of that child the step they take and the one their parent took',
-    (size, { step, next, parent }) => {
+    'publishes from structure-size-%s the step a child with no size takes, and to the children of that child the step they take and the one their parent took, each with the case of its text',
+    (size, { child, next, parent }) => {
       const utility = blockAfter(`@utility structure-size-${size} {`)
-      expect(blockAfter(CHILDREN, utility)).toContain(`${STEP_RECEIVED}: ${step};`)
+      expect(flat(blockAfter(CHILDREN, utility))).toContain(
+        `${STEP_RECEIVED}: ${child.step}; ${CASE_RECEIVED}: ${child.case};`,
+      )
       expect(flat(blockAfter(GRANDCHILDREN, utility))).toBe(
-        `${GRANDCHILDREN} --ui-next-step: ${next}; --ui-parent-step: ${parent}; }`,
+        `${GRANDCHILDREN} --ui-next-step: ${next.step}; --ui-next-step-case: ${next.case}; --ui-parent-step: ${parent.step}; --ui-parent-step-case: ${parent.case}; }`,
       )
     },
   )
@@ -323,7 +411,7 @@ describe('the default theme', () => {
     )
     expect(publishers).toEqual(['lg'])
     expect(flat(blockAfter(GREAT_GRANDCHILDREN, blockAfter('@utility structure-size-lg {')))).toBe(
-      `${GREAT_GRANDCHILDREN} ${LAST_RECEIVED}: 2; }`,
+      `${GREAT_GRANDCHILDREN} ${LAST_RECEIVED}: 2; ${LAST_CASE_RECEIVED}: none; }`,
     )
   })
   it('declares in structure-nested every value a size declares, each one that of md or sm by the step it holds, with the override of that size read first', () => {
@@ -358,23 +446,26 @@ describe('the default theme', () => {
     }
   })
   it('hands the next step down from structure-nested, so a chain with no size keeps stepping', () => {
-    expect(blockAfter(CHILDREN, NESTED)).toContain(`${STEP_RECEIVED}: var(--ui-next-step);`)
+    expect(flat(blockAfter(CHILDREN, NESTED))).toContain(
+      `${STEP_RECEIVED}: var(--ui-next-step); ${CASE_RECEIVED}: var(--ui-next-step-case);`,
+    )
     expect(flat(blockAfter(GRANDCHILDREN, NESTED))).toBe(
-      `${GRANDCHILDREN} --ui-parent-step: var(${LAST_RECEIVED}); }`,
+      `${GRANDCHILDREN} --ui-parent-step: var(${LAST_RECEIVED}); --ui-parent-step-case: var(${LAST_CASE_RECEIVED}); }`,
     )
   })
   it('passes each step one level further through the slots row, so a slot takes the step a child does', () => {
     const slots = blockAfter('@utility slots-parent {')
+    const inherited = (names: string[]) => names.map((name) => `${name}: inherit;`).join(' ')
     expect(blockAfter(CHILDREN, slots)).toContain(`${STEP_RECEIVED}: inherit;`)
     expect(flat(blockAfter(GRANDCHILDREN, slots))).toBe(
-      `${GRANDCHILDREN} --ui-next-step: inherit; --ui-parent-step: inherit; }`,
+      `${GRANDCHILDREN} ${inherited(GRANDCHILD_RECEIVED)} }`,
     )
     expect(flat(blockAfter(GREAT_GRANDCHILDREN, slots))).toBe(
-      `${GREAT_GRANDCHILDREN} ${LAST_RECEIVED}: inherit; }`,
+      `${GREAT_GRANDCHILDREN} ${inherited([LAST_RECEIVED, LAST_CASE_RECEIVED])} }`,
     )
   })
   it.each(Object.entries(STRUCTURE_PUBLISHERS))(
-    'publishes from %s-parent its exact values, and only the slots row passes an icon box and the steps on',
+    'publishes from %s-parent its exact values, and only the slots row passes an icon box, a type and the steps on',
     (container, received) => {
       const publishing = blockAfter(`@utility ${container}-parent {`)
       expect(publishing).toContain('& > * {')
@@ -387,8 +478,8 @@ describe('the default theme', () => {
       '--ui-parent-radius: calc(var(--ui-size-standard-radius) - var(--ui-size-p)); --ui-parent-height: initial;',
     )
   })
-  it.each([...RADIUS_RECEIVED, ...SIZE_RECEIVED, STEP_RECEIVED, ...GRANDCHILD_RECEIVED, LAST_RECEIVED])(
-    'registers %s as a value of any syntax that does not inherit, so a grandchild never reads it, and with no initial value, so nothing derives from one nobody published',
+  it.each([...SIZE_RECEIVED, ...OWN_TYPE, ...STRUCTURE_PUBLISHERS.slots])(
+    'registers %s as a value of any syntax that does not inherit, so an element further down never reads it, and with no initial value, so nothing derives from one nobody published',
     (name) => {
       const registration = blockAfter(`@property ${name} {`)
       expect(registration).toContain("syntax: '*';")

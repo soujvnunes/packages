@@ -2,7 +2,7 @@
 '@soujvnunes/ui': minor
 ---
 
-Add the `Palette` and the `Structure`, which stand beside the `Typography` as the three parts a product composes with `asChild`. No prop of the three has a default: an absent, `null` or `undefined` one sets no class, except the `size` of a `Structure` inside a sized one, which it takes from its parent.
+Add the `Palette` and the `Structure`, which stand beside the `Typography` as the three parts a product composes with `asChild`. No prop of the three has a default: an absent, `null` or `undefined` one sets nothing, except inside a sized `Structure`, where a `Structure` with no `size` and a `Typography` with no `variant` follow the size around them.
 
 - `Palette` paints. `color` is `main`, `accent`, `success`, `warning` or `error`, and `variant` is `layered`, `elevated`, `filled`, `outlined`, `tinted` or `flattened`, each with its tones for the dark and the light scheme. `responsive` turns on the hover, pressed, focus and disabled states.
 - `Structure` shapes. `shape` is `square`, `wide` or `standard`, `size` is `sm`, `md` or `lg` (24, 40 and 64), and `align` places the content between `leftSlot` and `rightSlot`. A nested one takes its radius from the one around it.

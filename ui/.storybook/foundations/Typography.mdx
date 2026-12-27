@@ -19,7 +19,7 @@ export const Title = () => (
 )
 ```
 
-It renders a `p`. With `asChild` it styles the element you put inside it, so a heading stays a heading. With no `variant` the text keeps the type of the element around it.
+It renders a `p`. With `asChild` it styles the element you put inside it, so a heading stays a heading.
 
 ## The eight variants
 
@@ -29,9 +29,27 @@ Each one is named with the place it is for, and drawn under it:
   <Story of={TypographyStories.Variants} />
 </FoundationsPanel>
 
-On a card, the name is a `title`, the line under it a `body` and the time a `footnote`. The text of a button, a tab or a chip is a `label`, which writes itself in capitals. The text a person types is a `body`, and the name of its field a `legend`. A page has one `display` at most.
+On a card, the name is a `title`, the line under it a `body` and the time a `footnote`. A `label` writes itself in capitals. The text a person types is a `body`, and the name of its field a `legend`. A page has one `display` at most.
 
 A Typography sets no colour. The text takes the one of the [Palette](?path=/docs/foundations-palette--docs) around it.
+
+## In a Structure
+
+Leave `variant` out for the text of a button, a tab or a chip. It then takes the type of the [Structure](?path=/docs/foundations-structure--docs) it sits in: a `footnote` in an `sm` one, a `label` in an `md` one and a `legend` in an `lg` one. It works as a direct child, in a slot and on the same element:
+
+```tsx
+<Structure shape="wide" size="lg">
+  <Typography asChild>
+    <span>Open lots</span>
+  </Typography>
+</Structure>
+```
+
+<FoundationsPanel label="A Typography with no variant in a Structure of each size">
+  <Story of={TypographyStories.WithoutVariant} />
+</FoundationsPanel>
+
+Outside a Structure, a Typography with no `variant` changes nothing, and the text keeps the type it had.
 
 ## The three that grow
 

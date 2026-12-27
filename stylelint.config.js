@@ -9,6 +9,7 @@ export default createConfig(
       '**/dist/**',
       '**/storybook-static/**',
     ],
+    rules: { 'soujvnunes/no-stylesheet-look': [true, { ignoreUtilities: ['structure-type'] }] },
   },
   { refuseLooks: true },
 )
