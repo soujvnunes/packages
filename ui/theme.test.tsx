@@ -51,6 +51,7 @@ const EXPECTED = [
   ...TYPE_GROUPS.flatMap((group) => [`--type-${group}-size`, `--type-${group}-line`]),
   '--structure-height-base',
   '--structure-radius-base',
+  '--structure-radius-by-size',
   '--text-*',
   ...VARIANTS.flatMap((variant) => [
     `--text-${variant}`,
@@ -71,13 +72,21 @@ const STRUCTURE_OVERRIDES = {
   'own-radius': 'radius',
   'own-standard-radius': 'standard-radius',
 }
-const STANDARD_RADII = { sm: 12, md: 16, lg: 24 }
+const STATIC_RADII = {
+  sm: { radius: 12, 'standard-radius': 11 },
+  md: { radius: 20, 'standard-radius': 16 },
+  lg: { radius: 32, 'standard-radius': 21 },
+}
+const RADIUS_SHARES = { radius: 'px', 'standard-radius': 'p' }
+const SCALED_SIZES = ['structure-nested', 'structure-size-sm', 'structure-size-lg']
+const BASES = ['px', 'p', 'radius', 'standard-radius'].map((value) => `--structure-base-${value}`)
 const ICON_RECEIVED = '--ui-parent-icon-size'
 const STEP_RECEIVED = '--ui-step'
 const SIZE_RECEIVED = [
   '--ui-size-radius',
   '--ui-size-standard-radius',
   '--ui-size-height',
+  '--ui-size-px',
   '--ui-size-p',
   ICON_RECEIVED,
 ]
@@ -99,6 +108,7 @@ const PUBLISHED_OVERRIDES = {
   '--ui-size-radius': 'radius',
   '--ui-size-standard-radius': 'standard-radius',
   '--ui-size-height': 'height',
+  '--ui-size-px': 'px',
   '--ui-size-p': 'p',
   [ICON_RECEIVED]: 'icon-size',
 }
@@ -189,9 +199,10 @@ describe('the default theme', () => {
   it('declares no colour variable of a component, since the Palette names the paint', () => {
     expect([...DECLARED].filter((name) => COMPONENT_COLOUR.test(name))).toEqual([])
   })
-  it('gives the height and the radius of a Structure a base each, the two values a product sets', () => {
+  it('gives the height and the radius of a Structure a base each, and lets the radius follow the size', () => {
     expect(THEME).toContain('--structure-height-base: 2.5rem;')
     expect(THEME).toContain('--structure-radius-base: 1.25rem;')
+    expect(THEME).toContain('--structure-radius-by-size: 1;')
   })
   it('names a utility for the Structure alone, since a composition is the work of a product', () => {
     const utilities = [...THEME.matchAll(/^@utility ([\w-]+) \{$/gm)].map(([, name]) => name)
@@ -216,24 +227,57 @@ describe('the default theme', () => {
       expect(declaredIn(staticPart).has('--structure-standard-radius')).toBe(true)
     },
   )
-  it.each(Object.entries(STANDARD_RADII))(
-    'takes three quarters of the %s radius for the standard shape, rounded up to a multiple of 4, and %d where round() is missing',
-    (size, radius) => {
+  it.each(Object.entries(STATIC_RADII))(
+    'draws the %s radii of the default theme where round() is missing, on the element and for its children',
+    (size, radii) => {
       const utility = blockAfter(`@utility structure-size-${size} {`)
-      const derived = blockAfter(ROUND_SUPPORT, utility)
-      const staticPart = utility.slice(0, utility.indexOf(ROUND_SUPPORT))
-      const override = `var(--structure-${size}-standard-radius,`
-      for (const [name, from] of Object.entries({
-        '--structure-own-standard-radius': '--structure-own-radius',
-        '--ui-size-standard-radius': '--ui-size-radius',
-      })) {
-        expect(flat(staticPart)).toContain(`${name}: ${override} calc(var(--spacing) * ${radius}));`)
-        expect(flat(derived)).toContain(
-          `${name}: ${override} round(up, var(${from}) * 3 / 4, var(--spacing) * 4) );`,
-        )
+      const staticPart = flat(utility.slice(0, utility.indexOf(ROUND_SUPPORT)))
+      for (const [value, radius] of Object.entries(radii)) {
+        for (const owner of ['--structure-own', '--ui-size']) {
+          expect(staticPart).toContain(
+            `${owner}-${value}: var(--structure-${size}-${value}, calc(var(--spacing) * ${radius}));`,
+          )
+        }
       }
     },
   )
+  it('takes three quarters of the md radius for the standard shape, rounded up to a multiple of 4', () => {
+    const derived = blockAfter(ROUND_SUPPORT, blockAfter('@utility structure-size-md {'))
+    for (const owner of ['--structure-own', '--ui-size']) {
+      expect(flat(derived)).toContain(
+        `${owner}-standard-radius: var(--structure-md-standard-radius, round(up, var(${owner}-radius) * 3 / 4, var(--spacing) * 4) );`,
+      )
+    }
+  })
+  it.each(SCALED_SIZES)(
+    'scales the md radius in %s by its padding over the md padding, to the pixel, and by nothing once the radius stops following the size',
+    (name) => {
+      const derived = blockAfter(ROUND_SUPPORT, blockAfter(`@utility ${name} {`))
+      for (const [value, padding] of Object.entries(RADIUS_SHARES)) {
+        const from = `var(--structure-base-${value})`
+        for (const [declared, drawn] of [
+          [`--structure-own-${value}`, `--structure-${padding}`],
+          [`--ui-size-${value}`, `--ui-size-${padding}`],
+        ] as const) {
+          expect(declarationOf(declared, derived)).toContain(
+            `calc(${from} + var(--structure-radius-by-size) * (round(${from} * tan(atan2(var(${drawn}), var(--structure-base-${padding}))), var(--spacing) ) - ${from} ) )`,
+          )
+        }
+      }
+    },
+  )
+  it('declares the md values a size scales from the same way in every size that reads them, so an element and its parent agree', () => {
+    const [first, ...others] = SCALED_SIZES.map((name) => {
+      const derived = blockAfter(ROUND_SUPPORT, blockAfter(`@utility ${name} {`))
+      return BASES.map((base) => declarationOf(base, derived))
+    })
+    for (const other of others) expect(other).toEqual(first)
+  })
+  it('keeps an infinite radius base finite before it is scaled, since infinity times 0 draws a square corner', () => {
+    expect(flat(NESTED)).toContain(
+      '--structure-base-radius: min(var(--structure-md-radius, var(--structure-radius-base)), 9999px);',
+    )
+  })
   it.each(STRUCTURE_SIZES)(
     'draws from structure-size-%s the radius its parent hands it on every shape, and the own radius of the shape with no parent',
     (size) => {
@@ -287,7 +331,7 @@ describe('the default theme', () => {
     const staticPart = NESTED.slice(0, NESTED.indexOf(ROUND_SUPPORT))
     const ownOf = (css: string) =>
       [...declaredIn(css)].filter((name) => name.startsWith('--structure-') && !name.includes('-is-'))
-    expect(ownOf(NESTED).sort()).toEqual(ownOf(blockAfter('@utility structure-size-md {')).sort())
+    expect(ownOf(NESTED).sort()).toEqual(ownOf(blockAfter('@utility structure-size-sm {')).sort())
     expect(staticPart).toContain('--structure-is-md: calc(2 - var(--ui-step));')
     expect(staticPart).toContain('--structure-is-sm: calc(var(--ui-step) - 1);')
     for (const [value, override] of Object.entries(STRUCTURE_OVERRIDES)) {

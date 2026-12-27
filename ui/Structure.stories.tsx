@@ -14,7 +14,7 @@ const SEARCH: IconNode = [
 ]
 const HEIGHTS = { sm: 24, md: 40, lg: 64 } as const
 const RADII = { sm: 12, md: 20, lg: 32 } as const
-const STANDARD_RADII = { sm: 12, md: 16, lg: 24 } as const
+const STANDARD_RADII = { sm: 11, md: 16, lg: 21 } as const
 const UNSIZED = ['16px', '0px', '0px', 'normal'] as const
 const NESTED_VALUES = {
   'in-lg': ['40px', '0px', '20px', '8px'],
@@ -22,8 +22,8 @@ const NESTED_VALUES = {
   'in-md': ['24px', '0px', '12px', '4px'],
   'given-in-lg': ['24px', '0px', '16px', '4px'],
   'given-through-as-child': ['40px', '0px', '20px', '8px'],
-  'in-standard-lg': ['40px', '20px', '8px', '8px'],
-  'slot-of-standard-lg': ['40px', '20px', '8px', '8px'],
+  'in-standard-lg': ['40px', '20px', '5px', '8px'],
+  'slot-of-standard-lg': ['40px', '20px', '5px', '8px'],
   'in-standard-md': ['24px', '12px', '4px', '4px'],
   'in-sm': UNSIZED,
   'under-plain': UNSIZED,

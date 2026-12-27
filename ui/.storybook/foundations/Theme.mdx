@@ -64,19 +64,26 @@ The theme is dark, and turns light when the system of the reader asks for it. A 
 
 ## The size of your controls
 
-Two variables scale every Structure at once. Set them in the same `:root` block as your colours.
+Three variables shape every Structure at once. Set them in the same `:root` block as your colours.
 
 `--structure-height-base` is the height of the `md` size, and `sm` and `lg` follow it. Here are `sm`, `md` and `lg`, each with its height:
 
 <Story of={ThemeStories.HeightBase} />
 
-`--structure-radius-base` is how round the corners are. Here are cards at `sm`, `md` and `lg`, each with its corner:
+`--structure-radius-base` is how round the corners of the `md` size are, and `sm` and `lg` stay in proportion to it. Here are the `square`, the `wide` and the `standard` shape at the three sizes, each with its corner:
 
 <Story of={ThemeStories.RadiusBase} />
+
+For circles and pills whatever the height base, set it to `calc(infinity * 1px)`.
+
+`--structure-radius-by-size` says whether the corners follow the size. Set it to `0`, and every size takes the corner of `md`:
+
+<Story of={ThemeStories.RadiusBySize} />
 
 ```css
 :root {
   --structure-height-base: 3rem;
-  --structure-radius-base: 1.75rem;
+  --structure-radius-base: 1rem;
+  --structure-radius-by-size: 0;
 }
 ```
