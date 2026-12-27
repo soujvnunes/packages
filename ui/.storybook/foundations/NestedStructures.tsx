@@ -30,7 +30,7 @@ const Figure = ({ caption, children }: { caption: string; children: React.ReactN
   </figure>
 )
 export const NestedStructures = () => (
-  <div className="flex flex-wrap items-start gap-32">
+  <div className="flex flex-wrap items-start gap-x-8 gap-y-32 lg:gap-x-32">
     <Figure caption="No size in lg, and no size in that one">
       <DrawnStructure shape="square" size="lg" variant="filled" data-testid="lg">
         <DrawnStructure shape="square" variant="tinted" data-testid="in-lg">
