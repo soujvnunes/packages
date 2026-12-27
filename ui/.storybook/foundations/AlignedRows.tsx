@@ -28,7 +28,9 @@ export const AlignedRows = () => (
           leftSlot={<Icon iconNode={CLOCK} />}
           rightSlot={<Chip />}>
           <div>
-            <span className="text-legend">{align}</span>
+            <Typography asChild>
+              <span>{align}</span>
+            </Typography>
           </div>
         </Structure>
       </Palette>
