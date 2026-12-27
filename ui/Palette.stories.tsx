@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
-import { Icon, type IconNode } from './Icon'
+import { Circle } from './.storybook/foundations/Circle'
+import { VariantBar } from './.storybook/foundations/VariantBar'
 import {
   PALETTE_COLORS,
   PALETTE_VARIANTS,
@@ -10,7 +11,6 @@ import {
   type PaletteVariant,
 } from './Palette'
 import { Structure } from './Structure'
-const THUMB: IconNode = [['circle', { cx: '12', cy: '12', r: '10', key: 'thumb' }]]
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 type PaletteMeta = Meta<typeof Palette>
 const meta = {
@@ -26,42 +26,9 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const Default: Story = {
   render: () => (
-    <div className="flex flex-col gap-32">
+    <div className="flex flex-col gap-12">
       {PALETTE_COLORS.map((color) => (
-        <section key={color} aria-label={color} className="flex flex-col gap-12">
-          <h2 className="text-title">{color}</h2>
-          <ul className="grid grid-cols-2 gap-12 lg:grid-cols-3">
-            {PALETTE_VARIANTS.map((variant) => (
-              <Palette
-                key={variant}
-                asChild
-                color={color}
-                variant={variant}
-                className="rounded-12 p-12 text-legend">
-                <li>{variant}</li>
-              </Palette>
-            ))}
-            <Palette
-              asChild
-              color={color}
-              variant="elevated"
-              className="col-span-full flex flex-wrap items-center gap-12 rounded-20 p-12 text-legend">
-              <li>
-                on elevated
-                {PALETTE_VARIANTS.map((variant) => (
-                  <Palette
-                    key={variant}
-                    asChild
-                    color={color}
-                    variant={variant}
-                    className="rounded-8 px-8 py-4 text-footnote">
-                    <span>{variant}</span>
-                  </Palette>
-                ))}
-              </li>
-            </Palette>
-          </ul>
-        </section>
+        <VariantBar key={color} color={color} />
       ))}
     </div>
   ),
@@ -109,7 +76,6 @@ export const Responsive: Story = {
 }
 const StatefulCells = ({ color }: { color: PaletteColor }) => {
   const [on, setOn] = useState(false)
-  const thumb = <Icon iconNode={THUMB} fill="currentColor" />
   return (
     <section aria-label={color} className="flex flex-col gap-12">
       <header className="flex items-center gap-12">
@@ -125,8 +91,8 @@ const StatefulCells = ({ color }: { color: PaletteColor }) => {
             role="switch"
             aria-checked={on}
             aria-label={color}
-            leftSlot={!on && thumb}
-            rightSlot={on && thumb}
+            leftSlot={!on && <Circle />}
+            rightSlot={on && <Circle />}
             className="w-64"
             onClick={() => setOn(!on)}
           />
