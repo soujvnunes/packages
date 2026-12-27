@@ -43,19 +43,25 @@ export const InStructure: Story = {
                 {iconOf('child')}
               </Structure>
             </Palette>
-            <Palette asChild color="main" variant="tinted" className="text-label uppercase">
+            <Palette asChild color="main" variant="tinted">
               <Structure shape="wide" size={size} leftSlot={iconOf('slot')}>
-                slot
+                <Typography asChild>
+                  <span>slot</span>
+                </Typography>
               </Structure>
             </Palette>
-            <Palette asChild color="main" variant="tinted" className="text-label uppercase">
+            <Palette asChild color="main" variant="tinted">
               <Structure shape="wide" size={size} align="center" leftSlot={iconOf('centred')}>
-                centred
+                <Typography asChild>
+                  <span>centred</span>
+                </Typography>
               </Structure>
             </Palette>
-            <Palette asChild color="main" variant="tinted" className="text-label uppercase">
+            <Palette asChild color="main" variant="tinted">
               <Structure shape="standard" size={size} rightSlot={iconOf('row')}>
-                standard
+                <Typography asChild>
+                  <span>standard</span>
+                </Typography>
               </Structure>
             </Palette>
             <Palette asChild color="main" variant="tinted">
