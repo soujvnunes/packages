@@ -584,6 +584,14 @@
           var(--spacing) * 4
       )
     );
+    --structure-base-px-held: round(
+      tan(atan2(min(var(--structure-base-px), var(--spacing)), var(--spacing))),
+      1
+    );
+    --structure-base-p-held: round(
+      tan(atan2(min(var(--structure-base-p), var(--spacing)), var(--spacing))),
+      1
+    );
     --structure-base-radius: min(var(--structure-md-radius, var(--structure-radius-base)), 9999px);
     --structure-base-standard-radius: var(
       --structure-md-standard-radius,
@@ -595,10 +603,11 @@
           --structure-sm-radius,
           calc(
             var(--structure-base-radius) + var(--structure-radius-by-size) *
+              var(--structure-base-px-held) *
               (
                 round(
                     var(--structure-base-radius) *
-                      tan(atan2(var(--structure-px), var(--structure-base-px))),
+                      tan(atan2(var(--structure-px), max(var(--structure-base-px), var(--spacing)))),
                     var(--spacing)
                   ) -
                   var(--structure-base-radius)
@@ -614,10 +623,11 @@
           --structure-sm-standard-radius,
           calc(
             var(--structure-base-standard-radius) + var(--structure-radius-by-size) *
+              var(--structure-base-p-held) *
               (
                 round(
                     var(--structure-base-standard-radius) *
-                      tan(atan2(var(--structure-p), var(--structure-base-p))),
+                      tan(atan2(var(--structure-p), max(var(--structure-base-p), var(--spacing)))),
                     var(--spacing)
                   ) -
                   var(--structure-base-standard-radius)
@@ -634,10 +644,11 @@
             --structure-sm-radius,
             calc(
               var(--structure-base-radius) + var(--structure-radius-by-size) *
+                var(--structure-base-px-held) *
                 (
                   round(
                       var(--structure-base-radius) *
-                        tan(atan2(var(--ui-size-px), var(--structure-base-px))),
+                        tan(atan2(var(--ui-size-px), max(var(--structure-base-px), var(--spacing)))),
                       var(--spacing)
                     ) -
                     var(--structure-base-radius)
@@ -653,10 +664,11 @@
             --structure-sm-standard-radius,
             calc(
               var(--structure-base-standard-radius) + var(--structure-radius-by-size) *
+                var(--structure-base-p-held) *
                 (
                   round(
                       var(--structure-base-standard-radius) *
-                        tan(atan2(var(--ui-size-p), var(--structure-base-p))),
+                        tan(atan2(var(--ui-size-p), max(var(--structure-base-p), var(--spacing)))),
                       var(--spacing)
                     ) -
                     var(--structure-base-standard-radius)
@@ -803,6 +815,14 @@
           var(--spacing) * 4
       )
     );
+    --structure-base-px-held: round(
+      tan(atan2(min(var(--structure-base-px), var(--spacing)), var(--spacing))),
+      1
+    );
+    --structure-base-p-held: round(
+      tan(atan2(min(var(--structure-base-p), var(--spacing)), var(--spacing))),
+      1
+    );
     --structure-base-radius: min(var(--structure-md-radius, var(--structure-radius-base)), 9999px);
     --structure-base-standard-radius: var(
       --structure-md-standard-radius,
@@ -811,10 +831,11 @@
     --structure-own-radius: var(
       --structure-sm-radius,
       calc(
-        var(--structure-base-radius) + var(--structure-radius-by-size) *
+        var(--structure-base-radius) + var(--structure-radius-by-size) * var(--structure-base-px-held) *
           (
             round(
-                var(--structure-base-radius) * tan(atan2(var(--structure-px), var(--structure-base-px))),
+                var(--structure-base-radius) *
+                  tan(atan2(var(--structure-px), max(var(--structure-base-px), var(--spacing)))),
                 var(--spacing)
               ) -
               var(--structure-base-radius)
@@ -825,10 +846,11 @@
       --structure-sm-standard-radius,
       calc(
         var(--structure-base-standard-radius) + var(--structure-radius-by-size) *
+          var(--structure-base-p-held) *
           (
             round(
                 var(--structure-base-standard-radius) *
-                  tan(atan2(var(--structure-p), var(--structure-base-p))),
+                  tan(atan2(var(--structure-p), max(var(--structure-base-p), var(--spacing)))),
                 var(--spacing)
               ) -
               var(--structure-base-standard-radius)
@@ -841,9 +863,11 @@
         --structure-sm-radius,
         calc(
           var(--structure-base-radius) + var(--structure-radius-by-size) *
+            var(--structure-base-px-held) *
             (
               round(
-                  var(--structure-base-radius) * tan(atan2(var(--ui-size-px), var(--structure-base-px))),
+                  var(--structure-base-radius) *
+                    tan(atan2(var(--ui-size-px), max(var(--structure-base-px), var(--spacing)))),
                   var(--spacing)
                 ) -
                 var(--structure-base-radius)
@@ -854,10 +878,11 @@
         --structure-sm-standard-radius,
         calc(
           var(--structure-base-standard-radius) + var(--structure-radius-by-size) *
+            var(--structure-base-p-held) *
             (
               round(
                   var(--structure-base-standard-radius) *
-                    tan(atan2(var(--ui-size-p), var(--structure-base-p))),
+                    tan(atan2(var(--ui-size-p), max(var(--structure-base-p), var(--spacing)))),
                   var(--spacing)
                 ) -
                 var(--structure-base-standard-radius)
@@ -1080,6 +1105,14 @@
           var(--spacing) * 4
       )
     );
+    --structure-base-px-held: round(
+      tan(atan2(min(var(--structure-base-px), var(--spacing)), var(--spacing))),
+      1
+    );
+    --structure-base-p-held: round(
+      tan(atan2(min(var(--structure-base-p), var(--spacing)), var(--spacing))),
+      1
+    );
     --structure-base-radius: min(var(--structure-md-radius, var(--structure-radius-base)), 9999px);
     --structure-base-standard-radius: var(
       --structure-md-standard-radius,
@@ -1088,10 +1121,11 @@
     --structure-own-radius: var(
       --structure-lg-radius,
       calc(
-        var(--structure-base-radius) + var(--structure-radius-by-size) *
+        var(--structure-base-radius) + var(--structure-radius-by-size) * var(--structure-base-px-held) *
           (
             round(
-                var(--structure-base-radius) * tan(atan2(var(--structure-px), var(--structure-base-px))),
+                var(--structure-base-radius) *
+                  tan(atan2(var(--structure-px), max(var(--structure-base-px), var(--spacing)))),
                 var(--spacing)
               ) -
               var(--structure-base-radius)
@@ -1102,10 +1136,11 @@
       --structure-lg-standard-radius,
       calc(
         var(--structure-base-standard-radius) + var(--structure-radius-by-size) *
+          var(--structure-base-p-held) *
           (
             round(
                 var(--structure-base-standard-radius) *
-                  tan(atan2(var(--structure-p), var(--structure-base-p))),
+                  tan(atan2(var(--structure-p), max(var(--structure-base-p), var(--spacing)))),
                 var(--spacing)
               ) -
               var(--structure-base-standard-radius)
@@ -1118,9 +1153,11 @@
         --structure-lg-radius,
         calc(
           var(--structure-base-radius) + var(--structure-radius-by-size) *
+            var(--structure-base-px-held) *
             (
               round(
-                  var(--structure-base-radius) * tan(atan2(var(--ui-size-px), var(--structure-base-px))),
+                  var(--structure-base-radius) *
+                    tan(atan2(var(--ui-size-px), max(var(--structure-base-px), var(--spacing)))),
                   var(--spacing)
                 ) -
                 var(--structure-base-radius)
@@ -1131,10 +1168,11 @@
         --structure-lg-standard-radius,
         calc(
           var(--structure-base-standard-radius) + var(--structure-radius-by-size) *
+            var(--structure-base-p-held) *
             (
               round(
                   var(--structure-base-standard-radius) *
-                    tan(atan2(var(--ui-size-p), var(--structure-base-p))),
+                    tan(atan2(var(--ui-size-p), max(var(--structure-base-p), var(--spacing)))),
                   var(--spacing)
                 ) -
                 var(--structure-base-standard-radius)

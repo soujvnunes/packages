@@ -79,7 +79,9 @@ const STATIC_RADII = {
 }
 const RADIUS_SHARES = { radius: 'px', 'standard-radius': 'p' }
 const SCALED_SIZES = ['structure-nested', 'structure-size-sm', 'structure-size-lg']
-const BASES = ['px', 'p', 'radius', 'standard-radius'].map((value) => `--structure-base-${value}`)
+const BASES = ['px', 'p', 'px-held', 'p-held', 'radius', 'standard-radius'].map(
+  (value) => `--structure-base-${value}`,
+)
 const ICON_RECEIVED = '--ui-parent-icon-size'
 const STEP_RECEIVED = '--ui-step'
 const CASE_RECEIVED = '--ui-step-case'
@@ -341,12 +343,13 @@ describe('the default theme', () => {
       const derived = blockAfter(ROUND_SUPPORT, blockAfter(`@utility ${name} {`))
       for (const [value, padding] of Object.entries(RADIUS_SHARES)) {
         const from = `var(--structure-base-${value})`
+        const base = `var(--structure-base-${padding})`
         for (const [declared, drawn] of [
           [`--structure-own-${value}`, `--structure-${padding}`],
           [`--ui-size-${value}`, `--ui-size-${padding}`],
         ] as const) {
           expect(declarationOf(declared, derived)).toContain(
-            `calc(${from} + var(--structure-radius-by-size) * (round(${from} * tan(atan2(var(${drawn}), var(--structure-base-${padding}))), var(--spacing) ) - ${from} ) )`,
+            `calc(${from} + var(--structure-radius-by-size) * var(--structure-base-${padding}-held) * (round(${from} * tan(atan2(var(${drawn}), max(${base}, var(--spacing)))), var(--spacing) ) - ${from} ) )`,
           )
         }
       }
@@ -358,6 +361,13 @@ describe('the default theme', () => {
       return BASES.map((base) => declarationOf(base, derived))
     })
     for (const other of others) expect(other).toEqual(first)
+  })
+  it('holds 0 for a md padding of 0 and 1 for any other, since a padding of 0 leaves no share to scale by', () => {
+    for (const padding of Object.values(RADIUS_SHARES)) {
+      expect(flat(NESTED)).toContain(
+        `--structure-base-${padding}-held: round(tan(atan2(min(var(--structure-base-${padding}), var(--spacing)), var(--spacing))), 1 );`,
+      )
+    }
   })
   it('keeps an infinite radius base finite before it is scaled, since infinity times 0 draws a square corner', () => {
     expect(flat(NESTED)).toContain(

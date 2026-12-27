@@ -7,8 +7,9 @@ import { FoundationsPanel } from './FoundationsPanel'
 import { QuietText } from './QuietText'
 import { STRUCTURE_HEIGHTS } from './structureHeights'
 import { STRUCTURE_RADII } from './structureRadii'
+type StructureVariable = 'height-base' | 'radius-base' | 'radius-by-size' | 'md-p' | 'md-px'
 type StructureVariables = React.CSSProperties &
-  Partial<Record<`--structure-${'height-base' | 'radius-base' | 'radius-by-size'}`, string>>
+  Partial<Record<`--structure-${StructureVariable}`, string>>
 type Values = Partial<Record<StructureShape, Record<StructureSize, number>>>
 type Row = { caption: string; style: StructureVariables | undefined; values: Values }
 type Rows = Record<string, Row>
@@ -69,6 +70,16 @@ const EVERY_RADIUS = {
     values: STRUCTURE_RADII.height48,
   },
   off: { ...RADII_BY_SIZE.off, caption: 'One radius at every size' },
+  noPadding: {
+    caption: 'An md padding of 0',
+    style: { '--structure-md-p': '0px', '--structure-md-px': '0px' },
+    values: STRUCTURE_RADII.oneForEverySize,
+  },
+  offWithNoPadding: {
+    caption: 'One radius at every size and an md padding of 0',
+    style: { '--structure-radius-by-size': '0', '--structure-md-p': '0px', '--structure-md-px': '0px' },
+    values: STRUCTURE_RADII.oneForEverySize,
+  },
 } satisfies Rows
 const FULLY_ROUND: StructureVariables = {
   '--structure-height-base': '3.75rem',
