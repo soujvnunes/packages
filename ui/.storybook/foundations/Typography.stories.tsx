@@ -82,7 +82,9 @@ export const Article: Story = {
       <footer className="flex flex-col items-start gap-4">
         <Palette asChild responsive color="main" variant="flattened" className="rounded-4 underline">
           <Typography asChild variant="legend">
-            <a href="#article-body">{LINK}</a>
+            <a href="#article-body" target="_self">
+              {LINK}
+            </a>
           </Typography>
         </Palette>
         <Typography variant="footnote">{NOTE}</Typography>
