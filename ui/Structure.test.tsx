@@ -394,14 +394,92 @@ describe('Structure', () => {
     expect(document.querySelectorAll('#lot-unit')).toHaveLength(1)
     expect(ref.current).toBe(screen.getByRole('button').firstElementChild)
   })
-  it('keeps no twin when both slots are filled, nor in the square and standard shapes', () => {
-    const { container, rerender } = render(
-      <Structure shape="wide" size="md" align="center" leftSlot="A" rightSlot="B">
-        Bid
+  it('gives each side of a centred content a hidden copy of the item of the other side, so both are as wide as the wider one', () => {
+    render(
+      <Structure
+        shape="wide"
+        size="md"
+        align="center"
+        leftSlot={<Icon iconNode={PLUS} />}
+        rightSlot="km">
+        <span data-slot="label">Distance</span>
       </Structure>,
     )
-    expect(container.querySelectorAll('.invisible')).toHaveLength(0)
-    rerender(
+    const button = screen.getByRole('button', { name: /^Distance\s*km$/ })
+    expect(childSlotsOf(button)).toEqual(['icon', 'label', 'left-slot', 'right-slot'])
+    expect(classesOf(button)).toEqual(
+      expect.arrayContaining(['relative', 'justify-start', '*:first:absolute']),
+    )
+    const [leftTwin, rightTwin] = button.querySelectorAll('.invisible')
+    if (!leftTwin || !rightTwin) throw new Error('A side has no copy of the other one.')
+    expect(leftTwin.parentElement).toBe(button)
+    expect(childSlotsOf(leftTwin)).toEqual(['icon', 'right-slot'])
+    expect(rightTwin.parentElement).toBe(button.lastElementChild)
+    expect(childSlotsOf(rightTwin)).toEqual(['icon'])
+    for (const twin of [leftTwin, rightTwin]) {
+      expect(twin.getAttribute('aria-hidden')).toBe('true')
+      expect(twin.hasAttribute('disabled')).toBe(true)
+      expect(classesOf(twin)).toEqual(
+        expect.arrayContaining(['slots-parent', 'grid', '*:col-span-full', '*:row-start-1']),
+      )
+    }
+  })
+  it('gives a label around an input to the input with both slots filled, since every copy comes after the content', () => {
+    const { container } = render(
+      <Structure
+        asChild
+        shape="wide"
+        size="md"
+        align="center"
+        leftSlot={<Icon iconNode={PLUS} />}
+        rightSlot={<button type="button">Clear</button>}>
+        <label>
+          <input />
+        </label>
+      </Structure>,
+    )
+    expect(container.querySelector('label')?.control).toBe(screen.getByRole('textbox'))
+  })
+  it.each([
+    ['leftSlot', 'rightSlot'],
+    ['rightSlot', 'leftSlot'],
+  ] as const)(
+    'keeps the item of the %s of a centred content mounted when the %s appears or goes, so a field in it keeps its text',
+    (slot, other) => {
+      const rowWith = (node: React.ReactNode) => (
+        <Structure
+          asChild
+          shape="wide"
+          size="md"
+          align="center"
+          {...{ [slot]: <input aria-label="Plate" />, [other]: node }}>
+          <div>Bid</div>
+        </Structure>
+      )
+      const { rerender } = render(rowWith(null))
+      const input = screen.getByRole<HTMLInputElement>('textbox')
+      input.value = 'ABC1D23'
+      for (const node of [<span key="clear">x</span>, null]) {
+        rerender(rowWith(node))
+        expect(screen.getByRole('textbox')).toBe(input)
+        expect(input.value).toBe('ABC1D23')
+      }
+    },
+  )
+  it.each(['left', 'right', undefined] as const)(
+    'keeps no copy of either slot with the align %s, whose content sits beside a side',
+    (align) => {
+      const { container } = render(
+        <Structure shape="wide" size="md" align={align} leftSlot="A" rightSlot="B">
+          Bid
+        </Structure>,
+      )
+      expect(container.querySelectorAll('.invisible')).toHaveLength(0)
+      expect(childSlotsOf(rootOf(container))).toEqual(['left-slot', 'right-slot'])
+    },
+  )
+  it('keeps no twin in the square and standard shapes', () => {
+    const { container, rerender } = render(
       <Structure
         shape="square"
         size="md"

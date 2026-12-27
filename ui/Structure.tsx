@@ -1,6 +1,6 @@
 import { Fragment, createElement, isValidElement } from 'react'
 import { createSlot, createSlottable } from '@radix-ui/react-slot'
-import { cva } from 'class-variance-authority'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { classNameOf } from './classNameOf.js'
 import { cn } from './cn.js'
 import { rendersNothing } from './rendersNothing.js'
@@ -61,12 +61,21 @@ const structureVariants = cva('', {
       className: '*:first:me-auto',
     },
     { shape: 'wide', filled: SLOTTED, align: 'right', className: '*:last:ms-0' },
+    {
+      shape: 'wide',
+      filled: 'both',
+      centred: true,
+      className: 'relative justify-start *:first:absolute',
+    },
   ],
+})
+const stackVariants = cva('slots-parent grid *:col-span-full *:row-start-1', {
+  variants: { side: { left: '', right: 'items-center justify-items-end' } },
 })
 const twinVariants = cva('invisible', {
   variants: {
     side: { left: 'order-first me-auto shrink-0', right: '' },
-    single: { true: 'slots-parent', false: '' },
+    holds: { text: '', element: 'slots-parent', stack: stackVariants() },
   },
 })
 const StructureSlot = createSlot<HTMLButtonElement, React.ComponentProps<'button'>>('Structure')
@@ -78,18 +87,46 @@ const copyOf = (node: React.ReactNode) =>
 type SideProps = { side: 'left' | 'right'; node: React.ReactNode }
 const Side = ({ side, node }: SideProps) =>
   isElement(node) ? node : <span data-slot={`${side}-slot`}>{node}</span>
-const EmptySide = ({ side, centred, node }: SideProps & { centred: boolean }) =>
-  centred ? (
-    <fieldset
-      data-slot={`${side}-slot`}
-      disabled
-      aria-hidden
-      className={twinVariants({ side, single: isElement(node) })}>
-      {copyOf(node)}
-    </fieldset>
-  ) : (
-    <span data-slot={`${side}-slot`} aria-hidden className="hidden" />
+const EmptySide = ({ side }: Pick<SideProps, 'side'>) => (
+  <span data-slot={`${side}-slot`} aria-hidden className="hidden" />
+)
+type TwinProps = Pick<SideProps, 'side'> &
+  Pick<React.ComponentProps<'fieldset'>, 'children'> &
+  Required<Pick<VariantProps<typeof twinVariants>, 'holds'>>
+const Twin = ({ side, holds, children }: TwinProps) => (
+  <fieldset data-slot={`${side}-slot`} disabled aria-hidden className={twinVariants({ side, holds })}>
+    {children}
+  </fieldset>
+)
+const LoneTwin = ({ side, node }: SideProps) => (
+  <Twin side={side} holds={isElement(node) ? 'element' : 'text'}>
+    {copyOf(node)}
+  </Twin>
+)
+const CentredTrail = ({ left, right }: Record<'left' | 'right', React.ReactNode>) => {
+  if (rendersNothing(right)) return <LoneTwin side="right" node={left} />
+  const leftCopy = rendersNothing(left) ? null : <Side side="left" node={copyOf(left)} />
+  return (
+    <>
+      {leftCopy === null ? (
+        <LoneTwin side="left" node={right} />
+      ) : (
+        <Twin side="left" holds="stack">
+          {leftCopy}
+          <Side side="right" node={copyOf(right)} />
+        </Twin>
+      )}
+      <span data-slot="right-slot" className={stackVariants({ side: 'right' })}>
+        <Side side="right" node={right} />
+        {leftCopy !== null && (
+          <Twin side="right" holds="stack">
+            {leftCopy}
+          </Twin>
+        )}
+      </span>
+    </>
   )
+}
 const filledOf = (left: React.ReactNode, right: React.ReactNode): Filled => {
   if (left === null) return right === null ? 'none' : 'right'
   return right === null ? 'left' : 'both'
@@ -105,10 +142,12 @@ const sidesOf = ({
   const filled = filledOf(left, right)
   if (filled === 'none') return { filled, leading: null, trailing: null }
   if (shape === 'wide') {
-    const trailing = (
+    const trailing = centred ? (
+      <CentredTrail left={leftSlot} right={rightSlot} />
+    ) : (
       <>
-        {left === null && <EmptySide side="left" centred={centred} node={rightSlot} />}
-        {right ?? <EmptySide side="right" centred={centred} node={leftSlot} />}
+        {left === null && <EmptySide side="left" />}
+        {right ?? <EmptySide side="right" />}
       </>
     )
     return { filled, leading: left, trailing }

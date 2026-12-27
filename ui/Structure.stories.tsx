@@ -48,15 +48,28 @@ const Label = ({ children }: { children: React.ReactNode }) => (
     <span>{children}</span>
   </Typography>
 )
-const SmallChip = (props: Pick<React.ComponentProps<typeof Structure>, 'children' | 'leftSlot'>) => (
-  <Structure asChild shape="wide" size="sm" leftSlot={props.leftSlot}>
+const SmallChip = ({
+  size = 'sm',
+  leftSlot,
+  children,
+}: Pick<React.ComponentProps<typeof Structure>, 'children' | 'leftSlot' | 'size'>) => (
+  <Structure asChild shape="wide" size={size} leftSlot={leftSlot}>
     <Palette asChild color="accent" variant="tinted">
       <Typography asChild variant="label">
-        <span>{props.children}</span>
+        <span>{children}</span>
       </Typography>
     </Palette>
   </Structure>
 )
+const SLOTS = {
+  'no slot': {},
+  'left slot': { leftSlot: <Icon iconNode={PLUS} /> },
+  'right slot': { rightSlot: <SmallChip>New</SmallChip> },
+  'two slots': {
+    leftSlot: <Icon iconNode={PLUS} />,
+    rightSlot: <SmallChip size={null}>New</SmallChip>,
+  },
+}
 const TextInput = ({
   leftSlot,
   rightSlot,
@@ -132,31 +145,15 @@ export const Align: Story = {
     <div className="flex max-w-488 flex-col gap-32">
       {STRUCTURE_ALIGNS.map((align) => (
         <section key={align} aria-label={align} className="flex flex-col gap-12">
-          <Palette asChild responsive color="main" variant="tinted">
-            <Structure shape="wide" size="md" align={align} className="w-full">
-              <Label>{align}, no slot</Label>
-            </Structure>
-          </Palette>
-          <Palette asChild responsive color="main" variant="tinted">
-            <Structure
-              shape="wide"
-              size="md"
-              align={align}
-              className="w-full"
-              leftSlot={<Icon iconNode={PLUS} />}>
-              <Label>{align}, left slot</Label>
-            </Structure>
-          </Palette>
-          <Palette asChild responsive color="main" variant="tinted">
-            <Structure
-              shape="wide"
-              size="md"
-              align={align}
-              className="w-full"
-              rightSlot={<SmallChip>New</SmallChip>}>
-              <Label>{align}, right slot</Label>
-            </Structure>
-          </Palette>
+          {Object.entries(SLOTS).map(([filled, slots]) => (
+            <Palette key={filled} asChild responsive color="main" variant="tinted">
+              <Structure shape="wide" size="md" align={align} className="w-full" {...slots}>
+                <Label>
+                  {align}, {filled}
+                </Label>
+              </Structure>
+            </Palette>
+          ))}
           <Palette asChild color="main" variant="tinted">
             <Structure
               asChild
@@ -181,14 +178,30 @@ export const Align: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const boxOf = (label: string) => canvas.getByText(label).getBoundingClientRect()
+    const rowOf = (label: string) => {
+      const row = canvas.getByText(label).closest('button')
+      if (!row) throw new Error(`The label ${label} has no button around it.`)
+      return row
+    }
     await expect(boxOf('left, right slot').left).toBe(boxOf('left, no slot').left)
     await expect(boxOf('right, left slot').right).toBe(boxOf('right, no slot').right)
-    for (const slot of ['no slot', 'left slot', 'right slot']) {
+    for (const slot of Object.keys(SLOTS)) {
       const label = boxOf(`center, ${slot}`)
-      const row = canvas.getByText(`center, ${slot}`).closest('button')
-      if (!row) throw new Error(`The label center, ${slot} has no button around it.`)
+      const { left, right } = rowOf(`center, ${slot}`).getBoundingClientRect()
+      await expect(Math.abs(label.left - left - (right - label.right))).toBeLessThan(1)
+    }
+    for (const align of STRUCTURE_ALIGNS) {
+      const row = rowOf(`${align}, two slots`)
       const { left, right } = row.getBoundingClientRect()
-      await expect(label.left - left).toBeCloseTo(right - label.right, 0)
+      const icon = row.querySelector('svg')
+      const chips = within(row).getAllByText('New')
+      const [chip] = chips.filter((element) => !element.closest('[aria-hidden]'))
+      if (!icon || !chip) throw new Error(`The row of ${align} has no item in one of its slots.`)
+      await expect(icon.getBoundingClientRect().left - left).toBeCloseTo(10, 1)
+      await expect(right - chip.getBoundingClientRect().right).toBeCloseTo(10, 1)
+      for (const { offsetHeight, offsetWidth } of chips) {
+        await expect([offsetHeight, offsetWidth]).toEqual([24, chip.offsetWidth])
+      }
     }
   },
 }
