@@ -2,16 +2,29 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { Icon, type IconNode } from '../../Icon'
 import { Palette } from '../../Palette'
-import { Structure } from '../../Structure'
+import { STRUCTURE_SIZES, Structure, type StructureSize } from '../../Structure'
 import { Typography } from '../../Typography'
 import { NestedStructures } from './NestedStructures'
 import { SmallChip } from './SmallChip'
+import { STRUCTURE_HEIGHTS } from './structureHeights'
+import { TextButton } from './TextButton'
 const DOT: IconNode = [['circle', { cx: '12', cy: '12', r: '8', key: 'dot' }]]
 const MENU: IconNode = [['path', { d: 'M4 6h16M4 12h16M4 18h16', key: 'menu' }]]
 const SEARCH: IconNode = [
   ['circle', { cx: '11', cy: '11', r: '7', key: 'lens' }],
   ['path', { d: 'm20 20-4-4', key: 'handle' }],
 ]
+const BUTTONS = {
+  sm: { label: 'Follow', type: ['12px', '16px', '500', 'none'] },
+  md: { label: 'Place a bid', type: ['12px', '16px', '600', 'uppercase'] },
+  lg: { label: 'See the lot', type: ['16px', '20px', '600', 'none'] },
+} as const satisfies Record<StructureSize, { label: string; type: readonly string[] }>
+const ROW = [
+  { label: 'Bid', variant: 'filled' },
+  { label: 'Watch', variant: 'outlined' },
+  { label: 'Skip', variant: 'flattened' },
+] as const
+const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 const UNSIZED = ['16px', '0px', '0px', 'normal'] as const
 const NESTED_VALUES = {
   'in-lg': ['40px', '0px', '20px', '8px'],
@@ -54,6 +67,59 @@ const BarAction = ({
     </Structure>
   </Palette>
 )
+export const Button: Story = {
+  tags: ['!dev'],
+  render: () => (
+    <div className="flex flex-col gap-24">
+      <section aria-label="The three sizes" className="flex flex-wrap items-center gap-8">
+        {STRUCTURE_SIZES.map((size) => (
+          <TextButton key={size} size={size} variant="filled">
+            {BUTTONS[size].label}
+          </TextButton>
+        ))}
+      </section>
+      <section aria-label="With an icon, and an icon alone" className="flex flex-wrap gap-8">
+        <TextButton variant="tinted" leftSlot={<Icon iconNode={SEARCH} />}>
+          Search
+        </TextButton>
+        <Palette asChild responsive color="main" variant="tinted">
+          <Structure shape="square" size="md" aria-label="Open the menu">
+            <Icon iconNode={MENU} />
+          </Structure>
+        </Palette>
+      </section>
+      <section aria-label="The three of one row" className="flex flex-wrap gap-8">
+        {ROW.map(({ label, variant }) => (
+          <TextButton key={label} variant={variant}>
+            {label}
+          </TextButton>
+        ))}
+      </section>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const styleOf = (name: string) => getComputedStyle(canvas.getByRole('button', { name }))
+    for (const size of STRUCTURE_SIZES) {
+      const { label, type } = BUTTONS[size]
+      const { fontSize, lineHeight, fontWeight, textTransform } = getComputedStyle(
+        canvas.getByText(label),
+      )
+      await expect(styleOf(label).height).toBe(`${STRUCTURE_HEIGHTS.default[size]}px`)
+      await expect([fontSize, lineHeight, fontWeight, textTransform]).toEqual(type)
+    }
+    const { width, height } = styleOf('Open the menu')
+    await expect([width, height]).toEqual(['40px', '40px'])
+    const icon = canvas.getByRole('button', { name: 'Search' }).querySelector('svg')
+    if (!icon) throw new Error('The button has no icon in its left slot.')
+    await expect(getComputedStyle(icon).height).toBe('20px')
+    const [action, alternative, dismissal] = ROW.map(({ label }) => styleOf(label))
+    await expect(action?.backgroundColor).not.toBe(TRANSPARENT)
+    await expect(alternative?.backgroundColor).toBe(TRANSPARENT)
+    await expect(alternative?.boxShadow).not.toBe(dismissal?.boxShadow)
+    await expect(dismissal?.backgroundColor).toBe(TRANSPARENT)
+  },
+}
 export const Chip: Story = {
   tags: ['!dev'],
   render: () => (
