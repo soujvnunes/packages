@@ -1,10 +1,10 @@
 import { Meta, Story } from '@storybook/addon-docs/blocks'
 import * as IconStories from '../../Icon.stories'
-import { IconInStructure } from './IconInStructure'
+import * as IconographyStories from './Iconography.stories'
 
-<Meta title="Foundations/Icon" />
+<Meta of={IconographyStories} />
 
-# Icon
+# Iconography
 
 An Icon draws an `svg` beside a text or inside a [Structure](?path=/docs/foundations-structure--docs), in the colour of the text around it. Give it an `iconNode`, the list of the shapes to draw, each an element and its attributes on a grid of 24 by 24:
 
@@ -38,8 +38,6 @@ Leave `size` out in the two places below, where an Icon finds its own.
 
 An Icon in a text is as tall as the line, whatever the variant:
 
-<Story of={IconStories.InText} />
-
 ```tsx
 <Typography variant="body" className="flex items-center gap-8">
   <Icon iconNode={CHECK} />
@@ -47,14 +45,22 @@ An Icon in a text is as tall as the line, whatever the variant:
 </Typography>
 ```
 
+<Story of={IconographyStories.InText} />
+
 ## In a Structure
 
 An Icon alone in a Structure, or in one of its slots, grows with it: 12 in an `sm` one, 20 in an `md` one and 32 in an `lg` one.
 
 ```tsx
-<Structure shape="wide" size="md" leftSlot={<Icon iconNode={CHECK} />}>
-  Done
-</Structure>
+<Palette asChild color="main" variant="tinted">
+  <Structure shape="wide" size="md" leftSlot={<Icon iconNode={CHECK} />}>
+    <Typography asChild>
+      <span>Done</span>
+    </Typography>
+  </Structure>
+</Palette>
 ```
 
-<IconInStructure />
+The last icon of each row names `xs`, so it is 16 in all three:
+
+<Story of={IconographyStories.InStructure} />

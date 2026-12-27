@@ -25,7 +25,11 @@ const preview: Preview = {
     docs: { container: SchemeDocsContainer },
     options: {
       storySort: {
-        order: ['Components', 'Foundations', ['Theme', 'Palette', 'Typography', 'Structure', 'Icon']],
+        order: [
+          'Components',
+          'Foundations',
+          ['Theme', 'Palette', 'Typography', 'Structure', 'Iconography'],
+        ],
       },
     },
   },
